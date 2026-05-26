@@ -21,6 +21,8 @@
 
 - Frontend: `npm run type-check`, `npm run build:mp-weixin`.
 - Backend: targeted contract integration tests, full `./scripts/check.ps1`.
+- H5 dev server smoke: `npm run dev:h5 -- --host 127.0.0.1 --port 5173` returned HTTP 200 at `http://127.0.0.1:5173`.
+- Screenshot automation was not run because Playwright is not installed in this environment; no browser automation dependency was added to the project.
 
 ## Remaining External Confirmations
 
