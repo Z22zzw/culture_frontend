@@ -11,6 +11,8 @@ npm run dev:mp-weixin
 
 微信开发者工具打开 `dist/dev/mp-weixin`。
 
+首次接真实后端前复制 `.env.example` 为本地 `.env.local`，将 `VITE_USE_MOCK=false`，并把 `VITE_API_BASE_URL` 指向后端 `/api/v1` 地址。微信小程序 AppID 由甲方提供后填入 `src/manifest.json` 的 `mp-weixin.appid`。
+
 ## 契约约定
 
 - 接口以 `backend/agent/contracts/api-v1.md` 为准。
