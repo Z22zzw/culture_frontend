@@ -1,6 +1,9 @@
 export type BuildingSection = "display" | "archive" | "restoration";
+export type BuildingResourceKind = "cad" | "bim" | "image" | "report";
+export type BuildingResourcePermission = "preview" | "locked";
 export type ProductType = "physical" | "service";
 export type FavoriteTargetType = "building" | "post" | "product";
+export type OrderStatus = "reserved" | "pending" | "cancelled";
 
 export interface ApiEnvelope<T> {
   code: number;
@@ -38,6 +41,8 @@ export interface UserProfile {
   nickname: string;
   avatar: string;
   status: number;
+  phone?: string;
+  phoneAuthorized?: boolean;
 }
 
 export interface BuildingSummary {
@@ -50,6 +55,7 @@ export interface BuildingSummary {
   protectionLevel: string;
   address: string;
   coverImage: string;
+  galleryImages?: string[];
   sortWeight?: number;
   isFavorited?: boolean;
 }
@@ -84,6 +90,54 @@ export interface BuildingHistory {
   content: string;
 }
 
+export interface BuildingResource {
+  id: number;
+  buildingId: number;
+  name: string;
+  kind: BuildingResourceKind;
+  format: string;
+  size: string;
+  permission: BuildingResourcePermission;
+  updatedAt: string;
+  thumbnail?: string;
+  description: string;
+}
+
+export interface ResourceAccessRequest {
+  id: number;
+  resourceId: number;
+  buildingId: number;
+  resourceName: string;
+  status: "submitted";
+  createdAt: string;
+}
+
+export interface FeedbackItem {
+  id: number;
+  category: string;
+  content: string;
+  imageCount: number;
+  status: "received" | "processing" | "closed";
+  createdAt: string;
+}
+
+export interface AuthorizationConsultation {
+  id: number;
+  topic: string;
+  content: string;
+  status: "submitted" | "reviewing" | "closed";
+  createdAt: string;
+}
+
+export interface AuditRecord {
+  id: string;
+  module: "内容" | "订单" | "反馈" | "资源" | "消息";
+  title: string;
+  desc: string;
+  status: "待处理" | "已记录" | "已取消" | "已读";
+  createdAt: string;
+}
+
 export interface HomeEntry {
   key: string;
   title: string;
@@ -104,6 +158,7 @@ export interface HomePayload {
   banners: HomeBanner[];
   entries: HomeEntry[];
   recommendBuildings: BuildingSummary[];
+  recommendProducts: ProductSummary[];
 }
 
 export interface ProductSummary {
@@ -116,6 +171,7 @@ export interface ProductSummary {
   purchasable: boolean;
   purchasableHint?: string;
   building?: Pick<BuildingSummary, "id" | "name">;
+  isFavorited?: boolean;
 }
 
 export interface ProductDetail extends ProductSummary {
@@ -129,6 +185,19 @@ export interface ServiceSlot {
   slotStart: string;
   capacity: number;
   remaining: number;
+}
+
+export interface OrderItem {
+  id: number;
+  orderNo: string;
+  product: Pick<ProductSummary, "id" | "type" | "name" | "price" | "coverImage" | "purchasableHint">;
+  quantity: number;
+  amount: number;
+  status: OrderStatus;
+  statusText: string;
+  createdAt: string;
+  skuName?: string;
+  serviceTime?: string;
 }
 
 export interface PostSummary {
@@ -149,6 +218,7 @@ export interface PostSummary {
 export interface Reply {
   id: number;
   user: { id: number; nickname: string; avatar: string };
+  replyTo?: { id: number; nickname: string };
   content: string;
   mediaUrls: string[];
   createdAt: string;
@@ -162,7 +232,7 @@ export interface MessageItem {
   type: "reply" | "like" | "system" | "order";
   title: string;
   content: string;
-  source: { type: "post" | "order"; id: number; replyId?: number };
+  source: { type: "post" | "order" | "building" | "feedback" | "consult"; id: number; replyId?: number };
   isRead: boolean;
   createdAt: string;
 }

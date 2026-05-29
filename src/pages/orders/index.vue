@@ -1,0 +1,212 @@
+<script setup lang="ts">
+import { onMounted, ref } from "vue";
+import HeritageSegmented from "@/components/ui/HeritageSegmented.vue";
+import HeritageShell from "@/components/ui/HeritageShell.vue";
+import HeritageState from "@/components/ui/HeritageState.vue";
+import { cultureApi } from "@/api/culture";
+import type { OrderItem, OrderStatus } from "@/types/domain";
+import { cancelMockOrder } from "@/utils/mockRuntime";
+import { openPage } from "@/utils/navigation";
+
+const active = ref<"all" | OrderStatus>("all");
+const list = ref<OrderItem[]>([]);
+const loading = ref(false);
+const tabs = [
+  { key: "all", label: "全部" },
+  { key: "reserved", label: "提醒" },
+  { key: "pending", label: "预约" },
+  { key: "cancelled", label: "已取消" },
+];
+
+const load = async () => {
+  loading.value = true;
+  list.value = (await cultureApi.getOrders(active.value)).list;
+  loading.value = false;
+};
+
+const switchTab = async (key: string) => {
+  active.value = key as typeof active.value;
+  await load();
+};
+
+const cancelOrder = async (id: number) => {
+  cancelMockOrder(id);
+  uni.showToast({ title: "已取消订单", icon: "none" });
+  await load();
+};
+
+onMounted(load);
+</script>
+
+<template>
+  <HeritageShell title="我的订单" active-tab="mine" show-back compact>
+    <view class="summary heritage-card">
+      <text class="summary-title">订单与预约</text>
+      <text class="summary-body">一期不接入支付，商品购买、导览预约先以订单和提醒登记的方式闭环展示。</text>
+    </view>
+
+    <HeritageSegmented class="tabs" :items="tabs" :active="active" @change="switchTab" />
+
+    <HeritageState v-if="loading" type="loading" title="正在读取订单" description="正在合并默认订单和本地登记记录。" />
+    <HeritageState v-else-if="!list.length" type="empty" title="暂无订单记录" description="在商品详情页登记提醒或预约后会出现在这里。" action-text="去商城" @action="openPage('/pages/mall/index')" />
+
+    <view v-else class="order-list">
+      <view v-for="item in list" :key="item.id" class="order-card heritage-card">
+        <view class="order-head">
+          <text class="order-no">{{ item.orderNo }}</text>
+          <text :class="['status', `is-${item.status}`]">{{ item.statusText }}</text>
+        </view>
+        <view class="product-row" @tap="openPage(`/pages/mall/detail?id=${item.product.id}`)">
+          <image :src="item.product.coverImage" mode="aspectFill" class="product-image" />
+          <view class="product-copy">
+            <text class="product-name">{{ item.product.name }}</text>
+            <text class="product-meta">{{ item.skuName || (item.product.type === 'service' ? '线下服务预约' : '文创商品提醒') }}</text>
+            <text v-if="item.serviceTime" class="product-meta">预约时段 {{ item.serviceTime }}</text>
+          </view>
+        </view>
+        <view class="order-bottom">
+          <text class="amount">¥{{ item.amount }}</text>
+          <view class="actions">
+            <button class="secondary" @tap="openPage(`/pages/mall/detail?id=${item.product.id}`)">查看商品</button>
+            <button v-if="item.status !== 'cancelled'" class="danger" @tap="cancelOrder(item.id)">取消</button>
+          </view>
+        </view>
+      </view>
+    </view>
+  </HeritageShell>
+</template>
+
+<style scoped lang="scss">
+.summary {
+  padding: 24rpx 28rpx;
+}
+
+.summary-title,
+.summary-body,
+.order-no,
+.product-name,
+.product-meta,
+.amount {
+  display: block;
+}
+
+.summary-title {
+  color: #5d160c;
+  font-size: 32rpx;
+  font-weight: 800;
+}
+
+.summary-body {
+  margin-top: 10rpx;
+  color: #65574f;
+  font-size: 25rpx;
+  line-height: 1.5;
+}
+
+.tabs {
+  margin-top: 20rpx;
+}
+
+.order-list {
+  display: grid;
+  gap: 18rpx;
+  margin-top: 20rpx;
+}
+
+.order-card {
+  padding: 22rpx;
+}
+
+.order-head,
+.order-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.order-no {
+  color: #7a6659;
+  font-size: 23rpx;
+}
+
+.status {
+  height: 38rpx;
+  padding: 0 16rpx;
+  border-radius: 999rpx;
+  background: rgba(189, 51, 37, 0.1);
+  color: #bd3325;
+  font-size: 22rpx;
+  font-weight: 800;
+  line-height: 38rpx;
+}
+
+.status.is-cancelled {
+  background: rgba(92, 82, 75, 0.1);
+  color: #6f625a;
+}
+
+.product-row {
+  display: grid;
+  grid-template-columns: 176rpx 1fr;
+  gap: 20rpx;
+  margin-top: 18rpx;
+}
+
+.product-image {
+  width: 176rpx;
+  height: 138rpx;
+  border-radius: 6rpx;
+  background: #69170d;
+}
+
+.product-name {
+  color: #5d160c;
+  font-size: 30rpx;
+  font-weight: 800;
+  line-height: 1.28;
+}
+
+.product-meta {
+  margin-top: 8rpx;
+  color: #6b5d54;
+  font-size: 23rpx;
+  line-height: 1.35;
+}
+
+.order-bottom {
+  margin-top: 18rpx;
+  padding-top: 16rpx;
+  border-top: 1rpx solid rgba(95, 54, 38, 0.14);
+}
+
+.amount {
+  color: #bd3325;
+  font-size: 34rpx;
+  font-weight: 800;
+}
+
+.actions {
+  display: flex;
+  gap: 12rpx;
+}
+
+.secondary,
+.danger {
+  width: 118rpx;
+  height: 48rpx;
+  border-radius: 999rpx;
+  font-size: 23rpx;
+  font-weight: 800;
+}
+
+.secondary {
+  border: 1rpx solid rgba(189, 51, 37, 0.32);
+  color: #bd3325;
+}
+
+.danger {
+  background: rgba(92, 82, 75, 0.1);
+  color: #6f625a;
+}
+</style>

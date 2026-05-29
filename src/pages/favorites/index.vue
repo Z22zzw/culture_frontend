@@ -1,36 +1,137 @@
 <script setup lang="ts">
 import { ref } from "vue";
-import BuildingCard from "@/components/BuildingCard.vue";
+import { onShow } from "@dcloudio/uni-app";
+import HeritageBuildingCard from "@/components/ui/HeritageBuildingCard.vue";
+import HeritagePostCard from "@/components/ui/HeritagePostCard.vue";
+import HeritageProductCard from "@/components/ui/HeritageProductCard.vue";
+import HeritageSegmented from "@/components/ui/HeritageSegmented.vue";
+import HeritageShell from "@/components/ui/HeritageShell.vue";
+import HeritageState from "@/components/ui/HeritageState.vue";
 import { buildings, posts, products } from "@/data/mock";
+import type { BuildingSummary, PostSummary, ProductSummary } from "@/types/domain";
+import { isMockFavorited, readMockPosts, setMockFavorite } from "@/utils/mockRuntime";
 
-const active = ref<"building" | "product" | "post">("building");
+type FavoriteTab = "building" | "product" | "post";
+
+const active = ref<FavoriteTab>("building");
+const tabs = [
+  { key: "building", label: "建筑" },
+  { key: "product", label: "商品" },
+  { key: "post", label: "留言" },
+];
+
+const favoriteBuildings = ref<BuildingSummary[]>([]);
+const favoriteProducts = ref<ProductSummary[]>([]);
+const favoritePosts = ref<PostSummary[]>([]);
+
+const loadFavorites = () => {
+  favoriteBuildings.value = buildings
+    .filter((item) => isMockFavorited("building", item.id, Boolean(item.isFavorited)))
+    .map((item) => ({ ...item, isFavorited: true }));
+
+  favoriteProducts.value = products
+    .filter((item) => isMockFavorited("product", item.id, Boolean(item.isFavorited)))
+    .map((item) => ({ ...item, isFavorited: true }));
+
+  favoritePosts.value = [...readMockPosts(), ...posts]
+    .filter((item) => isMockFavorited("post", item.id, Boolean(item.isFavorited)))
+    .map((item) => ({ ...item, isFavorited: true }));
+};
+
+onShow(loadFavorites);
+
+const removeFavorite = (type: FavoriteTab, id: number) => {
+  setMockFavorite(type, id, false);
+  loadFavorites();
+  uni.showToast({ title: "已取消收藏", icon: "none" });
+};
 </script>
 
 <template>
-  <view class="page safe-bottom">
-    <view class="segmented">
-      <view :class="['segmented-item', active === 'building' && 'active']" @tap="active = 'building'">建筑</view>
-      <view :class="['segmented-item', active === 'product' && 'active']" @tap="active = 'product'">商品</view>
-      <view :class="['segmented-item', active === 'post' && 'active']" @tap="active = 'post'">留言</view>
+  <HeritageShell title="我的收藏" active-tab="mine" show-back compact>
+    <HeritageSegmented :items="tabs" :active="active" @change="active = $event as FavoriteTab" />
+
+    <view class="toolbar">
+      <text>☆ 最近收藏</text>
+      <text class="list-icon">☷</text>
     </view>
-    <view class="list">
-      <BuildingCard v-if="active === 'building'" v-for="item in buildings.filter((b) => b.isFavorited)" :key="item.id" :item="item" />
-      <view v-if="active === 'product'" v-for="item in products" :key="item.id" class="simple-card card">{{ item.name }}</view>
-      <view v-if="active === 'post'" v-for="item in posts.filter((p) => p.isFavorited)" :key="item.id" class="simple-card card">{{ item.title }}</view>
+
+    <view v-if="active === 'building'" class="favorite-list">
+      <view v-for="item in favoriteBuildings" :key="item.id" class="favorite-item">
+        <HeritageBuildingCard :item="item" compact />
+        <button class="remove" @tap.stop="removeFavorite('building', item.id)">取消</button>
+      </view>
+      <text class="total">共 {{ favoriteBuildings.length }} 条收藏</text>
+      <HeritageState v-if="!favoriteBuildings.length" type="empty" title="暂无建筑收藏" description="在建筑详情页点亮收藏后会出现在这里。" />
     </view>
-  </view>
+
+    <view v-if="active === 'product'" class="product-list">
+      <view v-for="item in favoriteProducts" :key="item.id" class="favorite-item">
+        <HeritageProductCard :item="item" />
+        <button class="remove" @tap.stop="removeFavorite('product', item.id)">取消</button>
+      </view>
+      <text class="total">共 {{ favoriteProducts.length }} 条收藏</text>
+      <HeritageState v-if="!favoriteProducts.length" type="empty" title="暂无商品收藏" description="收藏文创商品或导览服务后会出现在这里。" />
+    </view>
+
+    <view v-if="active === 'post'" class="favorite-list">
+      <view v-for="item in favoritePosts" :key="item.id" class="favorite-item">
+        <HeritagePostCard :item="item" compact />
+        <button class="remove" @tap.stop="removeFavorite('post', item.id)">取消</button>
+      </view>
+      <text class="total">共 {{ favoritePosts.length }} 条收藏</text>
+      <HeritageState v-if="!favoritePosts.length" type="empty" title="暂无留言收藏" description="收藏社区内容后会出现在这里。" />
+    </view>
+  </HeritageShell>
 </template>
 
 <style scoped lang="scss">
-.list {
-  display: grid;
-  gap: 20rpx;
-  margin-top: 24rpx;
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 24rpx 10rpx 14rpx;
+  color: #7c695f;
+  font-size: 26rpx;
 }
 
-.simple-card {
-  padding: 28rpx;
-  color: #2b2a27;
-  font-size: 28rpx;
+.list-icon {
+  color: #4a231a;
+  font-size: 42rpx;
+}
+
+.favorite-list,
+.product-list {
+  display: grid;
+  gap: 18rpx;
+}
+
+.favorite-item {
+  position: relative;
+}
+
+.remove {
+  position: absolute;
+  right: 22rpx;
+  bottom: 18rpx;
+  z-index: 2;
+  width: 86rpx;
+  height: 42rpx;
+  border-radius: 999rpx;
+  background: rgba(189, 51, 37, 0.1);
+  color: #bd3325;
+  font-size: 22rpx;
+  font-weight: 800;
+}
+
+.remove::after {
+  border: 0;
+}
+
+.total {
+  margin: 12rpx 0 0;
+  color: #4a231a;
+  text-align: center;
+  font-size: 26rpx;
 }
 </style>

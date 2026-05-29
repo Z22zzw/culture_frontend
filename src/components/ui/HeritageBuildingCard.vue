@@ -1,0 +1,151 @@
+<script setup lang="ts">
+import { displayType } from "@/data/mock";
+import type { BuildingSection, BuildingSummary } from "@/types/domain";
+import { openPage } from "@/utils/navigation";
+
+const props = withDefaults(
+  defineProps<{
+    item: BuildingSummary;
+    compact?: boolean;
+    section?: BuildingSection;
+    lazyImages?: boolean;
+  }>(),
+  {
+    compact: false,
+    section: "display",
+    lazyImages: true,
+  },
+);
+
+const cardImages = (item: BuildingSummary) => (item.galleryImages?.length ? item.galleryImages : [item.coverImage]).filter(Boolean);
+
+const openDetail = () => {
+  openPage(`/pages/building/detail?id=${props.item.id}&tab=${props.section}&from=list`);
+};
+</script>
+
+<template>
+  <view :class="['heritage-building-card', compact && 'is-compact']" @tap="openDetail">
+    <scroll-view class="heritage-building-card__media" scroll-x :show-scrollbar="false">
+      <view class="heritage-building-card__track">
+        <image
+          v-for="(image, index) in cardImages(item)"
+          :key="`${image}-${index}`"
+          :src="image"
+          mode="aspectFill"
+          class="heritage-building-card__image"
+          :lazy-load="lazyImages"
+        />
+      </view>
+    </scroll-view>
+    <view class="heritage-building-card__body">
+      <view class="heritage-building-card__top">
+        <text class="heritage-building-card__title">{{ item.name }}</text>
+      </view>
+      <view class="heritage-building-card__tags">
+        <text v-for="type in item.types" :key="type" class="heritage-tag">{{ displayType(type) }}</text>
+        <text class="heritage-tag">{{ item.era }}</text>
+        <text class="heritage-tag">{{ item.protectionLevel }}</text>
+      </view>
+      <text class="heritage-building-card__meta">{{ item.address }}</text>
+      <text class="heritage-building-card__year">建于{{ item.year || 1920 }}年代</text>
+      <text class="heritage-building-card__desc">典型的造型，融汇中西风格，见证城市生活变迁。</text>
+    </view>
+  </view>
+</template>
+
+<style scoped lang="scss">
+.heritage-building-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 288rpx 1fr;
+  gap: 28rpx;
+  min-height: 202rpx;
+  padding: 20rpx;
+  border: 1rpx solid rgba(126, 79, 52, 0.14);
+  border-radius: 12rpx;
+  background: rgba(255, 248, 236, 0.8);
+  box-shadow: 0 10rpx 24rpx rgba(73, 42, 27, 0.07);
+}
+
+.heritage-building-card.is-compact {
+  grid-template-columns: 266rpx 1fr;
+  min-height: 258rpx;
+  padding: 18rpx;
+}
+
+.heritage-building-card__media {
+  width: 100%;
+  height: 152rpx;
+  align-self: center;
+  border-radius: 6rpx;
+  background: #69170d;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.heritage-building-card.is-compact .heritage-building-card__media {
+  height: 240rpx;
+}
+
+.heritage-building-card__track {
+  display: inline-flex;
+  gap: 10rpx;
+  height: 100%;
+  padding-right: 10rpx;
+}
+
+.heritage-building-card__image {
+  width: 228rpx;
+  height: 100%;
+  border-radius: 6rpx;
+  background: #69170d;
+}
+
+.heritage-building-card.is-compact .heritage-building-card__image {
+  width: 246rpx;
+}
+
+.heritage-building-card__body {
+  min-width: 0;
+}
+
+.heritage-building-card__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12rpx;
+}
+
+.heritage-building-card__title {
+  color: #5d160c;
+  font-size: 42rpx;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.heritage-building-card__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10rpx;
+  margin-top: 14rpx;
+}
+
+.heritage-building-card__meta,
+.heritage-building-card__year,
+.heritage-building-card__desc {
+  display: block;
+  color: #4f463d;
+  font-size: 24rpx;
+  line-height: 1.45;
+}
+
+.heritage-building-card__meta {
+  margin-top: 12rpx;
+}
+
+.heritage-building-card__desc {
+  margin-top: 10rpx;
+  color: #51453b;
+}
+</style>

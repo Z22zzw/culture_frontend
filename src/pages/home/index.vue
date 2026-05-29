@@ -1,155 +1,203 @@
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
-import AgreementModal from "@/components/AgreementModal.vue";
-import BuildingCard from "@/components/BuildingCard.vue";
-import SectionTitle from "@/components/SectionTitle.vue";
+import { ref } from "vue";
+import { onShow } from "@dcloudio/uni-app";
+import HomeFeatureGrid from "@/components/home/HomeFeatureGrid.vue";
+import HomeHeroBanner from "@/components/home/HomeHeroBanner.vue";
+import HeritageBuildingCard from "@/components/ui/HeritageBuildingCard.vue";
+import HeritageProductCard from "@/components/ui/HeritageProductCard.vue";
+import HeritageShell from "@/components/ui/HeritageShell.vue";
 import { cultureApi } from "@/api/culture";
+import { homePayload } from "@/data/mock";
 import type { HomePayload } from "@/types/domain";
+import { homeFeatureImageSources } from "@/utils/homeAssets";
+import { preloadImages } from "@/utils/imagePreload";
 
-const home = ref<HomePayload>();
+const payload = ref<HomePayload>(homePayload);
+const criticalReady = ref(false);
+const criticalImageKey = ref("");
+let preloadToken = 0;
 
-onMounted(async () => {
-  home.value = await cultureApi.getHome();
-});
+const homeCriticalImages = (data: HomePayload) => [
+  "/static/psd/home/page-bg.jpg",
+  data.banners[0]?.image,
+  ...homeFeatureImageSources,
+];
 
-const openBanner = (linkType: string, linkValue: string) => {
-  if (linkType === "building") {
-    uni.navigateTo({ url: `/pages/building/detail?id=${linkValue}&from=home` });
+const loadHome = async () => {
+  const token = ++preloadToken;
+  const data = await cultureApi.getHome();
+  const criticalImages = homeCriticalImages(data);
+  const nextKey = criticalImages.join("|");
+  if (criticalImageKey.value !== nextKey) criticalReady.value = false;
+  payload.value = data;
+  await preloadImages(criticalImages);
+  if (token === preloadToken) {
+    criticalImageKey.value = nextKey;
+    criticalReady.value = true;
   }
 };
 
-const openEntry = (target: string) => {
-  if (target.startsWith("/pages/mall") || target.startsWith("/pages/forum")) {
-    uni.switchTab({ url: target });
-    return;
-  }
-  uni.navigateTo({ url: target });
-};
-
-const openBuildingList = () => {
-  uni.switchTab({ url: "/pages/building/list" });
-};
+onShow(loadHome);
 </script>
 
 <template>
-  <view class="page safe-bottom">
-    <swiper class="banner-swiper" circular autoplay indicator-dots indicator-color="rgba(255,255,255,.45)" indicator-active-color="#fff">
-      <swiper-item v-for="banner in home?.banners" :key="banner.id">
-        <view class="banner-card" @tap="openBanner(banner.linkType, banner.linkValue)">
-          <image :src="banner.image" class="banner-image" mode="aspectFill" />
-          <view class="banner-overlay" />
-          <view class="banner-copy">
-            <text class="banner-badge">精选建筑</text>
-            <text class="banner-title">{{ banner.title }}</text>
-          </view>
-        </view>
-      </swiper-item>
-    </swiper>
+  <HeritageShell title="文保和优秀历史建筑" subtitle="守护文脉 传承城市记忆" active-tab="home" home-background defer-background :background-ready="criticalReady">
+    <template #hero-extra>
+      <view class="home-seal">文化</view>
+    </template>
 
-    <view class="entry-grid">
-      <view v-for="entry in home?.entries" :key="entry.key" class="entry-item" @tap="openEntry(entry.target)">
-        <view class="entry-icon">{{ entry.icon }}</view>
-        <text class="entry-title">{{ entry.title }}</text>
+    <view v-if="!criticalReady" class="home-page home-page--loading">
+      <view class="critical-placeholder">
+        <view class="critical-placeholder__banner" />
+        <view class="critical-placeholder__grid heritage-card">
+          <view v-for="index in 8" :key="index" class="critical-placeholder__icon" />
+        </view>
       </view>
     </view>
 
-    <SectionTitle title="推荐建筑" action="查看全部" @action="openBuildingList" />
-    <view class="list">
-      <BuildingCard v-for="item in home?.recommendBuildings" :key="item.id" :item="item" />
+    <view v-else class="home-page">
+      <HomeHeroBanner :banners="payload.banners" />
+
+      <HomeFeatureGrid :entries="payload.entries" />
+
+      <view class="section-head recommend-head">
+        <text class="section-title">推荐建筑</text>
+        <text class="section-subtitle">从城市地标开始探索</text>
+      </view>
+      <view class="recommend-list">
+        <HeritageBuildingCard v-for="item in payload.recommendBuildings.slice(0, 3)" :key="item.id" :item="item" lazy-images />
+      </view>
+
+      <view class="section-head product-head">
+        <text class="section-title">推荐商品</text>
+        <text class="section-subtitle">文创周边与线下导览先看起来</text>
+      </view>
+      <scroll-view class="product-scroll" scroll-x :show-scrollbar="false">
+        <view class="product-track">
+          <HeritageProductCard v-for="item in payload.recommendProducts" :key="item.id" :item="item" compact lazy-image />
+        </view>
+      </scroll-view>
     </view>
-    <AgreementModal />
-  </view>
+  </HeritageShell>
 </template>
 
 <style scoped lang="scss">
-.banner-swiper {
-  height: 432rpx;
-}
-
-.banner-card {
-  position: relative;
-  height: 400rpx;
-  overflow: hidden;
-  border-radius: 32rpx;
-  background: #e8d5cc;
-}
-
-.banner-image,
-.banner-overlay {
+.home-seal {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-.banner-overlay {
-  background: linear-gradient(180deg, rgba(43, 42, 39, 0) 32%, rgba(43, 42, 39, 0.78) 100%);
-}
-
-.banner-copy {
-  position: absolute;
-  left: 28rpx;
-  right: 28rpx;
-  bottom: 28rpx;
-}
-
-.banner-badge {
-  display: inline-flex;
-  padding: 8rpx 16rpx;
+  right: 72rpx;
+  top: 92rpx;
+  z-index: 2;
+  width: 46rpx;
+  height: 70rpx;
+  padding-top: 8rpx;
   border-radius: 999rpx;
-  color: #fff;
-  background: rgba(255, 255, 255, 0.22);
-  font-size: 22rpx;
+  background: #bd3325;
+  color: #fff8ef;
+  text-align: center;
+  font-size: 20rpx;
+  font-weight: 800;
+  line-height: 1.2;
 }
 
-.banner-title {
-  display: block;
-  margin-top: 14rpx;
-  color: #fff;
-  font-size: 38rpx;
-  font-weight: 600;
-  line-height: 1.25;
+.home-page {
+  display: grid;
+  gap: 22rpx;
+  margin-top: -8rpx;
 }
 
-.entry-grid {
+.home-page--loading {
+  gap: 0;
+}
+
+.critical-placeholder {
+  display: grid;
+  gap: 64rpx;
+}
+
+.critical-placeholder__banner,
+.critical-placeholder__icon {
+  overflow: hidden;
+  background: linear-gradient(90deg, rgba(255, 250, 242, 0.72), rgba(236, 218, 194, 0.9), rgba(255, 250, 242, 0.72));
+  background-size: 240% 100%;
+  animation: home-skeleton 1300ms ease-in-out infinite;
+}
+
+.critical-placeholder__banner {
+  height: 340rpx;
+  border-radius: 10rpx;
+  box-shadow: 0 12rpx 28rpx rgba(72, 38, 24, 0.08);
+}
+
+.critical-placeholder__grid {
+  min-height: 482rpx;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 18rpx;
-  margin-top: 20rpx;
+  row-gap: 22rpx;
+  padding: 32rpx 12rpx 34rpx;
+  border-radius: 14rpx;
+  background: rgba(255, 248, 239, 0.93);
 }
 
-.entry-item {
-  min-height: 144rpx;
-  padding: 18rpx 8rpx;
-  border-radius: 24rpx;
-  background: #fffbf5;
-  box-shadow: 0 4rpx 24rpx rgba(43, 42, 39, 0.06);
-  text-align: center;
+.critical-placeholder__icon {
+  width: 138rpx;
+  height: 138rpx;
+  justify-self: center;
+  border-radius: 12rpx;
 }
 
-.entry-icon {
-  width: 58rpx;
-  height: 58rpx;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 999rpx;
-  color: #a34e2f;
-  background: #e8d5cc;
-  font-size: 24rpx;
-  font-weight: 600;
+@keyframes home-skeleton {
+  0% {
+    background-position: 100% 0;
+  }
+
+  100% {
+    background-position: 0 0;
+  }
 }
 
-.entry-title {
+.section-head {
+  margin: 6rpx 4rpx -6rpx;
+}
+
+.recommend-head {
+  margin-top: 4rpx;
+}
+
+.product-head {
+  margin-top: 10rpx;
+}
+
+.section-title,
+.section-subtitle {
   display: block;
-  margin-top: 12rpx;
-  color: #2b2a27;
-  font-size: 22rpx;
-  font-weight: 500;
 }
 
-.list {
+.section-title {
+  color: #5d160c;
+  font-size: 32rpx;
+  font-weight: 800;
+}
+
+.section-subtitle {
+  margin-top: 2rpx;
+  color: #7c695f;
+  font-size: 22rpx;
+}
+
+.recommend-list {
   display: grid;
-  gap: 20rpx;
+  gap: 18rpx;
+}
+
+.product-scroll {
+  width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.product-track {
+  display: inline-flex;
+  gap: 18rpx;
+  padding: 2rpx 6rpx 8rpx;
 }
 </style>

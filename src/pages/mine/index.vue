@@ -1,59 +1,124 @@
 <script setup lang="ts">
+import { computed, ref } from "vue";
+import { onShow } from "@dcloudio/uni-app";
+import HeritageAvatar from "@/components/ui/HeritageAvatar.vue";
+import HeritageShell from "@/components/ui/HeritageShell.vue";
+import { buildings, messages, orders, posts, products } from "@/data/mock";
 import { useAppStore } from "@/stores/app";
+import {
+  isMockFavorited,
+  readMockMessages,
+  readMockOrders,
+  readMockPosts,
+  withMockMessageReadState,
+  withMockOrderState,
+} from "@/utils/mockRuntime";
+import { openPage } from "@/utils/navigation";
 
 const appStore = useAppStore();
+const agreementVersion = computed(() => appStore.agreement?.version || "1.0.0");
+
+const stats = ref([
+  { label: "收藏", value: 0, target: "/pages/favorites/index", icon: "☆" },
+  { label: "订单", value: 0, target: "/pages/orders/index", icon: "▣" },
+  { label: "消息", value: 0, target: "/pages/messages/index", icon: "◔" },
+]);
 
 const menu = [
-  { title: "我的收藏", url: "/pages/favorites/index" },
-  { title: "消息中心", url: "/pages/messages/index" },
-  { title: "意见反馈", url: "/pages/feedback/index" },
-  { title: "编辑资料", url: "/pages/profile/edit" },
+  { title: "我的订单", icon: "▤", url: "/pages/orders/index" },
+  { title: "我的收藏", icon: "☆", url: "/pages/favorites/index" },
+  { title: "消息中心", icon: "◔", url: "/pages/messages/index" },
+  { title: "意见反馈", icon: "✎", url: "/pages/feedback/index" },
+  { title: "用户协议", icon: "▧", url: "/pages/privacy/index" },
+  { title: "退出登录", icon: "↩", action: "logout" },
 ];
 
-const openPage = (url: string) => {
-  uni.navigateTo({ url });
+function refreshStats() {
+  if (appStore.isLoggedIn && !appStore.user) appStore.mockLogin();
+  const favoriteCount =
+    buildings.filter((item) => isMockFavorited("building", item.id, Boolean(item.isFavorited))).length +
+    products.filter((item) => isMockFavorited("product", item.id, Boolean(item.isFavorited))).length +
+    [...readMockPosts(), ...posts].filter((item) => isMockFavorited("post", item.id, Boolean(item.isFavorited))).length;
+  const orderCount = [...readMockOrders(), ...orders].map(withMockOrderState).filter((item) => item.status !== "cancelled").length;
+  const unreadCount = [...readMockMessages(), ...messages].map(withMockMessageReadState).filter((item) => !item.isRead).length;
+
+  stats.value = [
+    { label: "收藏", value: favoriteCount, target: "/pages/favorites/index", icon: "☆" },
+    { label: "订单", value: orderCount, target: "/pages/orders/index", icon: "▣" },
+    { label: "消息", value: unreadCount, target: "/pages/messages/index", icon: "◔" },
+  ];
+}
+
+const openMenu = (item: (typeof menu)[number]) => {
+  if (item.action === "logout") {
+    appStore.logout();
+    refreshStats();
+    uni.showToast({ title: "已退出登录", icon: "none" });
+    return;
+  }
+  if (item.url) openPage(item.url);
 };
+
+onShow(refreshStats);
 </script>
 
 <template>
-  <view class="page safe-bottom">
-    <view class="profile-head">
-      <image :src="appStore.user?.avatar || 'https://api.dicebear.com/7.x/initials/svg?seed=WB'" class="avatar" />
-      <view class="profile-copy">
-        <text class="nickname">{{ appStore.user?.nickname || '未登录用户' }}</text>
-        <text class="hint">建筑展示、论坛互动、收藏与反馈入口</text>
+  <HeritageShell title="我的" active-tab="mine">
+    <view class="profile-card heritage-card">
+      <view class="profile-row">
+        <HeritageAvatar :src="appStore.user?.avatar" :name="appStore.user?.nickname || '林万州'" size="profile" />
+        <view class="profile-copy">
+          <view class="name-row">
+            <text class="nickname">{{ appStore.user?.nickname || '林万州' }}</text>
+            <text class="heritage-tag">普通用户</text>
+          </view>
+          <text class="login-state">{{ appStore.isLoggedIn ? '已登录' : '未登录' }}</text>
+        </view>
+        <button class="edit" @tap="openPage('/pages/profile/edit')">编辑资料 ›</button>
       </view>
-      <button v-if="!appStore.isLoggedIn" class="login" @tap="appStore.mockLogin">登录</button>
+
+      <view class="stat-grid">
+        <view v-for="item in stats" :key="item.label" class="stat" @tap="openPage(item.target)">
+          <view class="stat-icon">{{ item.icon }}</view>
+          <view>
+            <text class="stat-label">{{ item.label }}</text>
+            <text class="stat-value">{{ item.value }}</text>
+          </view>
+        </view>
+      </view>
     </view>
 
-    <view class="menu card">
-      <view v-for="item in menu" :key="item.title" class="menu-item" @tap="openPage(item.url)">
-        <text>{{ item.title }}</text>
-        <text class="arrow">›</text>
-      </view>
-      <view class="menu-item danger" @tap="appStore.logout">
-        <text>退出登录</text>
+    <view class="menu-card heritage-card">
+      <view v-for="item in menu" :key="item.title" class="menu-item" @tap="openMenu(item)">
+        <text class="menu-icon">{{ item.icon }}</text>
+        <text class="menu-title">{{ item.title }}</text>
+        <text class="menu-arrow">›</text>
       </view>
     </view>
-  </view>
+
+    <view class="privacy-card heritage-card" @tap="openPage('/pages/privacy/index')">
+      <text class="privacy-icon">盾</text>
+      <view class="privacy-copy">
+        <text class="privacy-title">数字监管与隐私保护</text>
+        <text class="privacy-text">合规说明与保障，守护文化遗产数字安全</text>
+      </view>
+      <text class="menu-arrow">协议版本 V{{ agreementVersion }} ›</text>
+    </view>
+  </HeritageShell>
 </template>
 
 <style scoped lang="scss">
-.profile-head {
-  min-height: 220rpx;
-  display: flex;
-  align-items: center;
-  gap: 22rpx;
-  padding: 32rpx;
-  border-radius: 32rpx;
-  background: linear-gradient(145deg, #5c3d32 0%, #2f6f68 58%, #1e3d38 100%);
+.profile-card {
+  margin-top: 44rpx;
+  padding: 26rpx 26rpx 22rpx;
 }
 
-.avatar {
-  width: 112rpx;
-  height: 112rpx;
-  border-radius: 999rpx;
-  background: #e8d5cc;
+.profile-row {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  padding-bottom: 24rpx;
+  border-bottom: 1rpx solid rgba(95, 54, 38, 0.18);
 }
 
 .profile-copy {
@@ -61,58 +126,142 @@ const openPage = (url: string) => {
   min-width: 0;
 }
 
+.name-row {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+}
+
 .nickname,
-.hint {
-  display: block;
-  color: #fff;
+.stat-value,
+.privacy-title {
+  color: #5d160c;
+  font-weight: 800;
 }
 
 .nickname {
-  font-size: 36rpx;
-  font-weight: 600;
+  font-size: 38rpx;
 }
 
-.hint {
-  margin-top: 10rpx;
-  opacity: 0.78;
+.login-state {
+  display: block;
+  margin-top: 8rpx;
+  color: #7c695f;
+  font-size: 25rpx;
+}
+
+.edit {
+  color: #9c2f24;
+  font-size: 24rpx;
+  font-weight: 700;
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding-top: 20rpx;
+}
+
+.stat {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14rpx;
+}
+
+.stat-icon,
+.menu-icon {
+  width: 54rpx;
+  height: 54rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1rpx solid rgba(189, 51, 37, 0.18);
+  color: #bd3325;
+  background: #fff8ef;
+  box-shadow: 0 4rpx 12rpx rgba(73, 42, 27, 0.08);
+}
+
+.stat-label,
+.stat-value {
+  display: block;
+}
+
+.stat-label {
+  color: #5d160c;
   font-size: 24rpx;
 }
 
-.login {
-  width: 112rpx;
-  height: 60rpx;
-  border-radius: 999rpx;
-  color: #a34e2f;
-  background: #fff;
-  font-size: 24rpx;
+.stat-value {
+  font-size: 34rpx;
+  line-height: 1;
 }
 
-.menu {
-  margin-top: 24rpx;
-  overflow: hidden;
+.menu-card {
+  margin-top: 18rpx;
+  padding: 10rpx 26rpx;
 }
 
 .menu-item {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  min-height: 96rpx;
-  padding: 0 28rpx;
-  border-bottom: 1rpx solid #e6dfd4;
-  color: #2b2a27;
-  font-size: 30rpx;
+  min-height: 80rpx;
+  border-bottom: 1rpx solid rgba(95, 54, 38, 0.16);
 }
 
 .menu-item:last-child {
   border-bottom: 0;
 }
 
-.arrow {
-  color: #9a948a;
-  font-size: 40rpx;
+.menu-title {
+  flex: 1;
+  margin-left: 22rpx;
+  color: #5d160c;
+  font-size: 29rpx;
+  font-weight: 800;
 }
 
-.danger {
-  color: #a34e2f;
+.menu-arrow {
+  color: #8a8178;
+  font-size: 38rpx;
+}
+
+.privacy-card {
+  display: flex;
+  align-items: center;
+  gap: 22rpx;
+  margin-top: 20rpx;
+  padding: 28rpx;
+}
+
+.privacy-icon {
+  width: 78rpx;
+  height: 78rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #b9863f;
+  font-size: 28rpx;
+  font-weight: 800;
+}
+
+.privacy-copy {
+  flex: 1;
+}
+
+.privacy-title,
+.privacy-text {
+  display: block;
+}
+
+.privacy-title {
+  font-size: 28rpx;
+}
+
+.privacy-text {
+  margin-top: 6rpx;
+  color: #7c695f;
+  font-size: 21rpx;
 }
 </style>

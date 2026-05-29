@@ -1,18 +1,27 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
 import { onLoad } from "@dcloudio/uni-app";
+import HeritageSegmented from "@/components/ui/HeritageSegmented.vue";
+import HeritageShell from "@/components/ui/HeritageShell.vue";
+import HeritageState from "@/components/ui/HeritageState.vue";
 import { cultureApi } from "@/api/culture";
-import type { BuildingDetail, BuildingHistory, BuildingMedia, BuildingSection } from "@/types/domain";
+import type { BuildingDetail, BuildingHistory, BuildingMedia, BuildingResource, BuildingSection, ResourceAccessRequest } from "@/types/domain";
+import { normalizeBuildingSection, openPage } from "@/utils/navigation";
+import { addMockResourceAccessRequest, readMockResourceAccessRequests, setMockFavorite } from "@/utils/mockRuntime";
 
 const id = ref(1);
-const from = ref("list");
 const activeTab = ref<BuildingSection>("display");
 const detail = ref<BuildingDetail>();
 const media = ref<BuildingMedia[]>([]);
 const richText = ref("");
 const history = ref<BuildingHistory[]>([]);
+const resources = ref<BuildingResource[]>([]);
+const resourceRequests = ref<ResourceAccessRequest[]>([]);
+const favorited = ref(false);
+const loading = ref(false);
+const activeImageIndex = ref(0);
 
-const tabs: Array<{ key: BuildingSection; label: string }> = [
+const tabs = [
   { key: "display", label: "数字展示" },
   { key: "archive", label: "数字档案" },
   { key: "restoration", label: "数智修复" },
@@ -20,8 +29,7 @@ const tabs: Array<{ key: BuildingSection; label: string }> = [
 
 onLoad((query) => {
   id.value = Number(query?.id || 1);
-  from.value = String(query?.from || "list");
-  activeTab.value = (query?.tab as BuildingSection) || "display";
+  activeTab.value = normalizeBuildingSection(query?.tab);
 });
 
 const loadTab = async () => {
@@ -31,197 +39,507 @@ const loadTab = async () => {
   ]);
   media.value = mediaData;
   richText.value = richTextData.content;
+  activeImageIndex.value = 0;
   if (activeTab.value === "archive") {
-    history.value = await cultureApi.getBuildingHistory(id.value);
-  }
-};
-
-onMounted(async () => {
-  detail.value = await cultureApi.getBuildingDetail(id.value);
-  await loadTab();
-});
-
-const heroImage = computed(() => media.value[0]?.thumbnail || detail.value?.coverImage || "");
-
-const switchTab = async (key: BuildingSection) => {
-  activeTab.value = key;
-  await loadTab();
-};
-
-const openPanorama = () => {
-  if (!detail.value) return;
-  uni.navigateTo({ url: `/pages/panorama/index?id=${detail.value.id}` });
-};
-
-const goBack = () => {
-  if (from.value === "home") {
-    uni.switchTab({ url: "/pages/home/index" });
+    const [historyData, resourceData] = await Promise.all([cultureApi.getBuildingHistory(id.value), cultureApi.getBuildingResources(id.value)]);
+    history.value = historyData;
+    resources.value = resourceData;
+    resourceRequests.value = readMockResourceAccessRequests();
     return;
   }
-  uni.navigateBack();
+
+  history.value = [];
+  resources.value = [];
 };
+
+const load = async () => {
+  loading.value = true;
+  detail.value = await cultureApi.getBuildingDetail(id.value);
+  favorited.value = Boolean(detail.value.isFavorited);
+  await loadTab();
+  loading.value = false;
+};
+
+const galleryImages = computed(() => {
+  const images = [
+    ...media.value.map((item) => item.thumbnail || item.url),
+    ...(detail.value?.galleryImages || []),
+    detail.value?.panorama?.thumbnail,
+    detail.value?.coverImage,
+  ].filter(Boolean) as string[];
+  return [...new Set(images)];
+});
+
+const switchTab = async (key: string) => {
+  activeTab.value = key as BuildingSection;
+  await loadTab();
+};
+
+const setActiveImage = (index: number) => {
+  activeImageIndex.value = index;
+};
+
+const handleImageChange = (event: { detail?: { current?: number } }) => {
+  activeImageIndex.value = event.detail?.current || 0;
+};
+
+const toggleFavorite = () => {
+  favorited.value = !favorited.value;
+  setMockFavorite("building", id.value, favorited.value);
+  uni.showToast({ title: favorited.value ? "已收藏建筑" : "已取消收藏", icon: "none" });
+};
+
+const resourceKindLabel = (kind: BuildingResource["kind"]) => {
+  const map: Record<BuildingResource["kind"], string> = {
+    cad: "测绘图纸",
+    bim: "BIM 模型",
+    image: "高清影像",
+    report: "研究报告",
+  };
+  return map[kind];
+};
+
+const hasRequestedResource = (resourceId: number) => resourceRequests.value.some((item) => item.resourceId === resourceId);
+
+const previewResource = (resource: BuildingResource) => {
+  uni.showModal({
+    title: "在线预览",
+    content: `${resource.name}\n${resource.description}\n\n当前为平台内在线预览，不提供下载。`,
+    showCancel: false,
+    confirmText: "知道了",
+  });
+};
+
+const applyResource = (resource: BuildingResource) => {
+  if (hasRequestedResource(resource.id)) {
+    uni.showToast({ title: "已提交授权申请", icon: "none" });
+    return;
+  }
+
+  const request = addMockResourceAccessRequest(resource);
+  resourceRequests.value = [request, ...resourceRequests.value];
+  uni.showToast({ title: "授权申请已提交", icon: "none" });
+};
+
+const handleResourceAction = (resource: BuildingResource) => {
+  if (resource.permission === "preview") {
+    previewResource(resource);
+    return;
+  }
+
+  applyResource(resource);
+};
+
+onMounted(load);
 </script>
 
 <template>
-  <view class="page safe-bottom">
-    <view class="hero">
-      <image :src="heroImage" mode="aspectFill" class="hero-image" />
-      <view v-if="detail?.panorama?.available" class="panorama-pill" @tap="openPanorama">3D 全景</view>
-      <button class="back-btn" @tap="goBack">返回</button>
+  <HeritageShell title="建筑详情" active-tab="building" show-back compact>
+    <HeritageState v-if="loading" type="loading" title="正在读取建筑详情" description="正在加载建筑资料、图片和数字档案。" />
+
+    <template v-else>
+    <swiper class="media-swiper" circular indicator-dots :current="activeImageIndex" @change="handleImageChange">
+      <swiper-item v-for="(image, index) in galleryImages" :key="`${image}-${index}`">
+        <image :src="image" mode="aspectFill" class="media-image" />
+      </swiper-item>
+    </swiper>
+    <scroll-view class="media-strip" scroll-x :show-scrollbar="false">
+      <view class="media-strip__track">
+        <image
+          v-for="(image, index) in galleryImages"
+          :key="`strip-${image}-${index}`"
+          :src="image"
+          mode="aspectFill"
+          :class="['media-strip__image', activeImageIndex === index && 'is-active']"
+          @tap.stop="setActiveImage(index)"
+        />
+      </view>
+    </scroll-view>
+
+    <view class="summary heritage-card">
+      <view class="title-row">
+        <view>
+          <text class="name">{{ detail?.name || '历史建筑' }}</text>
+          <view class="tag-row">
+            <text class="heritage-tag" v-for="type in detail?.types || []" :key="type">{{ type === 'cultural' ? '文保和优秀建筑' : '优秀历史建筑' }}</text>
+            <text class="heritage-tag">{{ detail?.era || '清代' }}</text>
+            <text class="heritage-tag">{{ detail?.protectionLevel || '省级' }}</text>
+          </view>
+        </view>
+        <text :class="['favorite', favorited && 'is-on']" @tap="toggleFavorite">{{ favorited ? '♥' : '♡' }}</text>
+      </view>
+      <text class="summary-meta">{{ detail?.address || '建筑地址加载中' }}</text>
+      <text class="summary-meta">建于{{ detail?.year || 1920 }}年代</text>
+      <text class="summary-desc">典型的造型，融汇中西风格，见证城市生活变迁。</text>
     </view>
 
-    <view class="summary card">
-      <view class="summary-head">
-        <text class="name">{{ detail?.name }}</text>
-        <button class="fav">♡ 收藏</button>
-      </view>
-      <text class="meta">{{ detail?.address }} · {{ detail?.era }} · {{ detail?.protectionLevel }}</text>
-      <view class="stats">
-        <text>{{ detail?.stats?.viewCount || 0 }} 次浏览</text>
-        <text>{{ detail?.stats?.favoriteCount || 0 }} 人收藏</text>
-      </view>
+    <HeritageSegmented class="detail-tabs" :items="tabs" :active="activeTab" @change="switchTab" />
+
+    <view v-if="activeTab === 'display'" class="content-card heritage-card">
+      <text class="section-title">建筑记录摘要</text>
+      <text class="body">{{ richText }}</text>
+      <scroll-view class="thumb-row" scroll-x :show-scrollbar="false">
+        <view class="thumb-track">
+          <image
+            v-for="(image, index) in galleryImages"
+            :key="`thumb-${index}`"
+            :src="image"
+            mode="aspectFill"
+            :class="['thumb', activeImageIndex === index && 'is-active']"
+            @tap.stop="setActiveImage(index)"
+          />
+        </view>
+      </scroll-view>
     </view>
 
-    <view class="segmented detail-tabs">
-      <view v-for="tab in tabs" :key="tab.key" :class="['segmented-item', activeTab === tab.key && 'active']" @tap="switchTab(tab.key)">
-        {{ tab.label }}
+    <view v-if="activeTab === 'archive'" class="content-card heritage-card">
+      <text class="section-title">数字档案资源</text>
+      <text class="body">{{ richText }}</text>
+      <view class="resource-list">
+        <view v-for="resource in resources" :key="resource.id" :class="['resource-card', resource.permission === 'locked' && 'is-locked']">
+          <image v-if="resource.thumbnail" :src="resource.thumbnail" mode="aspectFill" class="resource-thumb" />
+          <view v-else class="resource-thumb resource-thumb--empty">{{ resource.format }}</view>
+          <view class="resource-main">
+            <view class="resource-head">
+              <text class="resource-name">{{ resource.name }}</text>
+              <text :class="['resource-status', resource.permission === 'preview' ? 'can-preview' : 'is-auth']">
+                {{ resource.permission === 'preview' ? '可预览' : hasRequestedResource(resource.id) ? '已申请' : '需授权' }}
+              </text>
+            </view>
+            <text class="resource-desc">{{ resource.description }}</text>
+            <view class="resource-meta">
+              <text>{{ resourceKindLabel(resource.kind) }}</text>
+              <text>{{ resource.format }}</text>
+              <text>{{ resource.size }}</text>
+              <text>{{ resource.updatedAt }}</text>
+            </view>
+            <button class="resource-action" @tap.stop="handleResourceAction(resource)">
+              {{ resource.permission === 'preview' ? '在线预览' : hasRequestedResource(resource.id) ? '查看申请状态' : '申请授权' }}
+            </button>
+          </view>
+        </view>
       </view>
-    </view>
 
-    <view v-if="activeTab === 'archive'" class="timeline card">
+      <text class="section-title timeline-heading">历史权属与修缮时间线</text>
       <view v-for="item in history" :key="item.id" class="timeline-item">
-        <text class="timeline-date">{{ item.recordDate }}</text>
+        <text class="timeline-date">{{ item.recordDate.slice(0, 4) }}</text>
         <text class="timeline-title">{{ item.title }}</text>
-        <text class="timeline-content">{{ item.content }}</text>
+        <text class="body">{{ item.content }}</text>
+      </view>
+      <view class="archive-file">CAD / BIM 资料一期仅在线预览，下载入口待合规评审后开放。</view>
+    </view>
+
+    <view v-if="activeTab === 'restoration'" class="content-card heritage-card">
+      <text class="section-title">修复观察</text>
+      <text class="body">{{ richText }}</text>
+      <view class="restore-compare">
+        <image :src="galleryImages[0]" mode="aspectFill" />
+        <image :src="galleryImages[1] || galleryImages[0]" mode="aspectFill" />
       </view>
     </view>
 
-    <view class="content-card card">
-      <text class="content-text">{{ richText }}</text>
-      <view v-if="activeTab === 'archive'" class="notice archive-notice">CAD/BIM 资料一期仅在线预览；下载与授权通道后续经合规确认后开放。</view>
-    </view>
-  </view>
+    <button class="heritage-primary-button panorama" @tap="openPage(`/pages/panorama/index?id=${id}`)">查看 3D 全景</button>
+    </template>
+  </HeritageShell>
 </template>
 
 <style scoped lang="scss">
-.hero {
-  position: relative;
-  height: 468rpx;
+.media-swiper {
+  height: 430rpx;
   overflow: hidden;
-  border-radius: 32rpx;
-  background: #e8d5cc;
+  border-radius: 10rpx;
+  background: #69170d;
 }
 
-.hero-image {
+.media-image {
   width: 100%;
   height: 100%;
+  background: #69170d;
 }
 
-.back-btn,
-.panorama-pill {
-  position: absolute;
-  top: 24rpx;
-  height: 60rpx;
-  padding: 0 22rpx;
-  border-radius: 999rpx;
-  color: #fff;
-  background: rgba(43, 42, 39, 0.54);
-  font-size: 24rpx;
+.media-strip {
+  width: 100%;
+  margin-top: 14rpx;
+  overflow: hidden;
+  white-space: nowrap;
 }
 
-.back-btn {
-  left: 24rpx;
+.media-strip__track,
+.thumb-track {
+  display: inline-flex;
+  gap: 14rpx;
+  padding-right: 8rpx;
 }
 
-.panorama-pill {
-  right: 24rpx;
-  display: flex;
-  align-items: center;
+.media-strip__image {
+  width: 178rpx;
+  height: 104rpx;
+  border-radius: 6rpx;
+  background: #69170d;
 }
 
-.summary {
-  margin-top: 22rpx;
-  padding: 28rpx;
+.media-strip__image.is-active,
+.thumb.is-active {
+  box-shadow: inset 0 0 0 5rpx #bd3325, 0 6rpx 14rpx rgba(114, 29, 19, 0.2);
 }
 
-.summary-head {
+.summary,
+.content-card {
+  margin-top: 18rpx;
+  padding: 24rpx;
+}
+
+.title-row {
   display: flex;
   justify-content: space-between;
-  gap: 18rpx;
+  gap: 20rpx;
 }
 
 .name {
-  color: #2b2a27;
-  font-size: 40rpx;
-  font-weight: 600;
+  color: #5d160c;
+  font-size: 42rpx;
+  font-weight: 800;
+  line-height: 1.1;
 }
 
-.fav {
-  min-width: 128rpx;
-  height: 56rpx;
-  border: 1rpx solid #a34e2f;
-  border-radius: 999rpx;
-  color: #a34e2f;
-  font-size: 24rpx;
+.favorite {
+  color: #4a231a;
+  font-size: 48rpx;
 }
 
-.meta,
-.stats {
-  margin-top: 16rpx;
-  color: #6e695f;
-  font-size: 26rpx;
+.favorite.is-on {
+  color: #c73827;
 }
 
-.stats {
+.tag-row {
   display: flex;
-  gap: 24rpx;
+  flex-wrap: wrap;
+  gap: 10rpx;
+  margin-top: 12rpx;
+}
+
+.summary-meta,
+.summary-desc,
+.body,
+.archive-file {
+  display: block;
+  color: #4d4037;
+  font-size: 26rpx;
+  line-height: 1.58;
+}
+
+.summary-meta {
+  margin-top: 10rpx;
+}
+
+.summary-desc {
+  margin-top: 16rpx;
 }
 
 .detail-tabs {
-  margin-top: 24rpx;
+  margin-top: 18rpx;
 }
 
-.timeline,
-.content-card {
-  margin-top: 22rpx;
-  padding: 26rpx;
+.section-title {
+  display: block;
+  color: #5d160c;
+  font-size: 32rpx;
+  font-weight: 800;
+}
+
+.body {
+  margin-top: 16rpx;
+}
+
+.thumb-row,
+.restore-compare {
+  margin-top: 20rpx;
+}
+
+.thumb-row {
+  width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.thumb,
+.restore-compare image {
+  height: 112rpx;
+  border-radius: 6rpx;
+  background: #69170d;
+}
+
+.thumb {
+  width: 184rpx;
+}
+
+.restore-compare {
+  display: grid;
+  gap: 14rpx;
+  grid-template-columns: 1fr 1fr;
+}
+
+.restore-compare image {
+  width: 100%;
+  height: 220rpx;
 }
 
 .timeline-item {
   position: relative;
-  padding-left: 26rpx;
-  padding-bottom: 24rpx;
-  border-left: 2rpx solid #d4e8e4;
+  padding: 18rpx 0 18rpx 34rpx;
+  border-left: 2rpx solid #bd3325;
+}
+
+.resource-list {
+  display: grid;
+  gap: 18rpx;
+  margin-top: 22rpx;
+}
+
+.resource-card {
+  display: grid;
+  grid-template-columns: 154rpx minmax(0, 1fr);
+  gap: 18rpx;
+  padding: 18rpx;
+  border: 1rpx solid rgba(115, 54, 35, 0.13);
+  border-radius: 10rpx;
+  background: rgba(255, 250, 241, 0.76);
+  box-shadow: 0 10rpx 24rpx rgba(91, 38, 21, 0.08);
+}
+
+.resource-card.is-locked {
+  background: rgba(245, 234, 219, 0.76);
+}
+
+.resource-thumb {
+  width: 154rpx;
+  height: 154rpx;
+  border-radius: 8rpx;
+  background: #6b1c12;
+}
+
+.resource-thumb--empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff6e9;
+  font-size: 28rpx;
+  font-weight: 800;
+}
+
+.resource-main {
+  min-width: 0;
+}
+
+.resource-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12rpx;
+}
+
+.resource-name {
+  flex: 1;
+  min-width: 0;
+  color: #5d160c;
+  font-size: 28rpx;
+  font-weight: 800;
+  line-height: 1.28;
+}
+
+.resource-status {
+  flex: none;
+  padding: 5rpx 10rpx;
+  border-radius: 999rpx;
+  font-size: 20rpx;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.resource-status.can-preview {
+  background: rgba(189, 51, 37, 0.12);
+  color: #bd3325;
+}
+
+.resource-status.is-auth {
+  background: rgba(93, 75, 55, 0.12);
+  color: #5d4b37;
+}
+
+.resource-desc {
+  display: block;
+  margin-top: 10rpx;
+  color: #5b5048;
+  font-size: 24rpx;
+  line-height: 1.45;
+}
+
+.resource-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8rpx;
+  margin-top: 12rpx;
+}
+
+.resource-meta text {
+  padding: 4rpx 10rpx;
+  border-radius: 999rpx;
+  background: rgba(110, 70, 45, 0.08);
+  color: #6a4a38;
+  font-size: 20rpx;
+  font-weight: 700;
+}
+
+.resource-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  height: 48rpx;
+  margin: 14rpx 0 0;
+  padding: 0 20rpx;
+  border: 0;
+  border-radius: 999rpx;
+  background: linear-gradient(180deg, #c43b2a 0%, #981f18 100%);
+  color: #fff8ea;
+  font-size: 22rpx;
+  font-weight: 800;
+  line-height: 48rpx;
+}
+
+.resource-action::after {
+  border: 0;
+}
+
+.timeline-heading {
+  margin-top: 28rpx;
 }
 
 .timeline-date,
-.timeline-title,
-.timeline-content,
-.content-text {
+.timeline-title {
   display: block;
 }
 
 .timeline-date {
-  color: #2f6f68;
+  color: #bd3325;
   font-size: 24rpx;
+  font-weight: 800;
 }
 
 .timeline-title {
-  margin-top: 8rpx;
-  color: #2b2a27;
-  font-size: 30rpx;
-  font-weight: 600;
-}
-
-.timeline-content,
-.content-text {
-  margin-top: 10rpx;
-  color: #6e695f;
+  color: #5d160c;
   font-size: 28rpx;
-  line-height: 1.65;
+  font-weight: 800;
 }
 
-.archive-notice {
-  margin-top: 24rpx;
+.archive-file {
+  margin-top: 18rpx;
+  padding: 18rpx 20rpx;
+  border-radius: 8rpx;
+  background: rgba(189, 51, 37, 0.08);
+}
+
+.panorama {
+  margin-top: 22rpx;
 }
 </style>

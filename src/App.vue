@@ -4,16 +4,24 @@ import { useAppStore } from "@/stores/app";
 
 const appStore = useAppStore();
 
-onLaunch(() => {
-  appStore.bootstrap();
+const redirectAgreementIfNeeded = () => {
+  if (!appStore.agreementVisible) return;
+  const pages = getCurrentPages();
+  const currentRoute = pages[pages.length - 1]?.route || "";
+  if (currentRoute === "pages/privacy/index") return;
+  uni.redirectTo({ url: "/pages/privacy/index?from=launch" });
+};
+
+onLaunch(async () => {
+  await appStore.bootstrap();
+  setTimeout(redirectAgreementIfNeeded, 0);
 });
 onShow(() => {
-  console.log("App Show");
+  redirectAgreementIfNeeded();
 });
 onHide(() => {
-  console.log("App Hide");
 });
 </script>
 <style lang="scss">
-@import "@/styles/global.scss";
+@use "@/styles/global.scss";
 </style>

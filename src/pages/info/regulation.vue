@@ -1,29 +1,302 @@
+<script setup lang="ts">
+import { computed, ref } from "vue";
+import { onShow } from "@dcloudio/uni-app";
+import HeritageShell from "@/components/ui/HeritageShell.vue";
+import HeritageState from "@/components/ui/HeritageState.vue";
+import { orders } from "@/data/mock";
+import { useAppStore } from "@/stores/app";
+import type { AuditRecord } from "@/types/domain";
+import { readMockAuditRecords } from "@/utils/mockRuntime";
+
+const appStore = useAppStore();
+const auditRecords = ref<AuditRecord[]>([]);
+
+const loadAudit = () => {
+  auditRecords.value = readMockAuditRecords(orders);
+};
+
+onShow(loadAudit);
+
+const items = computed(() => [
+  { title: "协议版本治理", enabled: Boolean(appStore.agreement), desc: appStore.agreement?.version || "V1.0" },
+  { title: "功能开关控制", enabled: Boolean(appStore.features), desc: appStore.features?.shopPurchasable ? "商城购买已开" : "商城购买关闭" },
+  { title: "后台审计记录", enabled: auditRecords.value.length > 0, desc: `${auditRecords.value.length} 条留痕` },
+  { title: "内容安全审核", enabled: true, desc: "发布内容进入审核" },
+]);
+
+const metrics = computed(() => [
+  { label: "待处理", value: auditRecords.value.filter((item) => item.status === "待处理").length },
+  { label: "已记录", value: auditRecords.value.filter((item) => item.status === "已记录").length },
+  { label: "已读消息", value: auditRecords.value.filter((item) => item.status === "已读").length },
+]);
+
+const refresh = async () => {
+  await appStore.bootstrap();
+  loadAudit();
+  uni.showToast({ title: "监管配置已刷新", icon: "none" });
+};
+</script>
+
 <template>
-  <view class="page">
-    <view class="card info">
-      <text class="title">数字监管</text>
+  <HeritageShell title="数字监管" show-back no-tab-bar compact>
+    <view class="info-card heritage-card">
+      <text class="kicker">合规能力</text>
+      <text class="title">守住上线边界</text>
       <text class="body">平台通过协议版本、功能开关、后台审计与内容安全审核控制上线边界。资源下载、BIM/CAD 预览和商城购买均以后端功能开关为准。</text>
+
+      <view class="metric-grid">
+        <view v-for="metric in metrics" :key="metric.label" class="metric">
+          <text class="metric-value">{{ metric.value }}</text>
+          <text class="metric-label">{{ metric.label }}</text>
+        </view>
+      </view>
+
+      <view class="item-list">
+        <view v-for="item in items" :key="item.title" class="item">
+          <text :class="['item-icon', item.enabled && 'is-on']">{{ item.enabled ? '✓' : '!' }}</text>
+          <view>
+            <text class="item-title">{{ item.title }}</text>
+            <text class="item-desc">{{ item.desc }}</text>
+          </view>
+        </view>
+      </view>
+      <button class="heritage-primary-button refresh" @tap="refresh">刷新监管配置</button>
     </view>
-  </view>
+
+    <view class="audit-card heritage-card">
+      <view class="audit-head">
+        <text class="audit-title">最近审计台账</text>
+        <text class="audit-count">{{ auditRecords.length }} 条</text>
+      </view>
+      <HeritageState v-if="!auditRecords.length" type="empty" title="暂无操作留痕" description="发布帖子、登记订单、提交反馈或申请资源授权后会在这里出现。" />
+      <view v-else class="audit-list">
+        <view v-for="record in auditRecords.slice(0, 12)" :key="record.id" class="audit-item">
+          <text class="audit-module">{{ record.module }}</text>
+          <view class="audit-main">
+            <view class="audit-row">
+              <text class="audit-name">{{ record.title }}</text>
+              <text :class="['audit-status', record.status === '待处理' && 'is-pending', record.status === '已取消' && 'is-muted']">{{ record.status }}</text>
+            </view>
+            <text class="audit-desc">{{ record.desc }}</text>
+            <text class="audit-time">{{ record.createdAt }}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </HeritageShell>
 </template>
 
 <style scoped lang="scss">
-.info {
-  padding: 32rpx;
+.info-card,
+.audit-card {
+  padding: 34rpx;
 }
+
+.audit-card {
+  margin-top: 18rpx;
+}
+
+.kicker,
 .title,
-.body {
+.body,
+.metric-value,
+.metric-label,
+.item-title,
+.item-desc,
+.audit-title,
+.audit-count,
+.audit-name,
+.audit-desc,
+.audit-time {
   display: block;
 }
-.title {
-  color: #2b2a27;
-  font-size: 36rpx;
-  font-weight: 600;
+
+.kicker {
+  color: #bd3325;
+  font-size: 24rpx;
+  font-weight: 800;
 }
+
+.title {
+  margin-top: 10rpx;
+  color: #5d160c;
+  font-size: 40rpx;
+  font-weight: 800;
+}
+
 .body {
   margin-top: 20rpx;
-  color: #6e695f;
+  color: #51453d;
   font-size: 28rpx;
   line-height: 1.65;
+}
+
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12rpx;
+  margin-top: 26rpx;
+}
+
+.metric {
+  padding: 18rpx 8rpx;
+  border-radius: 8rpx;
+  background: rgba(189, 51, 37, 0.08);
+  text-align: center;
+}
+
+.metric-value {
+  color: #bd3325;
+  font-size: 42rpx;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.metric-label {
+  margin-top: 8rpx;
+  color: #5d160c;
+  font-size: 22rpx;
+  font-weight: 800;
+}
+
+.item-list {
+  display: grid;
+  gap: 14rpx;
+  margin-top: 26rpx;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  color: #5d160c;
+  font-size: 27rpx;
+  font-weight: 800;
+}
+
+.item-icon {
+  flex: none;
+  width: 38rpx;
+  height: 38rpx;
+  border-radius: 50%;
+  background: rgba(189, 51, 37, 0.14);
+  color: #bd3325;
+  text-align: center;
+  line-height: 38rpx;
+  font-size: 22rpx;
+}
+
+.item-icon.is-on {
+  background: #bd3325;
+  color: #fff8ef;
+}
+
+.item-title {
+  color: #5d160c;
+  font-size: 27rpx;
+}
+
+.item-desc {
+  margin-top: 4rpx;
+  color: #77675d;
+  font-size: 22rpx;
+  font-weight: 600;
+}
+
+.refresh {
+  margin-top: 28rpx;
+}
+
+.audit-head,
+.audit-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14rpx;
+}
+
+.audit-title {
+  color: #5d160c;
+  font-size: 32rpx;
+  font-weight: 800;
+}
+
+.audit-count {
+  color: #8a7566;
+  font-size: 24rpx;
+}
+
+.audit-list {
+  display: grid;
+  gap: 16rpx;
+  margin-top: 20rpx;
+}
+
+.audit-item {
+  display: grid;
+  grid-template-columns: 72rpx minmax(0, 1fr);
+  gap: 16rpx;
+  padding: 18rpx;
+  border-radius: 8rpx;
+  background: rgba(255, 250, 242, 0.68);
+  box-shadow: inset 0 0 0 1rpx rgba(115, 54, 35, 0.1);
+}
+
+.audit-module {
+  width: 62rpx;
+  height: 62rpx;
+  border-radius: 50%;
+  background: #fff8ef;
+  color: #bd3325;
+  text-align: center;
+  font-size: 22rpx;
+  font-weight: 800;
+  line-height: 62rpx;
+}
+
+.audit-main {
+  min-width: 0;
+}
+
+.audit-name {
+  flex: 1;
+  min-width: 0;
+  color: #5d160c;
+  font-size: 27rpx;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.audit-status {
+  flex: none;
+  padding: 4rpx 12rpx;
+  border-radius: 999rpx;
+  background: rgba(60, 117, 68, 0.12);
+  color: #3c7544;
+  font-size: 21rpx;
+  font-weight: 800;
+}
+
+.audit-status.is-pending {
+  background: rgba(189, 51, 37, 0.12);
+  color: #bd3325;
+}
+
+.audit-status.is-muted {
+  background: rgba(95, 84, 78, 0.12);
+  color: #6f625c;
+}
+
+.audit-desc {
+  margin-top: 8rpx;
+  color: #51453d;
+  font-size: 24rpx;
+  line-height: 1.45;
+}
+
+.audit-time {
+  margin-top: 10rpx;
+  color: #8a8178;
+  font-size: 21rpx;
 }
 </style>

@@ -1,0 +1,127 @@
+<script setup lang="ts">
+import { mainTabs, openPage, type MainTabKey } from "@/utils/navigation";
+
+defineProps<{
+  active: MainTabKey;
+}>();
+</script>
+
+<template>
+  <view class="heritage-tabbar">
+    <view v-for="tab in mainTabs" :key="tab.key" :class="['heritage-tabbar__item', active === tab.key && 'is-active']" @tap="openPage(tab.url)">
+      <view class="heritage-tabbar__icon-wrap">
+        <image :src="tab.iconImage" mode="aspectFit" class="heritage-tabbar__icon" />
+      </view>
+      <text class="heritage-tabbar__label">{{ tab.label }}</text>
+    </view>
+  </view>
+</template>
+
+<style scoped lang="scss">
+.heritage-tabbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  height: calc(104rpx + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: 1rpx solid rgba(93, 64, 43, 0.12);
+  background: rgba(252, 242, 231, 0.96);
+  box-shadow: 0 -4rpx 16rpx rgba(72, 38, 24, 0.08);
+}
+
+.heritage-tabbar::before {
+  content: "";
+  position: absolute;
+  left: 22rpx;
+  right: 22rpx;
+  top: 8rpx;
+  height: 1rpx;
+  background: linear-gradient(90deg, rgba(189, 51, 37, 0), rgba(189, 51, 37, 0.28), rgba(189, 51, 37, 0));
+}
+
+.heritage-tabbar__item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3rpx;
+  color: #5b4535;
+  transition: color 180ms ease;
+}
+
+.heritage-tabbar__item::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 8rpx;
+  width: 0;
+  height: 6rpx;
+  border-radius: 999rpx;
+  background: linear-gradient(90deg, #8f1e17 0%, #d94430 52%, #8f1e17 100%);
+  opacity: 0;
+  transform: translateX(-50%);
+  transition: width 180ms ease, opacity 180ms ease;
+}
+
+.heritage-tabbar__item::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 12rpx;
+  width: 74rpx;
+  height: 74rpx;
+  border-radius: 50%;
+  background: rgba(189, 51, 37, 0);
+  opacity: 0;
+  transform: translateX(-50%);
+  transition: opacity 180ms ease, background 180ms ease;
+}
+
+.heritage-tabbar__item.is-active {
+  color: #bd3325;
+}
+
+.heritage-tabbar__item.is-active::before {
+  background: rgba(189, 51, 37, 0.11);
+  opacity: 1;
+}
+
+.heritage-tabbar__item.is-active::after {
+  width: 50rpx;
+  opacity: 1;
+}
+
+.heritage-tabbar__icon-wrap {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64rpx;
+  height: 50rpx;
+}
+
+.heritage-tabbar__icon {
+  position: relative;
+  z-index: 1;
+  width: 50rpx;
+  height: 40rpx;
+}
+
+.heritage-tabbar__label {
+  position: relative;
+  z-index: 1;
+  color: inherit;
+  font-size: 25rpx;
+  line-height: 1.1;
+}
+
+.heritage-tabbar__item.is-active .heritage-tabbar__label {
+  font-weight: 800;
+}
+</style>

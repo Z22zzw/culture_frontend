@@ -1,0 +1,195 @@
+<script setup lang="ts">
+import { computed, ref } from "vue";
+import { onLoad } from "@dcloudio/uni-app";
+import HeritageShell from "@/components/ui/HeritageShell.vue";
+import { useAppStore } from "@/stores/app";
+import { openPage } from "@/utils/navigation";
+
+const appStore = useAppStore();
+const agreed = ref(false);
+const fromLaunch = ref(false);
+const agreementVersion = computed(() => appStore.agreement?.version || "1.0.0");
+const agreementDate = computed(() => appStore.agreement?.effectiveAt?.slice(0, 10) || "2026-04-29");
+
+const sections = [
+  { title: "服务说明", icon: "契", content: "本小程序为您提供文保建筑的数字展示、资料查询、场景体验、社区交流及周边产品服务等功能。" },
+  { title: "隐私保护", icon: "盾", content: "我们仅在服务所需范围内处理个人信息，手机号等敏感信息会单独授权。" },
+  { title: "内容安全", icon: "审", content: "用户发布内容需遵守法律法规，并进入内容安全审核流程。" },
+  { title: "数字资源合规", icon: "合", content: "BIM/CAD 等资源一期仅支持在线预览，不开放下载或转售。" },
+];
+
+const accept = () => {
+  if (!agreed.value) {
+    uni.showToast({ title: "请先勾选同意协议", icon: "none" });
+    return;
+  }
+  appStore.acceptAgreement();
+  openPage("/pages/home/index");
+};
+
+const reject = () => {
+  appStore.agreementVisible = false;
+  openPage(fromLaunch.value ? "/pages/home/index" : "/pages/mine/index");
+};
+
+onLoad((query) => {
+  fromLaunch.value = query?.from === "launch";
+});
+</script>
+
+<template>
+  <HeritageShell title="用户协议" active-tab="mine" show-back compact>
+    <view class="modal-card">
+      <text class="seal">契约</text>
+      <text class="title">用户协议与隐私保护</text>
+      <text class="version">V{{ agreementVersion }} · {{ agreementDate }}</text>
+      <text class="intro">感谢您信任并使用文保建筑小程序。我们将通过《用户协议》《隐私政策》帮助您了解服务及个人信息处理方式。</text>
+
+      <view class="section-list">
+        <view v-for="item in sections" :key="item.title" class="section-item">
+          <view class="section-icon">{{ item.icon }}</view>
+          <view>
+            <text class="section-title">{{ item.title }}</text>
+            <text class="section-content">{{ item.content }}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="check-row" @tap="agreed = !agreed">
+        <text :class="['radio', agreed && 'is-on']">{{ agreed ? '●' : '○' }}</text>
+        <text>我已阅读并同意</text>
+        <text class="link">《用户协议》</text>
+        <text class="link">《隐私政策》</text>
+      </view>
+      <view class="actions">
+        <button class="heritage-secondary-button" @tap="reject">拒绝</button>
+        <button :class="[agreed ? 'heritage-primary-button' : 'heritage-ghost-button']" @tap="accept">同意并进入</button>
+      </view>
+    </view>
+  </HeritageShell>
+</template>
+
+<style scoped lang="scss">
+.modal-card {
+  margin-top: -70rpx;
+  padding: 42rpx 30rpx 30rpx;
+  border-radius: 10rpx;
+  background: rgba(255, 250, 242, 0.96);
+  box-shadow: 0 16rpx 34rpx rgba(55, 32, 21, 0.18);
+}
+
+.seal,
+.title,
+.version,
+.intro,
+.section-title,
+.section-content {
+  display: block;
+}
+
+.seal {
+  width: 58rpx;
+  margin: 0 auto 18rpx;
+  color: #bd3325;
+  text-align: center;
+  font-size: 24rpx;
+  font-weight: 800;
+}
+
+.title {
+  color: #5d160c;
+  text-align: center;
+  font-size: 50rpx;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.version {
+  width: 204rpx;
+  margin: 16rpx auto 0;
+  border: 1rpx solid rgba(95, 54, 38, 0.18);
+  border-radius: 999rpx;
+  color: #7c695f;
+  text-align: center;
+  font-size: 22rpx;
+}
+
+.intro {
+  margin-top: 30rpx;
+  color: #5b5048;
+  font-size: 25rpx;
+  line-height: 1.65;
+}
+
+.section-list {
+  margin-top: 24rpx;
+  padding: 22rpx 20rpx;
+  border: 1rpx solid rgba(95, 54, 38, 0.18);
+  border-radius: 8rpx;
+}
+
+.section-item {
+  display: flex;
+  gap: 24rpx;
+  padding: 18rpx 0;
+}
+
+.section-icon {
+  width: 82rpx;
+  height: 82rpx;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1rpx solid rgba(185, 134, 63, 0.28);
+  border-radius: 50%;
+  color: #b9863f;
+  font-size: 28rpx;
+  font-weight: 800;
+}
+
+.section-title {
+  color: #5d160c;
+  font-size: 28rpx;
+  font-weight: 800;
+}
+
+.section-content {
+  margin-top: 6rpx;
+  color: #4e4038;
+  font-size: 24rpx;
+  line-height: 1.5;
+}
+
+.check-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8rpx;
+  margin-top: 26rpx;
+  color: #4e4038;
+  font-size: 25rpx;
+}
+
+.radio {
+  color: #8a8178;
+  font-size: 36rpx;
+}
+
+.radio.is-on {
+  color: #bd3325;
+}
+
+.link {
+  color: #bd3325;
+  font-weight: 800;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20rpx;
+  margin-top: 24rpx;
+}
+</style>

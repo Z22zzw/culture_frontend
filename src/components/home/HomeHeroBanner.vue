@@ -1,0 +1,159 @@
+<script setup lang="ts">
+import { computed, ref } from "vue";
+import type { HomeBanner } from "@/types/domain";
+import { openPage } from "@/utils/navigation";
+
+const props = withDefaults(
+  defineProps<{
+    banners?: HomeBanner[];
+  }>(),
+  {
+    banners: () => [],
+  },
+);
+
+const active = ref(0);
+
+const fallbackBanner: HomeBanner = {
+  id: 0,
+  image: "/static/psd/home/banner-composite.png",
+  linkType: "building",
+  linkValue: "1",
+  title: "守护历史瑰宝 传承城市文脉",
+  sortOrder: 0,
+};
+
+const bannerList = computed(() => (props.banners.length ? props.banners : [fallbackBanner]));
+
+const targetOf = (banner: HomeBanner) => {
+  if (banner.linkType === "building") return `/pages/building/detail?id=${banner.linkValue || 1}&from=home`;
+  if (banner.linkType === "product") return `/pages/mall/detail?id=${banner.linkValue || 1}`;
+  return "";
+};
+
+const openBanner = (banner: HomeBanner) => {
+  const target = targetOf(banner);
+  if (target) openPage(target);
+};
+
+const handleChange = (event: { detail?: { current?: number } }) => {
+  active.value = event.detail?.current || 0;
+};
+</script>
+
+<template>
+  <view class="home-hero-banner">
+    <swiper class="home-hero-banner__swiper" circular autoplay :interval="4200" :duration="520" @change="handleChange">
+      <swiper-item v-for="(banner, index) in bannerList" :key="banner.id">
+        <view class="home-hero-banner__slide" @tap="openBanner(banner)">
+          <image :src="banner.image" mode="aspectFill" class="home-hero-banner__image" :lazy-load="index > 0" />
+          <view class="home-hero-banner__shade" />
+          <view class="home-hero-banner__copy">
+            <text class="home-hero-banner__kicker">文化遗产数字展示</text>
+            <text class="home-hero-banner__title">{{ banner.title }}</text>
+            <text class="home-hero-banner__cta">进入建筑详情</text>
+          </view>
+        </view>
+      </swiper-item>
+    </swiper>
+    <view class="home-hero-banner__dots">
+      <view v-for="(_, index) in bannerList" :key="index" :class="['home-hero-banner__dot', active === index && 'is-active']" />
+    </view>
+  </view>
+</template>
+
+<style scoped lang="scss">
+.home-hero-banner {
+  position: relative;
+  height: 340rpx;
+  overflow: hidden;
+  border-radius: 10rpx;
+  background: #efe3d3;
+  box-shadow: 0 12rpx 28rpx rgba(72, 38, 24, 0.12);
+}
+
+.home-hero-banner__swiper,
+.home-hero-banner__slide {
+  width: 100%;
+  height: 100%;
+}
+
+.home-hero-banner__slide {
+  position: relative;
+}
+
+.home-hero-banner__image,
+.home-hero-banner__shade {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.home-hero-banner__shade {
+  background: linear-gradient(90deg, rgba(59, 24, 14, 0.58), rgba(59, 24, 14, 0.08) 62%, rgba(59, 24, 14, 0));
+}
+
+.home-hero-banner__copy {
+  position: absolute;
+  left: 32rpx;
+  right: 32rpx;
+  bottom: 30rpx;
+  color: #fff8ef;
+}
+
+.home-hero-banner__kicker,
+.home-hero-banner__title,
+.home-hero-banner__cta {
+  display: block;
+}
+
+.home-hero-banner__kicker {
+  font-size: 22rpx;
+  font-weight: 700;
+  opacity: 0.86;
+}
+
+.home-hero-banner__title {
+  width: 420rpx;
+  margin-top: 8rpx;
+  font-size: 38rpx;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.home-hero-banner__cta {
+  width: 180rpx;
+  height: 50rpx;
+  margin-top: 18rpx;
+  border-radius: 999rpx;
+  background: #bd3325;
+  text-align: center;
+  font-size: 24rpx;
+  font-weight: 800;
+  line-height: 50rpx;
+}
+
+.home-hero-banner__dots {
+  position: absolute;
+  right: 28rpx;
+  bottom: 28rpx;
+  z-index: 3;
+  display: flex;
+  gap: 8rpx;
+}
+
+.home-hero-banner__dot {
+  display: block;
+  width: 10rpx;
+  height: 10rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 248, 239, 0.58);
+  transition: width 180ms ease, background 180ms ease;
+}
+
+.home-hero-banner__dot.is-active {
+  width: 30rpx;
+  background: #fff8ef;
+}
+</style>

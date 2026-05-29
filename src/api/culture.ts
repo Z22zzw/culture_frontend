@@ -7,10 +7,12 @@ import {
   messages,
   mockAgreement,
   mockFlags,
+  orders,
   pageOf,
   posts,
   products,
   replies,
+  resourcesByBuilding,
   serviceSlots,
 } from "@/data/mock";
 import type {
@@ -18,11 +20,13 @@ import type {
   BuildingDetail,
   BuildingHistory,
   BuildingMedia,
+  BuildingResource,
   BuildingSection,
   BuildingSummary,
   FeatureFlags,
   HomePayload,
   MessageItem,
+  OrderItem,
   PageResult,
   PostSummary,
   ProductDetail,
@@ -30,8 +34,39 @@ import type {
   Reply,
   ServiceSlot,
 } from "@/types/domain";
+import {
+  isMockFavorited,
+  readMockMessages,
+  readMockOrders,
+  readMockPosts,
+  readMockReplies,
+  withMockReplyChildren,
+  withMockMessageReadState,
+  withMockOrderState,
+} from "@/utils/mockRuntime";
 
 const USE_MOCK = import.meta.env.VITE_USE_MOCK !== "false";
+
+const withBuildingFavorite = <T extends BuildingSummary>(item: T): T => ({
+  ...item,
+  isFavorited: isMockFavorited("building", item.id, Boolean(item.isFavorited)),
+});
+
+const withProductFavorite = <T extends ProductSummary>(item: T): T => ({
+  ...item,
+  isFavorited: isMockFavorited("product", item.id, Boolean(item.isFavorited)),
+});
+
+const withPostFavorite = <T extends PostSummary>(item: T): T => ({
+  ...item,
+  isFavorited: isMockFavorited("post", item.id, Boolean(item.isFavorited)),
+});
+
+const homeWithRuntimeState = (): HomePayload => ({
+  ...homePayload,
+  recommendBuildings: homePayload.recommendBuildings.map(withBuildingFavorite),
+  recommendProducts: homePayload.recommendProducts.map(withProductFavorite),
+});
 
 async function withMock<T>(apiCall: () => Promise<T>, fallback: T): Promise<T> {
   if (USE_MOCK) return fallback;
@@ -44,7 +79,7 @@ async function withMock<T>(apiCall: () => Promise<T>, fallback: T): Promise<T> {
 }
 
 export const cultureApi = {
-  getHome: () => withMock<HomePayload>(() => request({ url: "/home", method: "GET" }), homePayload),
+  getHome: () => withMock<HomePayload>(() => request({ url: "/home", method: "GET" }), homeWithRuntimeState()),
   getAgreement: () => withMock<Agreement>(() => request({ url: "/agreement/current", method: "GET" }), mockAgreement),
   getFeatures: () => withMock<FeatureFlags>(() => request({ url: "/config/features", method: "GET" }), mockFlags),
   getBuildings: (params: { keyword?: string; types?: string; protectionLevel?: string; eraTag?: string; page?: number; pageSize?: number }) => {
@@ -58,11 +93,14 @@ export const cultureApi = {
     });
     return withMock<PageResult<BuildingSummary>>(
       () => request({ url: "/buildings", method: "GET", data: params }),
-      pageOf(filtered, params.page, params.pageSize),
+      pageOf(filtered.map(withBuildingFavorite), params.page, params.pageSize),
     );
   },
   getBuildingDetail: (id: number) =>
-    withMock<BuildingDetail>(() => request({ url: `/buildings/${id}`, method: "GET" }), buildings.find((item) => item.id === id) || buildings[0]),
+    withMock<BuildingDetail>(
+      () => request({ url: `/buildings/${id}`, method: "GET" }),
+      withBuildingFavorite(buildings.find((item) => item.id === id) || buildings[0]),
+    ),
   getBuildingMedia: (id: number, section: BuildingSection) =>
     withMock<BuildingMedia[]>(
       () => request({ url: `/buildings/${id}/media`, method: "GET", data: { section } }),
@@ -84,22 +122,50 @@ export const cultureApi = {
     ),
   getBuildingHistory: (id: number) =>
     withMock<BuildingHistory[]>(() => request({ url: `/buildings/${id}/history`, method: "GET" }), historyRecords),
+  getBuildingResources: (id: number) =>
+    withMock<BuildingResource[]>(
+      () => request({ url: `/buildings/${id}/resources`, method: "GET" }),
+      resourcesByBuilding[id] || resourcesByBuilding[1],
+    ),
   getProducts: (type: "physical" | "service") =>
     withMock<PageResult<ProductSummary>>(
       () => request({ url: "/products", method: "GET", data: { type } }),
-      pageOf(products.filter((item) => item.type === type)),
+      pageOf(products.filter((item) => item.type === type).map(withProductFavorite)),
     ),
   getProductDetail: (id: number) =>
-    withMock<ProductDetail>(() => request({ url: `/products/${id}`, method: "GET" }), products.find((item) => item.id === id) || products[0]),
+    withMock<ProductDetail>(
+      () => request({ url: `/products/${id}`, method: "GET" }),
+      withProductFavorite(products.find((item) => item.id === id) || products[0]),
+    ),
   getServiceSlots: (id: number) =>
     withMock<ServiceSlot[]>(() => request({ url: `/products/${id}/slots`, method: "GET" }), serviceSlots),
+  getOrders: (status?: string) => {
+    const list = [...readMockOrders(), ...orders].map(withMockOrderState);
+    const filtered = status && status !== "all" ? list.filter((item) => item.status === status) : list;
+    return withMock<PageResult<OrderItem>>(() => request({ url: "/orders", method: "GET", data: { status } }), pageOf(filtered));
+  },
   getPosts: (sort: "latest" | "hot") =>
     withMock<PageResult<PostSummary>>(
       () => request({ url: "/posts", method: "GET", data: { sort } }),
-      pageOf([...posts].sort((a, b) => (sort === "hot" ? b.likeCount - a.likeCount : Date.parse(b.createdAt) - Date.parse(a.createdAt)))),
+      pageOf(
+        [...readMockPosts(), ...posts]
+          .map(withPostFavorite)
+          .sort((a, b) => (sort === "hot" ? b.likeCount - a.likeCount : Date.parse(b.createdAt) - Date.parse(a.createdAt))),
+      ),
     ),
   getPostDetail: (id: number) =>
-    withMock<PostSummary>(() => request({ url: `/posts/${id}`, method: "GET" }), posts.find((item) => item.id === id) || posts[0]),
-  getReplies: (postId: number) => withMock<PageResult<Reply>>(() => request({ url: `/posts/${postId}/replies`, method: "GET" }), pageOf(replies)),
-  getMessages: () => withMock<PageResult<MessageItem>>(() => request({ url: "/messages", method: "GET" }), pageOf(messages)),
+    withMock<PostSummary>(
+      () => request({ url: `/posts/${id}`, method: "GET" }),
+      withPostFavorite([...readMockPosts(), ...posts].find((item) => item.id === id) || posts[0]),
+    ),
+  getReplies: (postId: number) =>
+    withMock<PageResult<Reply>>(
+      () => request({ url: `/posts/${postId}/replies`, method: "GET" }),
+      pageOf([...readMockReplies(postId), ...replies].map((item) => withMockReplyChildren(postId, item))),
+    ),
+  getMessages: () =>
+    withMock<PageResult<MessageItem>>(
+      () => request({ url: "/messages", method: "GET" }),
+      pageOf([...readMockMessages(), ...messages].map(withMockMessageReadState)),
+    ),
 };

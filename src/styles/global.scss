@@ -1,8 +1,16 @@
 page {
   min-height: 100%;
-  background: #f4ede3;
-  color: #2b2a27;
-  font-family: "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
+  background: #ead9c5;
+  color: #4a231a;
+  font-family: "FengYaSong", "STKaiti", "KaiTi", "Songti SC", "PingFang SC", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+@font-face {
+  font-family: "FengYaSong";
+  src: url("/static/fonts/maoken-fengyasong.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
 }
 
 view,
@@ -11,6 +19,12 @@ button,
 input,
 textarea {
   box-sizing: border-box;
+  font-family: inherit;
+}
+
+input,
+textarea {
+  font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
 }
 
 button {
@@ -51,6 +65,56 @@ button::after {
   color: #6e695f;
   font-size: 22rpx;
   line-height: 1.2;
+}
+
+.heritage-card {
+  border: 1rpx solid rgba(132, 83, 54, 0.14);
+  border-radius: 12rpx;
+  background: rgba(255, 248, 236, 0.78);
+  box-shadow: 0 10rpx 26rpx rgba(78, 45, 28, 0.07);
+}
+
+.heritage-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32rpx;
+  padding: 2rpx 14rpx;
+  border: 1rpx solid rgba(126, 79, 52, 0.16);
+  border-radius: 999rpx;
+  background: rgba(255, 247, 234, 0.54);
+  color: #5d3a2b;
+  font-size: 20rpx;
+  line-height: 1.2;
+}
+
+.heritage-primary-button,
+.heritage-secondary-button,
+.heritage-ghost-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 74rpx;
+  border-radius: 999rpx;
+  font-size: 28rpx;
+  font-weight: 700;
+}
+
+.heritage-primary-button {
+  background: #bd3325;
+  color: #fff8ef;
+  box-shadow: 0 8rpx 18rpx rgba(114, 29, 19, 0.16);
+}
+
+.heritage-secondary-button {
+  border: 1rpx solid #8a3125;
+  background: rgba(255, 250, 242, 0.72);
+  color: #8a3125;
+}
+
+.heritage-ghost-button {
+  background: #efe5db;
+  color: #8c7d72;
 }
 
 .btn {
