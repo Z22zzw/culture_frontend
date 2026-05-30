@@ -134,7 +134,7 @@ onMounted(load);
 </script>
 
 <template>
-  <HeritageShell title="建筑详情" active-tab="building" show-back compact>
+  <HeritageShell title="建筑详情" active-tab="building" show-back compact :background-variant="activeTab === 'restoration' ? 'sun' : 'plain'">
     <HeritageState v-if="loading" type="loading" title="正在读取建筑详情" description="正在加载建筑资料、图片和数字档案。" />
 
     <template v-else>
@@ -297,6 +297,7 @@ onMounted(load);
 
 .name {
   color: #5d160c;
+  font-family: "FengYaSong", "STKaiti", "KaiTi", "Songti SC", serif;
   font-size: 42rpx;
   font-weight: 800;
   line-height: 1.1;
@@ -343,6 +344,7 @@ onMounted(load);
 .section-title {
   display: block;
   color: #5d160c;
+  font-family: "FengYaSong", "STKaiti", "KaiTi", "Songti SC", serif;
   font-size: 32rpx;
   font-weight: 800;
 }
@@ -442,6 +444,7 @@ onMounted(load);
   flex: 1;
   min-width: 0;
   color: #5d160c;
+  font-family: "FengYaSong", "STKaiti", "KaiTi", "Songti SC", serif;
   font-size: 28rpx;
   font-weight: 800;
   line-height: 1.28;
@@ -528,6 +531,7 @@ onMounted(load);
 
 .timeline-title {
   color: #5d160c;
+  font-family: "FengYaSong", "STKaiti", "KaiTi", "Songti SC", serif;
   font-size: 28rpx;
   font-weight: 800;
 }

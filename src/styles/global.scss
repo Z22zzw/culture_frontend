@@ -2,16 +2,19 @@ page {
   min-height: 100%;
   background: #ead9c5;
   color: #4a231a;
-  font-family: "FengYaSong", "STKaiti", "KaiTi", "Songti SC", "PingFang SC", system-ui, sans-serif;
+  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
+/* #ifndef MP-WEIXIN */
 @font-face {
   font-family: "FengYaSong";
   src: url("/static/fonts/maoken-fengyasong.ttf") format("truetype");
   font-weight: 400;
   font-style: normal;
+  font-display: swap;
 }
+/* #endif */
 
 view,
 text,
@@ -24,7 +27,7 @@ textarea {
 
 input,
 textarea {
-  font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
 }
 
 button {
@@ -74,6 +77,22 @@ button::after {
   box-shadow: 0 10rpx 26rpx rgba(78, 45, 28, 0.07);
 }
 
+.font-display,
+.heritage-display,
+.section-title {
+  font-family: "FengYaSong", "STKaiti", "KaiTi", "Songti SC", serif;
+}
+
+.font-ui,
+.heritage-ui,
+.section-subtitle,
+.heritage-tag,
+.heritage-primary-button,
+.heritage-secondary-button,
+.heritage-ghost-button {
+  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
+}
+
 .heritage-tag {
   display: inline-flex;
   align-items: center;
@@ -94,10 +113,15 @@ button::after {
   display: flex;
   align-items: center;
   justify-content: center;
+  box-sizing: border-box;
   height: 74rpx;
+  margin: 0;
+  padding: 4rpx 28rpx 0;
   border-radius: 999rpx;
   font-size: 28rpx;
   font-weight: 700;
+  line-height: 1;
+  text-align: center;
 }
 
 .heritage-primary-button {

@@ -99,6 +99,7 @@ onLoad((query) => {
 .title {
   color: #5d160c;
   text-align: center;
+  font-family: "FengYaSong", "STKaiti", "KaiTi", "Songti SC", serif;
   font-size: 50rpx;
   font-weight: 800;
   line-height: 1.2;
@@ -117,6 +118,7 @@ onLoad((query) => {
 .intro {
   margin-top: 30rpx;
   color: #5b5048;
+  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
   font-size: 25rpx;
   line-height: 1.65;
 }
@@ -150,6 +152,7 @@ onLoad((query) => {
 
 .section-title {
   color: #5d160c;
+  font-family: "FengYaSong", "STKaiti", "KaiTi", "Songti SC", serif;
   font-size: 28rpx;
   font-weight: 800;
 }
@@ -157,6 +160,7 @@ onLoad((query) => {
 .section-content {
   margin-top: 6rpx;
   color: #4e4038;
+  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
   font-size: 24rpx;
   line-height: 1.5;
 }

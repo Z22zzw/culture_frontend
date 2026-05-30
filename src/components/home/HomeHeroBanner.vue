@@ -109,6 +109,7 @@ const handleChange = (event: { detail?: { current?: number } }) => {
 }
 
 .home-hero-banner__kicker {
+  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
   font-size: 22rpx;
   font-weight: 700;
   opacity: 0.86;
@@ -117,6 +118,7 @@ const handleChange = (event: { detail?: { current?: number } }) => {
 .home-hero-banner__title {
   width: 420rpx;
   margin-top: 8rpx;
+  font-family: "FengYaSong", "STKaiti", "KaiTi", "Songti SC", serif;
   font-size: 38rpx;
   font-weight: 800;
   line-height: 1.25;
@@ -129,6 +131,7 @@ const handleChange = (event: { detail?: { current?: number } }) => {
   border-radius: 999rpx;
   background: #bd3325;
   text-align: center;
+  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
   font-size: 24rpx;
   font-weight: 800;
   line-height: 50rpx;

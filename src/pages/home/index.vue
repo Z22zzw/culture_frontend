@@ -18,7 +18,7 @@ const criticalImageKey = ref("");
 let preloadToken = 0;
 
 const homeCriticalImages = (data: HomePayload) => [
-  "/static/psd/home/page-bg.jpg",
+  "/static/psd/home/page-bg-home.jpg",
   data.banners[0]?.image,
   ...homeFeatureImageSources,
 ];
@@ -41,7 +41,7 @@ onShow(loadHome);
 </script>
 
 <template>
-  <HeritageShell title="文保和优秀历史建筑" subtitle="守护文脉 传承城市记忆" active-tab="home" home-background defer-background :background-ready="criticalReady">
+  <HeritageShell title="文保和优秀历史建筑" subtitle="守护文脉 传承城市记忆" active-tab="home" background-variant="home" home-background defer-background :background-ready="criticalReady">
     <template #hero-extra>
       <view class="home-seal">文化</view>
     </template>
@@ -60,14 +60,6 @@ onShow(loadHome);
 
       <HomeFeatureGrid :entries="payload.entries" />
 
-      <view class="section-head recommend-head">
-        <text class="section-title">推荐建筑</text>
-        <text class="section-subtitle">从城市地标开始探索</text>
-      </view>
-      <view class="recommend-list">
-        <HeritageBuildingCard v-for="item in payload.recommendBuildings.slice(0, 3)" :key="item.id" :item="item" lazy-images />
-      </view>
-
       <view class="section-head product-head">
         <text class="section-title">推荐商品</text>
         <text class="section-subtitle">文创周边与线下导览先看起来</text>
@@ -77,6 +69,14 @@ onShow(loadHome);
           <HeritageProductCard v-for="item in payload.recommendProducts" :key="item.id" :item="item" compact lazy-image />
         </view>
       </scroll-view>
+
+      <view class="section-head recommend-head">
+        <text class="section-title">推荐建筑</text>
+        <text class="section-subtitle">从城市地标开始探索</text>
+      </view>
+      <view class="recommend-list">
+        <HeritageBuildingCard v-for="item in payload.recommendBuildings.slice(0, 3)" :key="item.id" :item="item" lazy-images />
+      </view>
     </view>
   </HeritageShell>
 </template>
@@ -94,6 +94,7 @@ onShow(loadHome);
   background: #bd3325;
   color: #fff8ef;
   text-align: center;
+  font-family: "FengYaSong", "STKaiti", "KaiTi", "Songti SC", serif;
   font-size: 20rpx;
   font-weight: 800;
   line-height: 1.2;
@@ -160,11 +161,11 @@ onShow(loadHome);
 }
 
 .recommend-head {
-  margin-top: 4rpx;
+  margin-top: 18rpx;
 }
 
 .product-head {
-  margin-top: 10rpx;
+  margin-top: 4rpx;
 }
 
 .section-title,
@@ -174,6 +175,7 @@ onShow(loadHome);
 
 .section-title {
   color: #5d160c;
+  font-family: "FengYaSong", "STKaiti", "KaiTi", "Songti SC", serif;
   font-size: 32rpx;
   font-weight: 800;
 }
@@ -181,6 +183,7 @@ onShow(loadHome);
 .section-subtitle {
   margin-top: 2rpx;
   color: #7c695f;
+  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
   font-size: 22rpx;
 }
 

@@ -3,7 +3,7 @@ import { computed, getCurrentInstance, onMounted, ref } from "vue";
 import HeritageTabBar from "@/components/ui/HeritageTabBar.vue";
 import { goBackOrHome, type MainTabKey } from "@/utils/navigation";
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     title: string;
     subtitle?: string;
@@ -14,6 +14,7 @@ withDefaults(
     homeBackground?: boolean;
     deferBackground?: boolean;
     backgroundReady?: boolean;
+    backgroundVariant?: "auto" | "home" | "sun" | "plain";
   }>(),
   {
     subtitle: "",
@@ -24,6 +25,7 @@ withDefaults(
     homeBackground: false,
     deferBackground: false,
     backgroundReady: true,
+    backgroundVariant: "auto",
   },
 );
 
@@ -45,11 +47,49 @@ const shellStyle = computed(() => ({
   "--shell-back-height": `${navMetrics.value.backHeight}px`,
 }));
 
+const backgroundSrc = computed(() => {
+  const variant = props.backgroundVariant === "auto"
+    ? props.activeTab === "building" || props.activeTab === "forum" || props.activeTab === "mall"
+      ? "sun"
+      : "home"
+    : props.backgroundVariant;
+
+  const map = {
+    home: "/static/psd/home/page-bg-home.jpg",
+    sun: "/static/psd/home/page-bg-sun.jpg",
+    plain: "/static/psd/home/page-bg-plain.jpg",
+  };
+
+  return map[variant];
+});
+
+type WindowInfoLike = {
+  statusBarHeight?: number;
+};
+
+type MenuButtonRectLike = {
+  top?: number;
+  bottom?: number;
+  height?: number;
+};
+
+type UniRuntimeInfo = {
+  getWindowInfo?: () => WindowInfoLike;
+  getSystemInfoSync?: () => WindowInfoLike;
+  getMenuButtonBoundingClientRect?: () => MenuButtonRectLike;
+};
+
 const readNavMetrics = () => {
   try {
-    const info = uni.getSystemInfoSync();
-    const statusTop = info.statusBarHeight || 24;
-    const menu = uni.getMenuButtonBoundingClientRect?.();
+    const runtime = uni as unknown as UniRuntimeInfo;
+    const windowInfo = runtime.getWindowInfo?.();
+    let statusTop = windowInfo?.statusBarHeight || 24;
+
+    // #ifndef MP-WEIXIN
+    statusTop = runtime.getSystemInfoSync?.().statusBarHeight || statusTop;
+    // #endif
+
+    const menu = runtime.getMenuButtonBoundingClientRect?.();
     const menuTop = menu?.top || statusTop + 8;
     const menuBottom = menu?.bottom || menuTop + 32;
     const menuHeight = menu?.height || 32;
@@ -84,7 +124,7 @@ onMounted(readNavMetrics);
 
 <template>
   <view :class="['heritage-shell', compact && 'is-compact', homeBackground && 'is-home-bg', (!deferBackground || backgroundReady) && 'is-bg-ready']" :style="shellStyle">
-    <image v-if="!deferBackground || backgroundReady" class="heritage-shell__bg" src="/static/psd/home/page-bg.jpg" mode="widthFix" />
+    <image v-if="!deferBackground || backgroundReady" class="heritage-shell__bg" :src="backgroundSrc" mode="aspectFill" />
     <view class="heritage-shell__tone" />
     <view class="heritage-shell__hero">
       <button v-if="showBack" class="heritage-shell__back" @tap="handleBack">
@@ -113,7 +153,7 @@ onMounted(readNavMetrics);
   overflow-x: hidden;
   background-color: #ead9c5;
   color: #4a231a;
-  font-family: "FengYaSong", "STKaiti", "KaiTi", "Songti SC", "PingFang SC", system-ui, sans-serif;
+  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
 }
 
 .heritage-shell__bg {
@@ -122,6 +162,7 @@ onMounted(readNavMetrics);
   top: 0;
   z-index: 0;
   width: 100%;
+  height: 100vh;
   opacity: 0.95;
   pointer-events: none;
 }
@@ -141,6 +182,11 @@ onMounted(readNavMetrics);
 
 .heritage-shell.is-home-bg {
   background-color: #ead9c5;
+}
+
+.heritage-shell.is-home-bg .heritage-shell__hero {
+  min-height: calc(var(--shell-hero-top, 92px) + 270rpx);
+  padding-bottom: 86rpx;
 }
 
 .heritage-shell__hero {
@@ -163,6 +209,7 @@ onMounted(readNavMetrics);
 .heritage-shell__title {
   display: block;
   color: #5d160c;
+  font-family: "FengYaSong", "STKaiti", "KaiTi", "Songti SC", serif;
   font-size: 64rpx;
   font-weight: 700;
   line-height: 1.05;
@@ -177,6 +224,7 @@ onMounted(readNavMetrics);
   display: block;
   margin-top: 16rpx;
   color: #4f2a1e;
+  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
   font-size: 26rpx;
   font-weight: 600;
 }
@@ -210,6 +258,7 @@ onMounted(readNavMetrics);
 }
 
 .heritage-shell__back-text {
+  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
   font-size: 24rpx;
   font-weight: 800;
   line-height: 1;

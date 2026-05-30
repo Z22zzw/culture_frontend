@@ -71,7 +71,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <HeritageShell title="发布帖子" show-back no-tab-bar compact>
+  <HeritageShell title="发布帖子" show-back no-tab-bar compact background-variant="plain">
     <template #hero-extra>
       <button class="top-submit" @tap="submit">发布</button>
     </template>
@@ -143,6 +143,7 @@ onUnmounted(() => {
   border-radius: 999rpx;
   background: #bd3325;
   color: #fff8ef;
+  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
   font-size: 28rpx;
   font-weight: 700;
 }
@@ -176,7 +177,7 @@ onUnmounted(() => {
   flex: 1;
   margin-left: 16rpx;
   color: #4a231a;
-  font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
   font-size: 31rpx;
 }
 
@@ -190,6 +191,7 @@ onUnmounted(() => {
 .building-link {
   margin-top: 24rpx;
   color: #5d160c;
+  font-family: "FengYaSong", "STKaiti", "KaiTi", "Songti SC", serif;
   font-size: 30rpx;
   font-weight: 700;
 }
@@ -247,6 +249,7 @@ onUnmounted(() => {
 
 .building-chip__name {
   color: #5d160c;
+  font-family: "FengYaSong", "STKaiti", "KaiTi", "Songti SC", serif;
   font-size: 25rpx;
   font-weight: 800;
   line-height: 1.2;
@@ -278,7 +281,7 @@ onUnmounted(() => {
   width: 100%;
   height: 100%;
   color: #4a231a;
-  font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
   font-size: 26rpx;
   line-height: 1.6;
 }
@@ -298,6 +301,7 @@ onUnmounted(() => {
 
 .media-title {
   color: #5d160c;
+  font-family: "FengYaSong", "STKaiti", "KaiTi", "Songti SC", serif;
   font-size: 30rpx;
   font-weight: 800;
 }

@@ -101,6 +101,7 @@ const openEntry = (entry: HomeEntry) => {
 .home-feature-grid__title {
   margin-top: 10rpx;
   color: #5d160c;
+  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
   font-size: 31rpx;
   font-weight: 800;
   line-height: 1.14;
@@ -112,6 +113,7 @@ const openEntry = (entry: HomeEntry) => {
   max-width: 158rpx;
   margin-top: 8rpx;
   color: #6f625a;
+  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
   font-size: 23rpx;
   line-height: 1.18;
   text-align: center;

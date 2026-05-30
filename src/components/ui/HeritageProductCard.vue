@@ -66,6 +66,7 @@ withDefaults(
 
 .heritage-product-card__status {
   color: #8a7566;
+  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
   font-size: 20rpx;
   line-height: 1.2;
 }
@@ -81,6 +82,7 @@ withDefaults(
   min-height: 72rpx;
   margin-top: 14rpx;
   color: #5d160c;
+  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
   font-size: 28rpx;
   font-weight: 800;
   line-height: 1.3;
@@ -89,6 +91,7 @@ withDefaults(
 .heritage-product-card__source {
   margin-top: 8rpx;
   color: #6c5b50;
+  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
   font-size: 22rpx;
   line-height: 1.3;
 }
@@ -99,6 +102,7 @@ withDefaults(
 
 .heritage-product-card__price {
   color: #bd3325;
+  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
   font-size: 34rpx;
   font-weight: 800;
 }
@@ -110,6 +114,7 @@ withDefaults(
   background: rgba(189, 51, 37, 0.1);
   color: #bd3325;
   text-align: center;
+  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
   font-size: 22rpx;
   font-weight: 800;
   line-height: 38rpx;

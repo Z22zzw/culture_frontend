@@ -140,6 +140,7 @@ onShow(refreshStats);
 }
 
 .nickname {
+  font-family: "FengYaSong", "STKaiti", "KaiTi", "Songti SC", serif;
   font-size: 38rpx;
 }
 
@@ -194,6 +195,7 @@ onShow(refreshStats);
 }
 
 .stat-value {
+  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
   font-size: 34rpx;
   line-height: 1;
 }
@@ -218,6 +220,7 @@ onShow(refreshStats);
   flex: 1;
   margin-left: 22rpx;
   color: #5d160c;
+  font-family: "FengYaSong", "STKaiti", "KaiTi", "Songti SC", serif;
   font-size: 29rpx;
   font-weight: 800;
 }
@@ -256,6 +259,7 @@ onShow(refreshStats);
 }
 
 .privacy-title {
+  font-family: "FengYaSong", "STKaiti", "KaiTi", "Songti SC", serif;
   font-size: 28rpx;
 }
 

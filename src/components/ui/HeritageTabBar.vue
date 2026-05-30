@@ -10,7 +10,7 @@ defineProps<{
   <view class="heritage-tabbar">
     <view v-for="tab in mainTabs" :key="tab.key" :class="['heritage-tabbar__item', active === tab.key && 'is-active']" @tap="openPage(tab.url)">
       <view class="heritage-tabbar__icon-wrap">
-        <image :src="tab.iconImage" mode="aspectFit" class="heritage-tabbar__icon" />
+        <image :src="active === tab.key ? tab.activeIconImage : tab.iconImage" mode="aspectFit" class="heritage-tabbar__icon" />
       </view>
       <text class="heritage-tabbar__label">{{ tab.label }}</text>
     </view>
@@ -26,11 +26,12 @@ defineProps<{
   z-index: 40;
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  height: calc(104rpx + env(safe-area-inset-bottom));
+  height: calc(118rpx + env(safe-area-inset-bottom));
   padding-bottom: env(safe-area-inset-bottom);
   border-top: 1rpx solid rgba(93, 64, 43, 0.12);
-  background: rgba(252, 242, 231, 0.96);
-  box-shadow: 0 -4rpx 16rpx rgba(72, 38, 24, 0.08);
+  background: #fff8ef;
+  box-shadow: 0 -8rpx 22rpx rgba(72, 38, 24, 0.08);
+  overflow: visible;
 }
 
 .heritage-tabbar::before {
@@ -48,38 +49,30 @@ defineProps<{
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 3rpx;
+  justify-content: flex-start;
+  gap: 5rpx;
+  min-width: 0;
+  padding-top: 18rpx;
   color: #5b4535;
   transition: color 180ms ease;
 }
 
 .heritage-tabbar__item::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  bottom: 8rpx;
-  width: 0;
-  height: 6rpx;
-  border-radius: 999rpx;
-  background: linear-gradient(90deg, #8f1e17 0%, #d94430 52%, #8f1e17 100%);
-  opacity: 0;
-  transform: translateX(-50%);
-  transition: width 180ms ease, opacity 180ms ease;
+  display: none;
 }
 
 .heritage-tabbar__item::before {
   content: "";
   position: absolute;
   left: 50%;
-  top: 12rpx;
-  width: 74rpx;
-  height: 74rpx;
+  top: 9rpx;
+  width: 76rpx;
+  height: 76rpx;
   border-radius: 50%;
   background: rgba(189, 51, 37, 0);
   opacity: 0;
-  transform: translateX(-50%);
-  transition: opacity 180ms ease, background 180ms ease;
+  transform: translateX(-50%) translateY(0);
+  transition: opacity 180ms ease, background 180ms ease, box-shadow 180ms ease, transform 180ms ease;
 }
 
 .heritage-tabbar__item.is-active {
@@ -87,13 +80,10 @@ defineProps<{
 }
 
 .heritage-tabbar__item.is-active::before {
-  background: rgba(189, 51, 37, 0.11);
+  background: linear-gradient(180deg, #cf3c2f 0%, #9f2119 100%);
+  box-shadow: 0 8rpx 18rpx rgba(114, 29, 19, 0.28), inset 0 0 0 4rpx rgba(255, 248, 239, 0.24);
   opacity: 1;
-}
-
-.heritage-tabbar__item.is-active::after {
-  width: 50rpx;
-  opacity: 1;
+  transform: translateX(-50%) translateY(-18rpx);
 }
 
 .heritage-tabbar__icon-wrap {
@@ -104,6 +94,7 @@ defineProps<{
   justify-content: center;
   width: 64rpx;
   height: 50rpx;
+  transition: transform 180ms ease;
 }
 
 .heritage-tabbar__icon {
@@ -113,15 +104,22 @@ defineProps<{
   height: 40rpx;
 }
 
+.heritage-tabbar__item.is-active .heritage-tabbar__icon-wrap {
+  transform: translateY(-16rpx);
+}
+
 .heritage-tabbar__label {
   position: relative;
   z-index: 1;
   color: inherit;
+  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
   font-size: 25rpx;
-  line-height: 1.1;
+  line-height: 1.15;
+  transition: transform 180ms ease, color 180ms ease;
 }
 
 .heritage-tabbar__item.is-active .heritage-tabbar__label {
   font-weight: 800;
+  transform: translateY(-6rpx);
 }
 </style>

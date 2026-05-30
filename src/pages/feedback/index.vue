@@ -130,7 +130,7 @@ const removeImage = (index: number) => {
   border-radius: 8rpx;
   background: rgba(255, 250, 242, 0.48);
   color: #4a231a;
-  font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
   font-size: 28rpx;
   line-height: 1.6;
 }
@@ -250,7 +250,7 @@ const removeImage = (index: number) => {
 .record-content {
   margin-top: 12rpx;
   color: #51453d;
-  font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
   font-size: 26rpx;
   line-height: 1.5;
 }

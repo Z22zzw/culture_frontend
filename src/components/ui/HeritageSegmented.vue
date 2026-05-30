@@ -39,6 +39,7 @@ const emit = defineEmits<{
   border-radius: 999rpx;
   background: rgba(255, 248, 236, 0.66);
   color: #4a231a;
+  font-family: "FengYaSong", "STKaiti", "KaiTi", "Songti SC", serif;
   font-size: 28rpx;
   font-weight: 600;
   box-shadow: 0 6rpx 14rpx rgba(73, 42, 27, 0.04);

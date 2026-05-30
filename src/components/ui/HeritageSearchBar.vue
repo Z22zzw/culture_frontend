@@ -70,17 +70,26 @@ const updateValue = (event: InputEvent) => {
   flex: 1;
   min-width: 0;
   color: #4a231a;
+  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
   font-size: 26rpx;
 }
 
 .heritage-search__button {
   width: 188rpx;
   height: 74rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 4rpx 0 0;
   border-radius: 999rpx;
   background: #b9552b;
   color: #fff8ef;
+  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
   font-size: 28rpx;
   font-weight: 700;
+  line-height: 1;
   box-shadow: 0 8rpx 18rpx rgba(131, 54, 27, 0.12);
 }
 </style>

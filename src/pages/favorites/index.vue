@@ -48,7 +48,7 @@ const removeFavorite = (type: FavoriteTab, id: number) => {
 </script>
 
 <template>
-  <HeritageShell title="我的收藏" active-tab="mine" show-back compact>
+  <HeritageShell title="我的收藏" active-tab="mine" show-back compact background-variant="plain">
     <HeritageSegmented :items="tabs" :active="active" @change="active = $event as FavoriteTab" />
 
     <view class="toolbar">

@@ -126,15 +126,20 @@ onMounted(load);
 .topic-chip {
   width: auto;
   height: 54rpx;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
   margin: 0;
-  padding: 0 20rpx;
+  padding: 4rpx 20rpx 0;
   border: 1rpx solid rgba(95, 54, 38, 0.2);
   border-radius: 999rpx;
   background: rgba(255, 250, 242, 0.72);
   color: #5d160c;
+  font-family: "FengYaSong", "STKaiti", "KaiTi", "Songti SC", serif;
   font-size: 24rpx;
   font-weight: 800;
-  line-height: 54rpx;
+  line-height: 1;
 }
 
 .topic-chip.is-active {
@@ -169,6 +174,7 @@ onMounted(load);
   background: #bd3325;
   color: #fff8ef;
   box-shadow: 0 10rpx 28rpx rgba(114, 29, 19, 0.22);
+  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
   font-size: 26rpx;
   font-weight: 700;
 }

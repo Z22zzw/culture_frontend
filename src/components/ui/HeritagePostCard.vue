@@ -100,7 +100,7 @@ withDefaults(
 .heritage-post-card__title {
   margin-top: 20rpx;
   color: #5d160c;
-  font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
   font-size: 34rpx;
   font-weight: 800;
   line-height: 1.25;
@@ -109,7 +109,7 @@ withDefaults(
 .heritage-post-card__content {
   margin-top: 14rpx;
   color: #44352e;
-  font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
   font-size: 25rpx;
   line-height: 1.55;
 }

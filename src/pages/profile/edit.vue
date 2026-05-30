@@ -113,7 +113,7 @@ const logout = () => {
 </script>
 
 <template>
-  <HeritageShell title="编辑资料" show-back no-tab-bar compact @back="handleBack">
+  <HeritageShell title="编辑资料" show-back no-tab-bar compact background-variant="plain" @back="handleBack">
     <view class="avatar-card heritage-card">
       <view class="avatar-wrap">
         <HeritageAvatar :src="avatar" :name="nickname || appStore.user?.nickname || '用户'" size="large" />
@@ -187,6 +187,7 @@ const logout = () => {
   display: block;
   margin-top: 26rpx;
   color: #5d160c;
+  font-family: "FengYaSong", "STKaiti", "KaiTi", "Songti SC", serif;
   font-size: 34rpx;
   font-weight: 800;
 }
@@ -216,6 +217,7 @@ const logout = () => {
 .row-label {
   width: 150rpx;
   color: #5d160c;
+  font-family: "FengYaSong", "STKaiti", "KaiTi", "Songti SC", serif;
   font-size: 30rpx;
   font-weight: 800;
 }
@@ -227,6 +229,7 @@ const logout = () => {
   border: 1rpx solid rgba(95, 54, 38, 0.22);
   border-radius: 8rpx;
   color: #4a231a;
+  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
   font-size: 28rpx;
 }
 
@@ -239,6 +242,7 @@ const logout = () => {
 .row-value {
   flex: 1;
   color: #4c433c;
+  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
   font-size: 28rpx;
 }
 

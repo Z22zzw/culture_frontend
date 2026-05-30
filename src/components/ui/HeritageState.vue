@@ -74,6 +74,7 @@ const emit = defineEmits<{
   display: block;
   margin-top: 22rpx;
   color: #5d160c;
+  font-family: "FengYaSong", "STKaiti", "KaiTi", "Songti SC", serif;
   font-size: 32rpx;
   font-weight: 800;
 }
@@ -83,6 +84,7 @@ const emit = defineEmits<{
   max-width: 520rpx;
   margin-top: 10rpx;
   color: #6d5c51;
+  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
   font-size: 25rpx;
   line-height: 1.5;
 }
@@ -95,6 +97,7 @@ const emit = defineEmits<{
   border-radius: 999rpx;
   background: #bd3325;
   color: #fff8ef;
+  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
   font-size: 25rpx;
   font-weight: 800;
   line-height: 58rpx;

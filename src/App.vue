@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onLaunch, onShow, onHide } from "@dcloudio/uni-app";
 import { useAppStore } from "@/stores/app";
+import { loadDisplayFont } from "@/utils/fonts";
 
 const appStore = useAppStore();
 
@@ -13,6 +14,7 @@ const redirectAgreementIfNeeded = () => {
 };
 
 onLaunch(async () => {
+  loadDisplayFont();
   await appStore.bootstrap();
   setTimeout(redirectAgreementIfNeeded, 0);
 });

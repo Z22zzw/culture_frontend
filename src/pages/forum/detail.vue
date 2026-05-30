@@ -156,7 +156,7 @@ const removeCommentImage = (index: number) => {
 </script>
 
 <template>
-  <HeritageShell title="帖子详情" show-back no-tab-bar compact>
+  <HeritageShell title="帖子详情" show-back no-tab-bar compact background-variant="plain">
     <view class="post-detail heritage-card">
       <view class="author">
         <HeritageAvatar :src="post?.user.avatar" :name="post?.user.nickname || '用户'" />
@@ -276,6 +276,7 @@ const removeCommentImage = (index: number) => {
 
 .name {
   color: #5d160c;
+  font-family: "FengYaSong", "STKaiti", "KaiTi", "Songti SC", serif;
   font-size: 28rpx;
   font-weight: 800;
 }
@@ -294,7 +295,7 @@ const removeCommentImage = (index: number) => {
 .title {
   margin-top: 22rpx;
   color: #5d160c;
-  font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  font-family: "FengYaSong", "STKaiti", "KaiTi", "Songti SC", serif;
   font-size: 36rpx;
   font-weight: 800;
 }
@@ -302,7 +303,7 @@ const removeCommentImage = (index: number) => {
 .content {
   margin-top: 16rpx;
   color: #43352e;
-  font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
   font-size: 26rpx;
   line-height: 1.58;
 }
@@ -355,6 +356,7 @@ const removeCommentImage = (index: number) => {
   justify-content: space-between;
   margin: 30rpx 2rpx 18rpx;
   color: #5d160c;
+  font-family: "FengYaSong", "STKaiti", "KaiTi", "Songti SC", serif;
   font-size: 26rpx;
   font-weight: 800;
 }
@@ -479,8 +481,8 @@ const removeCommentImage = (index: number) => {
   bottom: calc(22rpx + env(safe-area-inset-bottom));
   z-index: 30;
   display: grid;
-  grid-template-columns: 1fr 74rpx 108rpx;
-  gap: 14rpx;
+  grid-template-columns: 1fr 74rpx 136rpx;
+  gap: 12rpx;
   padding: 14rpx;
   border-radius: 10rpx;
   background: rgba(255, 250, 242, 0.96);
@@ -554,7 +556,7 @@ const removeCommentImage = (index: number) => {
   padding: 0 26rpx;
   background: #efe5db;
   color: #4a231a;
-  font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
   font-size: 26rpx;
 }
 
@@ -600,9 +602,17 @@ const removeCommentImage = (index: number) => {
 }
 
 .send-btn {
+  width: 100%;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 5rpx 0 0;
   background: #bd3325;
   color: #fff8ef;
   font-size: 27rpx;
   font-weight: 700;
+  line-height: 1;
 }
 </style>

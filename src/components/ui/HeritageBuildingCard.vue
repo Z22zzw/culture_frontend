@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from "vue";
 import { displayType } from "@/data/mock";
 import type { BuildingSection, BuildingSummary } from "@/types/domain";
 import { openPage } from "@/utils/navigation";
@@ -17,7 +18,7 @@ const props = withDefaults(
   },
 );
 
-const cardImages = (item: BuildingSummary) => (item.galleryImages?.length ? item.galleryImages : [item.coverImage]).filter(Boolean);
+const coverImage = computed(() => props.item.coverImage || props.item.galleryImages?.find(Boolean) || "");
 
 const openDetail = () => {
   openPage(`/pages/building/detail?id=${props.item.id}&tab=${props.section}&from=list`);
@@ -26,18 +27,9 @@ const openDetail = () => {
 
 <template>
   <view :class="['heritage-building-card', compact && 'is-compact']" @tap="openDetail">
-    <scroll-view class="heritage-building-card__media" scroll-x :show-scrollbar="false">
-      <view class="heritage-building-card__track">
-        <image
-          v-for="(image, index) in cardImages(item)"
-          :key="`${image}-${index}`"
-          :src="image"
-          mode="aspectFill"
-          class="heritage-building-card__image"
-          :lazy-load="lazyImages"
-        />
-      </view>
-    </scroll-view>
+    <view class="heritage-building-card__media">
+      <image v-if="coverImage" :src="coverImage" mode="aspectFill" class="heritage-building-card__image" :lazy-load="lazyImages" />
+    </view>
     <view class="heritage-building-card__body">
       <view class="heritage-building-card__top">
         <text class="heritage-building-card__title">{{ item.name }}</text>
@@ -88,22 +80,16 @@ const openDetail = () => {
   height: 240rpx;
 }
 
-.heritage-building-card__track {
-  display: inline-flex;
-  gap: 10rpx;
-  height: 100%;
-  padding-right: 10rpx;
-}
-
 .heritage-building-card__image {
-  width: 228rpx;
+  display: block;
+  width: 100%;
   height: 100%;
   border-radius: 6rpx;
   background: #69170d;
 }
 
 .heritage-building-card.is-compact .heritage-building-card__image {
-  width: 246rpx;
+  width: 100%;
 }
 
 .heritage-building-card__body {
@@ -119,6 +105,7 @@ const openDetail = () => {
 
 .heritage-building-card__title {
   color: #5d160c;
+  font-family: "FengYaSong", "STKaiti", "KaiTi", "Songti SC", serif;
   font-size: 42rpx;
   font-weight: 700;
   line-height: 1.1;
@@ -136,6 +123,7 @@ const openDetail = () => {
 .heritage-building-card__desc {
   display: block;
   color: #4f463d;
+  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
   font-size: 24rpx;
   line-height: 1.45;
 }

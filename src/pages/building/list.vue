@@ -195,6 +195,7 @@ onShow(load);
 
 .section-context__title {
   color: #5d160c;
+  font-family: "FengYaSong", "STKaiti", "KaiTi", "Songti SC", serif;
   font-size: 34rpx;
   font-weight: 800;
 }
@@ -213,7 +214,10 @@ onShow(load);
 
 .filter-panel {
   margin-top: 20rpx;
-  padding: 24rpx 24rpx 18rpx;
+  padding: 26rpx 24rpx 28rpx;
+  border-color: rgba(76, 45, 31, 0.28);
+  background: rgba(255, 249, 239, 0.78);
+  box-shadow: 0 12rpx 26rpx rgba(72, 38, 24, 0.1);
 }
 
 .filter-line {
@@ -227,6 +231,7 @@ onShow(load);
 .filter-label {
   min-width: 118rpx;
   color: #5d160c;
+  font-family: "FengYaSong", "STKaiti", "KaiTi", "Songti SC", serif;
   font-size: 30rpx;
   font-weight: 700;
 }
@@ -242,6 +247,7 @@ onShow(load);
   border-radius: 999rpx;
   color: #4a231a;
   background: rgba(255, 248, 236, 0.62);
+  font-family: "FengYaSong", "STKaiti", "KaiTi", "Songti SC", serif;
   font-size: 24rpx;
   font-weight: 600;
 }
@@ -254,9 +260,35 @@ onShow(load);
 
 .filter-actions {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 28rpx;
-  margin-top: 16rpx;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: 34rpx;
+  margin-top: 34rpx;
+  padding: 0 16rpx;
+}
+
+.filter-actions .heritage-primary-button,
+.filter-actions .heritage-secondary-button {
+  width: 100%;
+  height: 68rpx;
+  border-radius: 999rpx;
+  font-family: "FengYaSong", "STKaiti", "KaiTi", "Songti SC", serif;
+  font-size: 30rpx;
+  font-weight: 700;
+  line-height: 1;
+  padding-top: 5rpx;
+}
+
+.filter-actions .heritage-secondary-button {
+  border: 2rpx solid rgba(119, 78, 54, 0.26);
+  background: rgba(255, 250, 242, 0.38);
+  color: #6b1d13;
+  box-shadow: none;
+}
+
+.filter-actions .heritage-primary-button {
+  background: #bd3325;
+  color: #fff8ef;
+  box-shadow: 0 8rpx 18rpx rgba(114, 29, 19, 0.16);
 }
 
 .list-head {
