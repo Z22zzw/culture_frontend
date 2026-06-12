@@ -78,7 +78,6 @@ onMounted(load);
 
 <template>
   <HeritageShell title="商城" subtitle="文旅融合" active-tab="mall">
-    <view class="notice heritage-card">一期商城以登记提醒和研学预约为主，支付与购物车暂不接入；商品与服务流程先用本地登记记录闭环展示。</view>
     <view class="mall-tools">
       <HeritageSearchBar v-model="keyword" placeholder="搜索文创、导览或建筑" :button-text="searchButtonText" @search="applyFilters" @action="cycleSort" />
     </view>
@@ -100,26 +99,38 @@ onMounted(load);
 </template>
 
 <style scoped lang="scss">
-.notice {
-  padding: 20rpx 24rpx;
-  color: #6a4030;
-  font-size: 25rpx;
-  line-height: 1.55;
-}
-
 .mall-tools {
-  margin-top: 16rpx;
+  margin-top: 28rpx;
 }
 
 .tabs {
-  margin-top: 14rpx;
+  gap: 18rpx;
+  margin-top: 58rpx;
+}
+
+.tabs :deep(.heritage-segmented__item) {
+  height: 78rpx;
+  border-width: 2rpx;
+  border-color: rgba(129, 80, 52, 0.24);
+  background: rgba(255, 250, 242, 0.82);
+  color: #5d160c;
+  font-size: 32rpx;
+  font-weight: 900;
+  box-shadow: 0 8rpx 18rpx rgba(73, 42, 27, 0.08);
+}
+
+.tabs :deep(.heritage-segmented__item.is-active) {
+  border-color: #bd3325;
+  background: #cf3128;
+  color: #fff8ef;
+  box-shadow: 0 12rpx 24rpx rgba(114, 29, 19, 0.22);
 }
 
 .sort-strip {
   display: flex;
-  gap: 10rpx;
-  margin-top: 12rpx;
-  padding: 0 2rpx;
+  gap: 14rpx;
+  margin-top: 20rpx;
+  padding: 0 4rpx;
 }
 
 .sort-chip {
@@ -149,7 +160,7 @@ onMounted(load);
 .product-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 16rpx;
-  margin-top: 18rpx;
+  gap: 20rpx;
+  margin-top: 28rpx;
 }
 </style>

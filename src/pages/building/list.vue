@@ -24,7 +24,8 @@ const loading = ref(false);
 const error = ref("");
 const activeSection = ref<BuildingSection>("display");
 const entrySource = ref("");
-const showSectionContext = computed(() => entrySource.value !== "feature");
+const routeStateKey = ref("");
+const isFeatureEntry = computed(() => entrySource.value === "feature");
 
 const typeOptions = [
   { label: "全部", value: "" },
@@ -41,8 +42,8 @@ const eraOptions = [
 const levelOptions = [
   { label: "全部", value: "" },
   { label: "国家级", value: "全国重点" },
+  { label: "省级", value: "省级" },
   { label: "市级", value: "市级" },
-  { label: "区级", value: "区级" },
 ];
 const sortOptions = [
   { key: "default", label: "默认排序" },
@@ -78,7 +79,13 @@ const readCurrentQuery = (): RouteQuery => {
 
 const applyRouteQuery = (query?: RouteQuery) => {
   activeSection.value = normalizeBuildingSection(query?.section);
-  entrySource.value = firstQueryValue(query?.from);
+  const nextSource = firstQueryValue(query?.from);
+  const nextRouteStateKey = `${activeSection.value}:${nextSource}`;
+  if (routeStateKey.value !== nextRouteStateKey) {
+    filterOpen.value = nextSource !== "feature";
+    routeStateKey.value = nextRouteStateKey;
+  }
+  entrySource.value = nextSource;
 };
 
 const syncRouteState = () => {
@@ -91,6 +98,12 @@ const runtimeWindow = globalThis as unknown as {
 };
 
 const sectionDescription = computed(() => {
+  if (isFeatureEntry.value) {
+    if (activeSection.value === "archive") return "以图纸、模型和档案资料为主要呈现方式，便于查询建筑信息与历史脉络。";
+    if (activeSection.value === "restoration") return "以图文、视频和修复记录为主要呈现方式，呈现材料工艺与阶段成果。";
+    return "以文字、图片和视频为主要呈现方式，展示建筑风貌、历史沿革与文化价值。";
+  }
+
   if (activeSection.value === "archive") return "当前进入建筑详情时，会默认打开数字档案。";
   if (activeSection.value === "restoration") return "当前进入建筑详情时，会默认打开数智修复。";
   return "当前进入建筑详情时，会默认打开数字展示。";
@@ -174,13 +187,13 @@ onBeforeUnmount(() => {
   <HeritageShell title="建筑" subtitle="寻找城市文脉" active-tab="building">
     <HeritageSearchBar v-model="filters.keyword" placeholder="搜索建筑名称" button-text="筛选" @search="load" @action="filterOpen = !filterOpen" />
 
-    <view v-if="showSectionContext" class="section-context heritage-card">
+    <view class="section-context heritage-card">
       <view class="section-context__head">
         <text class="section-context__label">当前功能</text>
         <text class="section-context__title">{{ buildingSectionLabels[activeSection] }}</text>
       </view>
       <text class="section-context__desc">{{ sectionDescription }}</text>
-      <HeritageSegmented class="section-context__tabs" :items="sectionOptions" :active="activeSection" @change="setSection" />
+      <HeritageSegmented v-if="!isFeatureEntry" class="section-context__tabs" :items="sectionOptions" :active="activeSection" @change="setSection" />
     </view>
 
     <view v-if="filterOpen" class="filter-panel heritage-card">
@@ -197,7 +210,7 @@ onBeforeUnmount(() => {
         </text>
       </view>
       <view class="filter-line">
-        <text class="filter-label">保护等级</text>
+        <text class="filter-label">等级</text>
         <text v-for="item in levelOptions" :key="item.value" :class="['filter-chip', filters.protectionLevel === item.value && 'is-active']" @tap="setFilter('protectionLevel', item.value)">
           {{ item.label }}
         </text>
@@ -272,29 +285,28 @@ onBeforeUnmount(() => {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 14rpx;
+  gap: 12rpx;
   min-height: 74rpx;
 }
 
 .filter-label {
   display: inline-block;
-  width: 124rpx;
-  min-width: 124rpx;
+  width: 68rpx;
+  min-width: 68rpx;
   color: #5d160c;
   font-family: "FengYaSong", "STKaiti", "KaiTi", "Songti SC", serif;
   font-size: 30rpx;
   font-weight: 700;
-  text-align: justify;
-  text-align-last: justify;
+  text-align: center;
 }
 
 .filter-chip {
-  min-width: 112rpx;
+  min-width: 104rpx;
   height: 46rpx;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0 18rpx;
+  padding: 0 14rpx;
   border: 1rpx solid rgba(95, 54, 38, 0.18);
   border-radius: 999rpx;
   color: #4a231a;
