@@ -91,7 +91,7 @@ const submit = () => {
       </view>
       <view class="price-row">
         <text class="price">¥{{ product?.price }}</text>
-        <text class="heritage-tag">{{ product?.type === 'service' ? '线下服务' : '实体商品' }}</text>
+        <text class="heritage-tag">{{ product?.type === 'service' ? '研学服务' : '文创商品' }}</text>
       </view>
       <text class="desc">{{ product?.description }}</text>
       <view v-if="product?.skus?.length" class="sku-list">

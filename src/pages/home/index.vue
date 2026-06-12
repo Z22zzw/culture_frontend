@@ -62,7 +62,7 @@ onShow(loadHome);
 
       <view class="section-head product-head">
         <text class="section-title">推荐商品</text>
-        <text class="section-subtitle">文创周边与线下导览先看起来</text>
+        <text class="section-subtitle">文创周边与研学服务先看起来</text>
       </view>
       <scroll-view class="product-scroll" scroll-x :show-scrollbar="false">
         <view class="product-track">
@@ -75,7 +75,7 @@ onShow(loadHome);
         <text class="section-subtitle">从城市地标开始探索</text>
       </view>
       <view class="recommend-list">
-        <HeritageBuildingCard v-for="item in payload.recommendBuildings.slice(0, 3)" :key="item.id" :item="item" lazy-images />
+        <HeritageBuildingCard v-for="item in payload.recommendBuildings.slice(0, 3)" :key="item.id" :item="item" square-media lazy-images />
       </view>
     </view>
   </HeritageShell>

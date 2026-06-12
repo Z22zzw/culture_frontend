@@ -60,7 +60,7 @@ onMounted(load);
           <image :src="item.product.coverImage" mode="aspectFill" class="product-image" />
           <view class="product-copy">
             <text class="product-name">{{ item.product.name }}</text>
-            <text class="product-meta">{{ item.skuName || (item.product.type === 'service' ? '线下服务预约' : '文创商品提醒') }}</text>
+            <text class="product-meta">{{ item.skuName || (item.product.type === 'service' ? '研学服务预约' : '文创商品提醒') }}</text>
             <text v-if="item.serviceTime" class="product-meta">预约时段 {{ item.serviceTime }}</text>
           </view>
         </view>

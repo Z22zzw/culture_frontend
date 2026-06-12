@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { BuildingSection, HomeEntry } from "@/types/domain";
-import { openBuildingFeatureDetail, openPage } from "@/utils/navigation";
+import { openBuildingFeatureList, openPage } from "@/utils/navigation";
 
 defineProps<{
   entries: HomeEntry[];
@@ -20,7 +20,7 @@ const featureMeta: Record<string, { subtitle: string; image: string }> = {
     image: "/static/psd/home/features/restore.png",
   },
   scene: {
-    subtitle: "3D全景体验",
+    subtitle: "3D全景体验\n非遗灯会",
     image: "/static/psd/home/features/scene.png",
   },
   trade: {
@@ -28,11 +28,11 @@ const featureMeta: Record<string, { subtitle: string; image: string }> = {
     image: "/static/psd/home/features/trade.png",
   },
   tourism: {
-    subtitle: "文创周边研学服务",
+    subtitle: "文创周边\n研学服务",
     image: "/static/psd/home/features/tourism.png",
   },
   feedback: {
-    subtitle: "留言互动社区",
+    subtitle: "社区互动留言",
     image: "/static/psd/home/features/feedback.png",
   },
   regulate: {
@@ -47,12 +47,12 @@ const featureSections: Partial<Record<string, BuildingSection>> = {
   restore: "restoration",
 };
 
-const buildingIdOf = (target: string) => Number(target.match(/[?&]id=(\d+)/)?.[1] || 1);
+const twoLineHints = new Set(["scene", "tourism"]);
 
 const openEntry = (entry: HomeEntry) => {
   const section = featureSections[entry.key];
   if (section) {
-    openBuildingFeatureDetail(buildingIdOf(entry.target), section);
+    openBuildingFeatureList(section);
     return;
   }
 
@@ -65,7 +65,7 @@ const openEntry = (entry: HomeEntry) => {
     <view v-for="entry in entries" :key="entry.key" class="home-feature-grid__item" @tap="openEntry(entry)">
       <image :src="featureMeta[entry.key]?.image" mode="aspectFit" class="home-feature-grid__icon" />
       <text class="home-feature-grid__title">{{ entry.title }}</text>
-      <text class="home-feature-grid__hint">{{ featureMeta[entry.key]?.subtitle || '进入查看' }}</text>
+      <text :class="['home-feature-grid__hint', twoLineHints.has(entry.key) && 'is-two-line']">{{ featureMeta[entry.key]?.subtitle || '进入查看' }}</text>
     </view>
   </view>
 </template>
@@ -74,18 +74,19 @@ const openEntry = (entry: HomeEntry) => {
 .home-feature-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  row-gap: 22rpx;
+  grid-template-rows: repeat(2, 218rpx);
+  row-gap: 14rpx;
   overflow: hidden;
-  min-height: 482rpx;
-  margin-top: 64rpx;
-  padding: 32rpx 12rpx 34rpx;
+  min-height: 498rpx;
+  margin-top: 54rpx;
+  padding: 24rpx 12rpx 24rpx;
   border-radius: 14rpx;
   background: rgba(255, 248, 236, 0.82);
 }
 
 .home-feature-grid__item {
   min-width: 0;
-  min-height: 204rpx;
+  height: 218rpx;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -94,28 +95,40 @@ const openEntry = (entry: HomeEntry) => {
 }
 
 .home-feature-grid__icon {
-  width: 156rpx;
-  height: 138rpx;
+  flex: 0 0 124rpx;
+  width: 140rpx;
+  height: 124rpx;
 }
 
 .home-feature-grid__title {
-  margin-top: 10rpx;
+  height: 34rpx;
+  margin-top: 6rpx;
   color: #5d160c;
   font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
-  font-size: 31rpx;
+  font-size: 30rpx;
   font-weight: 800;
-  line-height: 1.14;
+  line-height: 34rpx;
   text-align: center;
   white-space: nowrap;
 }
 
 .home-feature-grid__hint {
-  max-width: 158rpx;
-  margin-top: 8rpx;
+  max-width: 178rpx;
+  height: 26rpx;
+  margin-top: 4rpx;
   color: #6f625a;
   font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
-  font-size: 23rpx;
-  line-height: 1.18;
+  font-size: 21rpx;
+  line-height: 26rpx;
   text-align: center;
+  white-space: nowrap;
+}
+
+.home-feature-grid__hint.is-two-line {
+  height: 46rpx;
+  max-width: 158rpx;
+  font-size: 21rpx;
+  line-height: 23rpx;
+  white-space: pre-line;
 }
 </style>

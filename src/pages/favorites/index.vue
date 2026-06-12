@@ -71,7 +71,7 @@ const removeFavorite = (type: FavoriteTab, id: number) => {
         <button class="remove" @tap.stop="removeFavorite('product', item.id)">取消</button>
       </view>
       <text class="total">共 {{ favoriteProducts.length }} 条收藏</text>
-      <HeritageState v-if="!favoriteProducts.length" type="empty" title="暂无商品收藏" description="收藏文创商品或导览服务后会出现在这里。" />
+      <HeritageState v-if="!favoriteProducts.length" type="empty" title="暂无商品收藏" description="收藏文创商品或研学服务后会出现在这里。" />
     </view>
 
     <view v-if="active === 'post'" class="favorite-list">

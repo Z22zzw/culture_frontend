@@ -38,7 +38,7 @@ onLoad((query) => {
 </script>
 
 <template>
-  <HeritageShell title="用户协议" active-tab="mine" show-back compact>
+  <HeritageShell title="" active-tab="mine" show-back compact>
     <view class="modal-card">
       <text class="seal">契约</text>
       <text class="title">用户协议与隐私保护</text>

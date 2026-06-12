@@ -20,7 +20,7 @@ withDefaults(
     <image :src="item.coverImage" mode="aspectFill" class="heritage-product-card__image" :lazy-load="lazyImage" />
     <view class="heritage-product-card__body">
       <view class="heritage-product-card__type-row">
-        <text class="heritage-tag">{{ item.type === 'service' ? '线下服务' : '文创商品' }}</text>
+        <text class="heritage-tag">{{ item.type === 'service' ? '研学服务' : '文创商品' }}</text>
         <text class="heritage-product-card__status">{{ item.purchasableHint || '可登记' }}</text>
       </view>
       <text class="heritage-product-card__name">{{ item.name }}</text>

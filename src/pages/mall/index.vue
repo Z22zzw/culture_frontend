@@ -16,8 +16,8 @@ const allList = ref<ProductSummary[]>([]);
 const loading = ref(false);
 const error = ref("");
 const tabs = [
-  { key: "physical", label: "实体商品" },
-  { key: "service", label: "线下服务" },
+  { key: "physical", label: "文创商品" },
+  { key: "service", label: "研学服务" },
 ];
 const sortOptions = [
   { key: "default", label: "默认" },
@@ -33,7 +33,7 @@ const searchButtonText = computed(() => {
 const applyFilters = () => {
   const value = keyword.value.trim();
   const filtered = allList.value.filter((item) => {
-    const target = `${item.name}${item.building?.name || ""}${item.type === "service" ? "导览 服务 预约" : "文创 商品 周边"}`;
+    const target = `${item.name}${item.building?.name || ""}${item.type === "service" ? "研学 服务 预约" : "文创 商品 周边"}`;
     return !value || target.includes(value);
   });
   list.value = [...filtered].sort((a, b) => {
@@ -78,7 +78,7 @@ onMounted(load);
 
 <template>
   <HeritageShell title="商城" subtitle="文旅融合" active-tab="mall">
-    <view class="notice heritage-card">一期商城以登记提醒和线下预约为主，支付与购物车暂不接入；商品与服务流程先用本地登记记录闭环展示。</view>
+    <view class="notice heritage-card">一期商城以登记提醒和研学预约为主，支付与购物车暂不接入；商品与服务流程先用本地登记记录闭环展示。</view>
     <view class="mall-tools">
       <HeritageSearchBar v-model="keyword" placeholder="搜索文创、导览或建筑" :button-text="searchButtonText" @search="applyFilters" @action="cycleSort" />
     </view>
@@ -89,7 +89,7 @@ onMounted(load);
       </button>
     </view>
 
-    <HeritageState v-if="loading" type="loading" title="正在读取商城内容" description="正在加载文创商品和线下服务。" />
+    <HeritageState v-if="loading" type="loading" title="正在读取商城内容" description="正在加载文创商品和研学服务。" />
     <HeritageState v-else-if="error" type="error" title="加载失败" :description="error" action-text="重试" @action="load" />
     <HeritageState v-else-if="!list.length" type="empty" title="暂无可展示商品" description="换个关键词或分类试试。" action-text="清空搜索" @action="keyword = ''; applyFilters()" />
 
@@ -108,17 +108,18 @@ onMounted(load);
 }
 
 .mall-tools {
-  margin-top: 18rpx;
+  margin-top: 16rpx;
 }
 
 .tabs {
-  margin-top: 20rpx;
+  margin-top: 14rpx;
 }
 
 .sort-strip {
   display: flex;
-  gap: 12rpx;
-  margin-top: 16rpx;
+  gap: 10rpx;
+  margin-top: 12rpx;
+  padding: 0 2rpx;
 }
 
 .sort-chip {
@@ -148,7 +149,7 @@ onMounted(load);
 .product-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 18rpx;
-  margin-top: 22rpx;
+  gap: 16rpx;
+  margin-top: 18rpx;
 }
 </style>

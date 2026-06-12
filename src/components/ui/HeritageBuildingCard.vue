@@ -10,11 +10,13 @@ const props = withDefaults(
     compact?: boolean;
     section?: BuildingSection;
     lazyImages?: boolean;
+    squareMedia?: boolean;
   }>(),
   {
     compact: false,
     section: "display",
     lazyImages: true,
+    squareMedia: false,
   },
 );
 
@@ -26,7 +28,7 @@ const openDetail = () => {
 </script>
 
 <template>
-  <view :class="['heritage-building-card', compact && 'is-compact']" @tap="openDetail">
+  <view :class="['heritage-building-card', compact && 'is-compact', squareMedia && 'is-square-media']" @tap="openDetail">
     <view class="heritage-building-card__media">
       <image v-if="coverImage" :src="coverImage" mode="aspectFill" class="heritage-building-card__image" :lazy-load="lazyImages" />
     </view>
@@ -66,6 +68,11 @@ const openDetail = () => {
   padding: 18rpx;
 }
 
+.heritage-building-card.is-square-media {
+  grid-template-columns: 220rpx 1fr;
+  min-height: 260rpx;
+}
+
 .heritage-building-card__media {
   width: 100%;
   height: 152rpx;
@@ -78,6 +85,12 @@ const openDetail = () => {
 
 .heritage-building-card.is-compact .heritage-building-card__media {
   height: 240rpx;
+}
+
+.heritage-building-card.is-square-media .heritage-building-card__media {
+  width: 220rpx;
+  height: 220rpx;
+  align-self: flex-start;
 }
 
 .heritage-building-card__image {

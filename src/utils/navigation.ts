@@ -31,7 +31,14 @@ export const openPage = (url: string) => {
   const cleanUrl = url.split("?")[0];
   const pages = getCurrentPages();
   const current = `/${pages[pages.length - 1]?.route || ""}`;
-  if (current === cleanUrl && !url.includes("?")) return;
+  const currentPage = pages[pages.length - 1] as { options?: Record<string, unknown>; $page?: { options?: Record<string, unknown> } } | undefined;
+  const currentOptions = currentPage?.options || currentPage?.$page?.options || {};
+  const runtimeLocation = (globalThis as unknown as { location?: { hash?: string } }).location;
+  const currentHash = runtimeLocation?.hash || "";
+  const currentHasQuery = currentHash.includes(cleanUrl)
+    ? currentHash.includes("?")
+    : Object.keys(currentOptions).length > 0;
+  if (current === cleanUrl && !url.includes("?") && !currentHasQuery) return;
 
   if (rootPageUrls.includes(cleanUrl) || current === cleanUrl) {
     uni.redirectTo({ url });
@@ -41,25 +48,8 @@ export const openPage = (url: string) => {
   uni.navigateTo({ url });
 };
 
-export const openBuildingFeatureDetail = (buildingId: number, section: BuildingSection) => {
-  const listUrl = `/pages/building/list?section=${section}`;
-  const detailUrl = `/pages/building/detail?id=${buildingId}&tab=${section}&from=feature`;
-  const pages = getCurrentPages();
-  const current = `/${pages[pages.length - 1]?.route || ""}`;
-
-  if (current === "/pages/building/list") {
-    uni.navigateTo({ url: detailUrl });
-    return;
-  }
-
-  uni.navigateTo({
-    url: listUrl,
-    success: () => {
-      setTimeout(() => {
-        uni.navigateTo({ url: detailUrl });
-      }, 0);
-    },
-  });
+export const openBuildingFeatureList = (section: BuildingSection) => {
+  openPage(`/pages/building/list?section=${section}&from=feature`);
 };
 
 export const goBackOrHome = () => {

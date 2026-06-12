@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, reactive, ref } from "vue";
+import { computed, onBeforeUnmount, onMounted, reactive, ref } from "vue";
 import { onLoad, onShow } from "@dcloudio/uni-app";
 import HeritageBuildingCard from "@/components/ui/HeritageBuildingCard.vue";
 import HeritageSearchBar from "@/components/ui/HeritageSearchBar.vue";
@@ -23,6 +23,8 @@ const sort = ref<"default" | "yearDesc" | "hot">("default");
 const loading = ref(false);
 const error = ref("");
 const activeSection = ref<BuildingSection>("display");
+const entrySource = ref("");
+const showSectionContext = computed(() => entrySource.value !== "feature");
 
 const typeOptions = [
   { label: "全部", value: "" },
@@ -52,6 +54,41 @@ const sectionOptions: Array<{ key: BuildingSection; label: string }> = [
   { key: "archive", label: buildingSectionLabels.archive },
   { key: "restoration", label: buildingSectionLabels.restoration },
 ];
+
+type RouteQuery = Record<string, string | string[] | undefined>;
+
+const firstQueryValue = (value?: string | string[] | null) => (Array.isArray(value) ? value[0] || "" : value || "");
+
+const readCurrentQuery = (): RouteQuery => {
+  const runtimeLocation = (globalThis as unknown as { location?: { hash?: string } }).location;
+  const hash = runtimeLocation?.hash || "";
+  const hashQuery = hash.includes("?") ? hash.split("?")[1] : "";
+  if (hash.includes("/pages/building/list")) {
+    const params = new URLSearchParams(hashQuery);
+    return {
+      section: params.get("section") || "",
+      from: params.get("from") || "",
+    };
+  }
+
+  const pages = getCurrentPages() as Array<{ options?: RouteQuery; $page?: { options?: RouteQuery } }>;
+  const current = pages[pages.length - 1];
+  return current?.options || current?.$page?.options || {};
+};
+
+const applyRouteQuery = (query?: RouteQuery) => {
+  activeSection.value = normalizeBuildingSection(query?.section);
+  entrySource.value = firstQueryValue(query?.from);
+};
+
+const syncRouteState = () => {
+  applyRouteQuery(readCurrentQuery());
+};
+
+const runtimeWindow = globalThis as unknown as {
+  addEventListener?: (type: string, listener: () => void) => void;
+  removeEventListener?: (type: string, listener: () => void) => void;
+};
 
 const sectionDescription = computed(() => {
   if (activeSection.value === "archive") return "当前进入建筑详情时，会默认打开数字档案。";
@@ -116,17 +153,28 @@ const reset = async () => {
 };
 
 onLoad((query) => {
-  activeSection.value = normalizeBuildingSection(query?.section);
+  applyRouteQuery(query);
 });
 
-onShow(load);
+onShow(() => {
+  syncRouteState();
+  load();
+});
+
+onMounted(() => {
+  runtimeWindow.addEventListener?.("hashchange", syncRouteState);
+});
+
+onBeforeUnmount(() => {
+  runtimeWindow.removeEventListener?.("hashchange", syncRouteState);
+});
 </script>
 
 <template>
   <HeritageShell title="建筑" subtitle="寻找城市文脉" active-tab="building">
     <HeritageSearchBar v-model="filters.keyword" placeholder="搜索建筑名称" button-text="筛选" @search="load" @action="filterOpen = !filterOpen" />
 
-    <view class="section-context heritage-card">
+    <view v-if="showSectionContext" class="section-context heritage-card">
       <view class="section-context__head">
         <text class="section-context__label">当前功能</text>
         <text class="section-context__title">{{ buildingSectionLabels[activeSection] }}</text>
@@ -149,7 +197,7 @@ onShow(load);
         </text>
       </view>
       <view class="filter-line">
-        <text class="filter-label">保护级别</text>
+        <text class="filter-label">保护等级</text>
         <text v-for="item in levelOptions" :key="item.value" :class="['filter-chip', filters.protectionLevel === item.value && 'is-active']" @tap="setFilter('protectionLevel', item.value)">
           {{ item.label }}
         </text>
@@ -229,11 +277,15 @@ onShow(load);
 }
 
 .filter-label {
-  min-width: 118rpx;
+  display: inline-block;
+  width: 124rpx;
+  min-width: 124rpx;
   color: #5d160c;
   font-family: "FengYaSong", "STKaiti", "KaiTi", "Songti SC", serif;
   font-size: 30rpx;
   font-weight: 700;
+  text-align: justify;
+  text-align-last: justify;
 }
 
 .filter-chip {
