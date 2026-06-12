@@ -113,8 +113,9 @@ onMounted(load);
   border-width: 2rpx;
   border-color: rgba(129, 80, 52, 0.24);
   background: rgba(255, 250, 242, 0.82);
+  margin-top: 20rpx;
   color: #5d160c;
-  font-size: 32rpx;
+  font-size: 45rpx;
   font-weight: 900;
   box-shadow: 0 8rpx 18rpx rgba(73, 42, 27, 0.08);
 }
