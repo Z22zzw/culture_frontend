@@ -1,10 +1,12 @@
+import { ossAsset } from "@/utils/ossAssets";
+
 export const homeFeatureImageSources = [
-  "/static/psd/home/features/display.png",
-  "/static/psd/home/features/archive.png",
-  "/static/psd/home/features/restore.png",
-  "/static/psd/home/features/scene.png",
-  "/static/psd/home/features/trade.png",
-  "/static/psd/home/features/tourism.png",
-  "/static/psd/home/features/feedback.png",
-  "/static/psd/home/features/regulate.png",
+  ossAsset("psd/home/features/display.png"),
+  ossAsset("psd/home/features/archive.png"),
+  ossAsset("psd/home/features/restore.png"),
+  ossAsset("psd/home/features/scene.png"),
+  ossAsset("psd/home/features/trade.png"),
+  ossAsset("psd/home/features/tourism.png"),
+  ossAsset("psd/home/features/feedback.png"),
+  ossAsset("psd/home/features/regulate.png"),
 ];

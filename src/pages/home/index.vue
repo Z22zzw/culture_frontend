@@ -11,6 +11,7 @@ import { homePayload } from "@/data/mock";
 import type { HomePayload } from "@/types/domain";
 import { homeFeatureImageSources } from "@/utils/homeAssets";
 import { preloadImages } from "@/utils/imagePreload";
+import { ossAsset } from "@/utils/ossAssets";
 
 const payload = ref<HomePayload>(homePayload);
 const criticalReady = ref(false);
@@ -18,7 +19,7 @@ const criticalImageKey = ref("");
 let preloadToken = 0;
 
 const homeCriticalImages = (data: HomePayload) => [
-  "/static/psd/home/page-bg-home.jpg",
+  ossAsset("psd/home/page-bg-home.jpg"),
   data.banners[0]?.image,
   ...homeFeatureImageSources,
 ];

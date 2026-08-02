@@ -34,3 +34,10 @@
 - `npm run build:h5`：通过。
 - H5 已发布至 `/var/www/culture-frontend`。
 - 后端接口与数据迁移见后端仓库 `doc/2026-08-02-non-heritage-lantern-festival-diff-report.md`。
+
+## 资源包体优化（2026-08-02）
+
+- 所有原 `src/static/` 图片与展示字体已上传至 OSS，前端只保留远程地址生成器。
+- AI 助手的三张图片位于 `admin/2026/08/ai/`；其余前端静态素材位于 `admin/2026/08/miniapp/static/`。
+- 微信小程序构建复测：主包约 `884 KB`，包内无单个超过 `200 KB` 的资源，也不再包含本地 `static` 资源。
+- 新增本地图片或音频时，应先上传 OSS，再通过 `ossAsset()` 或独立资源常量引用；不要重新添加到 `src/static/`。

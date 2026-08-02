@@ -5,6 +5,7 @@ import HeritageShell from "@/components/ui/HeritageShell.vue";
 import { cultureApi } from "@/api/culture";
 import { useAppStore } from "@/stores/app";
 import { goBackOrHome } from "@/utils/navigation";
+import { aiAssets } from "@/utils/aiAssets";
 
 type Message = { role: "user" | "assistant"; content: string };
 const appStore = useAppStore();
@@ -39,19 +40,19 @@ onUnload(() => { messages.value = []; input.value = ""; });
 
 <template>
   <view v-if="showWelcome" class="welcome-page" @tap="beginChat">
-    <image class="welcome-page__image" src="/static/ai/yishi_welcome.png" mode="aspectFill" />
+    <image class="welcome-page__image" :src="aiAssets.welcome" mode="aspectFill" />
     <button class="welcome-page__back" @tap.stop="goBackOrHome">‹ 返回</button>
     <text class="welcome-page__hint">任意点击即可与 AI 助手对话</text>
   </view>
   <HeritageShell v-else title="有点意思助手" active-tab="mine" show-back compact no-tab-bar background-variant="plain">
     <view class="assistant-page">
       <scroll-view class="chat-list" scroll-y :scroll-into-view="scrollInto">
-        <view v-if="!messages.length && !sending" class="empty-dialog"><image class="empty-dialog__image" src="/static/ai/yishi1.jpg" mode="aspectFit" /><text>想了解什么？</text></view>
+        <view v-if="!messages.length && !sending" class="empty-dialog"><image class="empty-dialog__image" :src="aiAssets.illustration" mode="aspectFit" /><text>想了解什么？</text></view>
         <view v-for="(item, index) in messages" :id="`message-${index}`" :key="index" :class="['message', item.role]">
-          <image v-if="item.role === 'assistant'" class="avatar" src="/static/ai/yishi1.jpg" mode="aspectFill" />
+          <image v-if="item.role === 'assistant'" class="avatar" :src="aiAssets.avatar" mode="aspectFill" />
           <text class="bubble">{{ item.content }}</text>
         </view>
-        <view v-if="sending" id="typing" class="message assistant"><image class="avatar" src="/static/ai/yishi1.jpg" mode="aspectFill" /><text class="bubble">正在查找公开资料…</text></view>
+        <view v-if="sending" id="typing" class="message assistant"><image class="avatar" :src="aiAssets.avatar" mode="aspectFill" /><text class="bubble">正在查找公开资料…</text></view>
       </scroll-view>
       <scroll-view class="suggestions" scroll-x :show-scrollbar="false"><view class="suggestion-track"><button v-for="item in suggestions" :key="item" class="suggestion" @tap="send(item)">{{ item }}</button></view></scroll-view>
       <view class="composer"><input v-model="input" class="input" maxlength="1000" confirm-type="send" placeholder="问问建筑、活动或平台功能" @confirm="send()" /><button class="send" :disabled="!input.trim() || sending" @tap="send()">发送</button></view>

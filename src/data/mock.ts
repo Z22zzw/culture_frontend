@@ -16,8 +16,9 @@ import type {
   Reply,
   ServiceSlot,
 } from "@/types/domain";
+import { ossAsset } from "@/utils/ossAssets";
 
-const localImage = (file: string) => `/static/mock/wuhan/${file}`;
+const localImage = (file: string) => ossAsset(`mock/wuhan/${file}`);
 
 const wuhanImages = {
   yellowCrane: localImage("yellow-crane-tower.jpg"),

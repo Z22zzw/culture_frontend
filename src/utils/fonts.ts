@@ -1,20 +1,20 @@
 const FONT_FAMILY = "FengYaSong";
 const REMOTE_FONT_URL = import.meta.env.VITE_FENGYASONG_FONT_URL || "";
-const LOCAL_FONT_SOURCE = 'url("/static/fonts/maoken-fengyasong.ttf")';
+const OSS_FONT_SOURCE = 'url("https://wenbaojianzhu.oss-cn-hangzhou.aliyuncs.com/admin/2026/08/miniapp/static/fonts/maoken-fengyasong.ttf")';
 
 let loading: Promise<boolean> | null = null;
 
 const fontSource = () => {
   const url = REMOTE_FONT_URL.trim();
 
-  // 微信小程序真机只可靠支持 HTTPS 网络字体，本地 /static 字体保留给 H5/开发预览兜底。
+  // 微信小程序与 H5 均从 OSS 加载展示字体，避免字体进入主包。
   // #ifdef MP-WEIXIN
   if (!/^https:\/\//i.test(url)) return "";
   return `url("${url}")`;
   // #endif
 
   // #ifndef MP-WEIXIN
-  return url ? `url("${url}")` : LOCAL_FONT_SOURCE;
+  return url ? `url("${url}")` : OSS_FONT_SOURCE;
   // #endif
 };
 

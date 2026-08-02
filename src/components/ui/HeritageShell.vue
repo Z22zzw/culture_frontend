@@ -2,6 +2,7 @@
 import { computed, getCurrentInstance, onMounted, ref } from "vue";
 import HeritageTabBar from "@/components/ui/HeritageTabBar.vue";
 import { goBackOrHome, type MainTabKey } from "@/utils/navigation";
+import { ossAsset } from "@/utils/ossAssets";
 
 const props = withDefaults(
   defineProps<{
@@ -55,9 +56,9 @@ const backgroundSrc = computed(() => {
     : props.backgroundVariant;
 
   const map = {
-    home: "/static/psd/home/page-bg-home.jpg",
-    sun: "/static/psd/home/page-bg-sun.jpg",
-    plain: "/static/psd/home/page-bg-plain.jpg",
+    home: ossAsset("psd/home/page-bg-home.jpg"),
+    sun: ossAsset("psd/home/page-bg-sun.jpg"),
+    plain: ossAsset("psd/home/page-bg-plain.jpg"),
   };
 
   return map[variant];

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { BuildingSection, HomeEntry } from "@/types/domain";
 import { openBuildingFeatureDetail, openPage } from "@/utils/navigation";
+import { ossAsset } from "@/utils/ossAssets";
 
 defineProps<{
   entries: HomeEntry[];
@@ -9,35 +10,35 @@ defineProps<{
 const featureMeta: Record<string, { subtitle: string; image: string }> = {
   display: {
     subtitle: "建筑数字展示",
-    image: "/static/psd/home/features/display.png",
+    image: ossAsset("psd/home/features/display.png"),
   },
   archive: {
     subtitle: "档案资料查询",
-    image: "/static/psd/home/features/archive.png",
+    image: ossAsset("psd/home/features/archive.png"),
   },
   restore: {
     subtitle: "修复记录追溯",
-    image: "/static/psd/home/features/restore.png",
+    image: ossAsset("psd/home/features/restore.png"),
   },
   scene: {
     subtitle: "3D全景体验\n非遗灯会",
-    image: "/static/psd/home/features/scene.png",
+    image: ossAsset("psd/home/features/scene.png"),
   },
   trade: {
     subtitle: "数据开放合作",
-    image: "/static/psd/home/features/trade.png",
+    image: ossAsset("psd/home/features/trade.png"),
   },
   tourism: {
     subtitle: "文创周边\n研学服务",
-    image: "/static/psd/home/features/tourism.png",
+    image: ossAsset("psd/home/features/tourism.png"),
   },
   feedback: {
     subtitle: "社区互动留言",
-    image: "/static/psd/home/features/feedback.png",
+    image: ossAsset("psd/home/features/feedback.png"),
   },
   regulate: {
     subtitle: "合规说明与保障",
-    image: "/static/psd/home/features/regulate.png",
+    image: ossAsset("psd/home/features/regulate.png"),
   },
 };
 

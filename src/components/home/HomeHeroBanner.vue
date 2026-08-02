@@ -2,6 +2,7 @@
 import { computed, ref } from "vue";
 import type { HomeBanner } from "@/types/domain";
 import { openPage } from "@/utils/navigation";
+import { ossAsset } from "@/utils/ossAssets";
 
 const props = withDefaults(
   defineProps<{
@@ -16,7 +17,7 @@ const active = ref(0);
 
 const fallbackBanner: HomeBanner = {
   id: 0,
-  image: "/static/psd/home/banner-composite.png",
+  image: ossAsset("psd/home/banner-composite.png"),
   linkType: "building",
   linkValue: "1",
   title: "守护历史瑰宝 传承城市文脉",

@@ -6,6 +6,7 @@ import HeritageState from "@/components/ui/HeritageState.vue";
 import { useAppStore } from "@/stores/app";
 import type { FeedbackItem } from "@/types/domain";
 import { addMockFeedback, readMockFeedbacks } from "@/utils/mockRuntime";
+import { ossAsset } from "@/utils/ossAssets";
 
 const appStore = useAppStore();
 const content = ref("");
@@ -38,7 +39,7 @@ const addImage = () => {
     uni.showToast({ title: "最多添加 3 张示意图", icon: "none" });
     return;
   }
-  images.value.push(images.value.length % 2 === 0 ? "/static/psd/home/banner-composite.png" : "/static/mock/wuhan/jianghan-customs.jpg");
+  images.value.push(images.value.length % 2 === 0 ? ossAsset("psd/home/banner-composite.png") : ossAsset("mock/wuhan/jianghan-customs.jpg"));
 };
 
 const removeImage = (index: number) => {
