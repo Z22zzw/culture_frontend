@@ -7,9 +7,8 @@ import HeritageProductCard from "@/components/ui/HeritageProductCard.vue";
 import HeritageSegmented from "@/components/ui/HeritageSegmented.vue";
 import HeritageShell from "@/components/ui/HeritageShell.vue";
 import HeritageState from "@/components/ui/HeritageState.vue";
-import { buildings, posts, products } from "@/data/mock";
 import type { BuildingSummary, PostSummary, ProductSummary } from "@/types/domain";
-import { isMockFavorited, readMockPosts, setMockFavorite } from "@/utils/mockRuntime";
+import { cultureApi } from "@/api/culture";
 
 type FavoriteTab = "building" | "product" | "post";
 
@@ -24,26 +23,24 @@ const favoriteBuildings = ref<BuildingSummary[]>([]);
 const favoriteProducts = ref<ProductSummary[]>([]);
 const favoritePosts = ref<PostSummary[]>([]);
 
-const loadFavorites = () => {
-  favoriteBuildings.value = buildings
-    .filter((item) => isMockFavorited("building", item.id, Boolean(item.isFavorited)))
-    .map((item) => ({ ...item, isFavorited: true }));
-
-  favoriteProducts.value = products
-    .filter((item) => isMockFavorited("product", item.id, Boolean(item.isFavorited)))
-    .map((item) => ({ ...item, isFavorited: true }));
-
-  favoritePosts.value = [...readMockPosts(), ...posts]
-    .filter((item) => isMockFavorited("post", item.id, Boolean(item.isFavorited)))
-    .map((item) => ({ ...item, isFavorited: true }));
+const loadFavorites = async () => {
+  try {
+    const [buildingRefs, productRefs, postRefs] = await Promise.all([
+      cultureApi.getFavorites("building"), cultureApi.getFavorites("product"), cultureApi.getFavorites("post"),
+    ]);
+    favoriteBuildings.value = (await Promise.all(buildingRefs.list.map((item) => cultureApi.getBuildingDetail(Number(item.targetId)).catch(() => null)))).filter(Boolean).map((item) => ({ ...item!, isFavorited: true }));
+    favoriteProducts.value = (await Promise.all(productRefs.list.map((item) => cultureApi.getProductDetail(Number(item.targetId)).catch(() => null)))).filter(Boolean).map((item) => ({ ...item!, isFavorited: true }));
+    favoritePosts.value = (await Promise.all(postRefs.list.map((item) => cultureApi.getPostDetail(Number(item.targetId)).catch(() => null)))).filter(Boolean).map((item) => ({ ...item!, isFavorited: true }));
+  } catch (error) {
+    favoriteBuildings.value = []; favoriteProducts.value = []; favoritePosts.value = [];
+    uni.showToast({ title: error instanceof Error ? error.message : "收藏加载失败", icon: "none" });
+  }
 };
 
 onShow(loadFavorites);
 
-const removeFavorite = (type: FavoriteTab, id: number) => {
-  setMockFavorite(type, id, false);
-  loadFavorites();
-  uni.showToast({ title: "已取消收藏", icon: "none" });
+const removeFavorite = async (type: FavoriteTab, id: number) => {
+  try { await cultureApi.removeFavorite(type, id); await loadFavorites(); uni.showToast({ title: "已取消收藏", icon: "none" }); } catch (error) { uni.showToast({ title: error instanceof Error ? error.message : "操作失败", icon: "none" }); }
 };
 </script>
 

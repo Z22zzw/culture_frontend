@@ -10,6 +10,7 @@ export type SelectedMedia = {
 };
 
 export async function chooseCommunityMedia(count: number): Promise<SelectedMedia[]> {
+  if (typeof document !== "undefined") return chooseH5Media(count);
   const result = await (uni.chooseMedia({ count, mediaType: ["image", "video"] }) as unknown as Promise<{ tempFiles: Array<Record<string, unknown>> }>);
   return result.tempFiles.map((item, index) => {
     const path = String(item.tempFilePath || "");
@@ -23,6 +24,24 @@ export async function chooseCommunityMedia(count: number): Promise<SelectedMedia
       type,
       file: item.file instanceof Blob ? item.file : undefined,
     };
+  });
+}
+
+function chooseH5Media(count: number): Promise<SelectedMedia[]> {
+  return new Promise((resolve, reject) => {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = "image/jpeg,image/png,image/gif,image/webp,video/mp4,video/quicktime,video/webm";
+    input.multiple = count > 1;
+    input.onchange = () => {
+      const files = Array.from(input.files || []).slice(0, count);
+      if (!files.length) return reject(new Error("未选择文件"));
+      resolve(files.map((file) => ({
+        path: URL.createObjectURL(file), preview: URL.createObjectURL(file), name: file.name, size: file.size,
+        type: file.type.startsWith("video/") ? "video" : "image", file,
+      })));
+    };
+    input.click();
   });
 }
 

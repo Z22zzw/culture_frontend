@@ -9,9 +9,7 @@ import {
   mockFlags,
   orders,
   pageOf,
-  posts,
   products,
-  replies,
   resourcesByBuilding,
   serviceSlots,
 } from "@/data/mock";
@@ -39,9 +37,6 @@ import {
   isMockFavorited,
   readMockMessages,
   readMockOrders,
-  readMockPosts,
-  readMockReplies,
-  withMockReplyChildren,
   withMockMessageReadState,
   withMockOrderState,
 } from "@/utils/mockRuntime";
@@ -56,11 +51,6 @@ const withBuildingFavorite = <T extends BuildingSummary>(item: T): T => ({
 const withProductFavorite = <T extends ProductSummary>(item: T): T => ({
   ...item,
   isFavorited: isMockFavorited("product", item.id, Boolean(item.isFavorited)),
-});
-
-const withPostFavorite = <T extends PostSummary>(item: T): T => ({
-  ...item,
-  isFavorited: isMockFavorited("post", item.id, Boolean(item.isFavorited)),
 });
 
 const homeWithRuntimeState = (): HomePayload => ({
@@ -79,7 +69,7 @@ export const cultureApi = {
   getMe: () => request<{ id: number; nickname: string; avatarUrl: string; phone?: string }>({ url: "/user/me", method: "GET" }),
   updateMe: (input: { nickname?: string; avatar?: string }) => request<void>({ url: "/user/me", method: "PATCH" as never, data: input }),
   logout: () => request<void>({ url: "/auth/logout", method: "POST" }),
-  getFavorites: (targetType: "building" | "post") => request<PageResult<unknown>>({ url: "/favorites", method: "GET", data: { targetType, page: 1, pageSize: 1 } }),
+  getFavorites: (targetType: "building" | "post" | "product") => request<PageResult<{ targetId: number; targetType: string }>>({ url: "/favorites", method: "GET", data: { targetType, page: 1, pageSize: 50 } }),
   getUnreadCount: () => request<{ unread: number }>({ url: "/messages/unread-count", method: "GET" }),
   getHome: () => withMock<HomePayload>(() => request({ url: "/home", method: "GET" }), homeWithRuntimeState()),
   getAgreement: () => withMock<Agreement>(() => request({ url: "/agreement/current", method: "GET" }), mockAgreement),
@@ -149,37 +139,21 @@ export const cultureApi = {
     const filtered = status && status !== "all" ? list.filter((item) => item.status === status) : list;
     return withMock<PageResult<OrderItem>>(() => request({ url: "/orders", method: "GET", data: { status } }), pageOf(filtered));
   },
-  getPosts: (sort: "latest" | "hot") =>
-    withMock<PageResult<PostSummary>>(
-      () => request({ url: "/posts", method: "GET", data: { sort } }),
-      pageOf(
-        [...readMockPosts(), ...posts]
-          .map(withPostFavorite)
-          .sort((a, b) => (sort === "hot" ? b.likeCount - a.likeCount : Date.parse(b.createdAt) - Date.parse(a.createdAt))),
-      ),
-    ),
+  getPosts: (sort: "latest" | "hot") => request<PageResult<PostSummary>>({ url: "/posts", method: "GET", data: { sort } }),
   createPost: (input: { title: string; content: string; buildingId: number; mediaUrls: string[] }) =>
     request<PostSummary>({ url: "/posts", method: "POST", data: input, header: { "X-Idempotency-Key": `${Date.now()}-${Math.random().toString(36).slice(2)}` } }),
   createReply: (postId: number, input: { content: string; mediaUrls: string[]; parentReplyId?: number }) =>
     request<Reply>({ url: `/posts/${postId}/replies`, method: "POST", data: input }),
   likePost: (postId: number) => request<void>({ url: `/posts/${postId}/like`, method: "POST" }),
   unlikePost: (postId: number) => request<void>({ url: `/posts/${postId}/like`, method: "DELETE" }),
-  addFavorite: (targetType: "building" | "post", targetId: number) => request<void>({ url: "/favorites", method: "POST", data: { targetType, targetId } }),
-  removeFavorite: (targetType: "building" | "post", targetId: number) => request<void>({ url: "/favorites", method: "DELETE", data: { targetType, targetId } }),
+  addFavorite: (targetType: "building" | "post" | "product", targetId: number) => request<void>({ url: "/favorites", method: "POST", data: { targetType, targetId } }),
+  removeFavorite: (targetType: "building" | "post" | "product", targetId: number) => request<void>({ url: "/favorites", method: "DELETE", data: { targetType, targetId } }),
   getUploadSignature: (scene: "post" | "reply", fileType: "image" | "video", fileName: string) =>
     request<{ presignedUrl: string }>({ url: "/uploads/signature", method: "POST", data: { scene: scene === "reply" ? "post" : scene, fileType, fileName } }),
   finishUpload: (scene: "post" | "reply", fileType: "image" | "video", url: string) =>
     request<{ status: "approved" | "pending" }>({ url: "/uploads/finish", method: "POST", data: { scene, fileType, url } }),
-  getPostDetail: (id: number) =>
-    withMock<PostSummary>(
-      () => request({ url: `/posts/${id}`, method: "GET" }),
-      withPostFavorite([...readMockPosts(), ...posts].find((item) => item.id === id) || posts[0]),
-    ),
-  getReplies: (postId: number) =>
-    withMock<PageResult<Reply>>(
-      () => request({ url: `/posts/${postId}/replies`, method: "GET" }),
-      pageOf([...readMockReplies(postId), ...replies].map((item) => withMockReplyChildren(postId, item))),
-    ),
+  getPostDetail: (id: number) => request<PostSummary>({ url: `/posts/${id}`, method: "GET" }),
+  getReplies: (postId: number) => request<PageResult<Reply>>({ url: `/posts/${postId}/replies`, method: "GET" }),
   getMessages: () =>
     withMock<PageResult<MessageItem>>(
       () => request({ url: "/messages", method: "GET" }),

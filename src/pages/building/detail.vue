@@ -7,7 +7,7 @@ import HeritageState from "@/components/ui/HeritageState.vue";
 import { cultureApi } from "@/api/culture";
 import type { BuildingDetail, BuildingHistory, BuildingMedia, BuildingResource, BuildingSection, ResourceAccessRequest } from "@/types/domain";
 import { normalizeBuildingSection, openPage } from "@/utils/navigation";
-import { addMockResourceAccessRequest, readMockResourceAccessRequests, setMockFavorite } from "@/utils/mockRuntime";
+import { addMockResourceAccessRequest, readMockResourceAccessRequests } from "@/utils/mockRuntime";
 
 const id = ref(1);
 const activeTab = ref<BuildingSection>("display");
@@ -38,7 +38,7 @@ const loadTab = async () => {
     cultureApi.getBuildingRichText(id.value, activeTab.value),
   ]);
   media.value = mediaData;
-  richText.value = richTextData.content;
+  richText.value = richTextData?.content || "暂无栏目说明，正在持续补充建筑资料。";
   activeImageIndex.value = 0;
   if (activeTab.value === "archive") {
     const [historyData, resourceData] = await Promise.all([cultureApi.getBuildingHistory(id.value), cultureApi.getBuildingResources(id.value)]);
@@ -54,10 +54,16 @@ const loadTab = async () => {
 
 const load = async () => {
   loading.value = true;
-  detail.value = await cultureApi.getBuildingDetail(id.value);
-  favorited.value = Boolean(detail.value.isFavorited);
-  await loadTab();
-  loading.value = false;
+  try {
+    detail.value = await cultureApi.getBuildingDetail(id.value);
+    favorited.value = Boolean(detail.value.isFavorited);
+    await loadTab();
+  } catch (error) {
+    richText.value = "建筑资料暂时无法加载，请稍后重试。";
+    uni.showToast({ title: error instanceof Error ? error.message : "建筑资料加载失败", icon: "none" });
+  } finally {
+    loading.value = false;
+  }
 };
 
 const galleryImages = computed(() => {
@@ -85,10 +91,12 @@ const handleImageChange = (event: { detail?: { current?: number } }) => {
   activeImageIndex.value = event.detail?.current || 0;
 };
 
-const toggleFavorite = () => {
-  favorited.value = !favorited.value;
-  setMockFavorite("building", id.value, favorited.value);
-  uni.showToast({ title: favorited.value ? "已收藏建筑" : "已取消收藏", icon: "none" });
+const toggleFavorite = async () => {
+  try {
+    if (favorited.value) await cultureApi.removeFavorite("building", id.value); else await cultureApi.addFavorite("building", id.value);
+    favorited.value = !favorited.value;
+    uni.showToast({ title: favorited.value ? "已收藏建筑" : "已取消收藏", icon: "none" });
+  } catch (error) { uni.showToast({ title: error instanceof Error ? error.message : "操作失败", icon: "none" }); }
 };
 
 const resourceKindLabel = (kind: BuildingResource["kind"]) => {
