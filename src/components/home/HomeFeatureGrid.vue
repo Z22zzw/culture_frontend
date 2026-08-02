@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import type { BuildingSection, HomeEntry } from "@/types/domain";
+import type { BuildingSection, FeatureFlags, HomeEntry } from "@/types/domain";
 import { openBuildingFeatureList, openPage } from "@/utils/navigation";
 
-defineProps<{
+const props = defineProps<{
   entries: HomeEntry[];
+  features?: FeatureFlags | null;
 }>();
 
 const featureMeta: Record<string, { subtitle: string; image: string }> = {
@@ -47,9 +48,24 @@ const featureSections: Partial<Record<string, BuildingSection>> = {
   restore: "restoration",
 };
 
+const gatedFeatureFlags: Partial<Record<string, keyof FeatureFlags>> = {
+  scene: "panorama",
+  trade: "shopDigitalGoods",
+};
+
 const twoLineHints = new Set(["scene", "tourism"]);
 
+const isEntryUnavailable = (entry: HomeEntry) => {
+  const flag = gatedFeatureFlags[entry.key];
+  return flag ? props.features?.[flag] === false : false;
+};
+
 const openEntry = (entry: HomeEntry) => {
+  if (isEntryUnavailable(entry)) {
+    uni.showToast({ title: "该功能暂未开放", icon: "none" });
+    return;
+  }
+
   const section = featureSections[entry.key];
   if (section) {
     openBuildingFeatureList(section);

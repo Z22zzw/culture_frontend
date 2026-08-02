@@ -8,10 +8,12 @@ import HeritageProductCard from "@/components/ui/HeritageProductCard.vue";
 import HeritageShell from "@/components/ui/HeritageShell.vue";
 import { cultureApi } from "@/api/culture";
 import { homePayload } from "@/data/mock";
+import { useAppStore } from "@/stores/app";
 import type { HomePayload } from "@/types/domain";
 import { homeFeatureImageSources } from "@/utils/homeAssets";
 import { preloadImages } from "@/utils/imagePreload";
 
+const appStore = useAppStore();
 const payload = ref<HomePayload>(homePayload);
 const criticalReady = ref(false);
 const criticalImageKey = ref("");
@@ -58,7 +60,7 @@ onShow(loadHome);
     <view v-else class="home-page">
       <HomeHeroBanner :banners="payload.banners" />
 
-      <HomeFeatureGrid :entries="payload.entries" />
+      <HomeFeatureGrid :entries="payload.entries" :features="appStore.features" />
 
       <view class="section-head product-head">
         <text class="section-title">推荐商品</text>

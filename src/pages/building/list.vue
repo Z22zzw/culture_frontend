@@ -41,9 +41,9 @@ const eraOptions = [
 ];
 const levelOptions = [
   { label: "全部", value: "" },
-  { label: "国家级", value: "全国重点" },
-  { label: "省级", value: "省级" },
-  { label: "市级", value: "市级" },
+  { label: "国家级", value: "national" },
+  { label: "省级", value: "province" },
+  { label: "市级", value: "city" },
 ];
 const sortOptions = [
   { key: "default", label: "默认排序" },
