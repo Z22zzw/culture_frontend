@@ -167,7 +167,7 @@ export const cultureApi = {
   addFavorite: (targetType: "building" | "post", targetId: number) => request<void>({ url: "/favorites", method: "POST", data: { targetType, targetId } }),
   removeFavorite: (targetType: "building" | "post", targetId: number) => request<void>({ url: "/favorites", method: "DELETE", data: { targetType, targetId } }),
   getUploadSignature: (scene: "post" | "reply", fileType: "image" | "video", fileName: string) =>
-    request<{ presignedUrl: string }>({ url: "/uploads/signature", method: "POST", data: { scene, fileType, fileName } }),
+    request<{ presignedUrl: string }>({ url: "/uploads/signature", method: "POST", data: { scene: scene === "reply" ? "post" : scene, fileType, fileName } }),
   finishUpload: (scene: "post" | "reply", fileType: "image" | "video", url: string) =>
     request<{ status: "approved" | "pending" }>({ url: "/uploads/finish", method: "POST", data: { scene, fileType, url } }),
   getPostDetail: (id: number) =>
