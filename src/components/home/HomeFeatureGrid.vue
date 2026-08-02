@@ -85,20 +85,22 @@ const openEntry = (entry: HomeEntry) => {
 
 .home-feature-grid__item {
   min-width: 0;
-  min-height: 204rpx;
-  display: flex;
-  flex-direction: column;
+  height: 256rpx;
+  display: grid;
+  grid-template-rows: 138rpx 46rpx 64rpx;
   align-items: center;
-  justify-content: flex-start;
+  align-content: start;
   padding: 0 4rpx;
 }
 
 .home-feature-grid__icon {
+  display: block;
   width: 156rpx;
   height: 138rpx;
 }
 
 .home-feature-grid__title {
+  align-self: start;
   margin-top: 10rpx;
   color: #5d160c;
   font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
@@ -111,7 +113,8 @@ const openEntry = (entry: HomeEntry) => {
 
 .home-feature-grid__hint {
   max-width: 158rpx;
-  min-height: 56rpx;
+  align-self: start;
+  height: 56rpx;
   margin-top: 8rpx;
   color: #6f625a;
   font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
