@@ -8,7 +8,7 @@ defineProps<{
 
 const featureMeta: Record<string, { subtitle: string; image: string }> = {
   display: {
-    subtitle: "建筑数字化展示",
+    subtitle: "建筑数字展示",
     image: "/static/psd/home/features/display.png",
   },
   archive: {
@@ -24,7 +24,7 @@ const featureMeta: Record<string, { subtitle: string; image: string }> = {
     image: "/static/psd/home/features/scene.png",
   },
   trade: {
-    subtitle: "数据开放与合作",
+    subtitle: "数据开放合作",
     image: "/static/psd/home/features/trade.png",
   },
   tourism: {
