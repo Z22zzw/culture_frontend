@@ -20,7 +20,7 @@ const featureMeta: Record<string, { subtitle: string; image: string }> = {
     image: "/static/psd/home/features/restore.png",
   },
   scene: {
-    subtitle: "3D全景体验",
+    subtitle: "3D全景体验\n非遗灯会",
     image: "/static/psd/home/features/scene.png",
   },
   trade: {
@@ -28,11 +28,11 @@ const featureMeta: Record<string, { subtitle: string; image: string }> = {
     image: "/static/psd/home/features/trade.png",
   },
   tourism: {
-    subtitle: "文创周边研学服务",
+    subtitle: "文创周边\n研学服务",
     image: "/static/psd/home/features/tourism.png",
   },
   feedback: {
-    subtitle: "留言互动社区",
+    subtitle: "社区互动留言",
     image: "/static/psd/home/features/feedback.png",
   },
   regulate: {
@@ -117,5 +117,6 @@ const openEntry = (entry: HomeEntry) => {
   font-size: 23rpx;
   line-height: 1.18;
   text-align: center;
+  white-space: pre-line;
 }
 </style>
