@@ -13,7 +13,6 @@ import { buildingSectionLabels, normalizeBuildingSection } from "@/utils/navigat
 const filters = reactive({
   keyword: "",
   types: "",
-  protectionLevel: "",
   eraTag: "",
   province: "",
   city: "",
@@ -39,13 +38,6 @@ const eraOptions = [
   { label: "明清", value: "qing" },
   { label: "民国", value: "republic" },
   { label: "近现代", value: "modern" },
-];
-const levelOptions = [
-  { label: "全部", value: "" },
-  { label: "全国重点", value: "national" },
-  { label: "省级", value: "province" },
-  { label: "市级", value: "city" },
-  { label: "区县级", value: "district" },
 ];
 const sortOptions = [
   { key: "default", label: "默认排序" },
@@ -91,7 +83,6 @@ const load = async () => {
     const params = {
       keyword: filters.keyword,
       types: filters.types === "both" ? "" : filters.types,
-      protectionLevel: filters.protectionLevel,
       eraTag: filters.eraTag,
       province: filters.province,
       city: filters.city,
@@ -110,7 +101,7 @@ const load = async () => {
   }
 };
 
-const setFilter = async (key: "types" | "eraTag" | "protectionLevel", value: string) => {
+const setFilter = async (key: "types" | "eraTag", value: string) => {
   filters[key] = filters[key] === value ? "" : value;
   await load();
 };
@@ -128,7 +119,6 @@ const setRegion = (event: { detail: { value: string[] } }) => {
 const reset = async () => {
   filters.keyword = "";
   filters.types = "";
-  filters.protectionLevel = "";
   filters.eraTag = "";
   filters.province = "";
   filters.city = "";
@@ -173,12 +163,6 @@ onShow(load);
       <view class="filter-line">
         <text class="filter-label">年代</text>
         <text v-for="item in eraOptions" :key="item.value" :class="['filter-chip', filters.eraTag === item.value && 'is-active']" @tap="setFilter('eraTag', item.value)">
-          {{ item.label }}
-        </text>
-      </view>
-      <view class="filter-line">
-        <text class="filter-label">文保等级</text>
-        <text v-for="item in levelOptions" :key="item.value" :class="['filter-chip', filters.protectionLevel === item.value && 'is-active']" @tap="setFilter('protectionLevel', item.value)">
           {{ item.label }}
         </text>
       </view>

@@ -45,7 +45,7 @@ import {
   withMockOrderState,
 } from "@/utils/mockRuntime";
 
-const USE_MOCK = import.meta.env.VITE_USE_MOCK !== "false";
+const USE_MOCK = import.meta.env.VITE_USE_MOCK === "true";
 
 const withBuildingFavorite = <T extends BuildingSummary>(item: T): T => ({
   ...item,
@@ -70,12 +70,7 @@ const homeWithRuntimeState = (): HomePayload => ({
 
 async function withMock<T>(apiCall: () => Promise<T>, fallback: T): Promise<T> {
   if (USE_MOCK) return fallback;
-  try {
-    return await apiCall();
-  } catch (error) {
-    console.warn(error);
-    return fallback;
-  }
+  return apiCall();
 }
 
 export const cultureApi = {

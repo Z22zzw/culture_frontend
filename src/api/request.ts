@@ -1,6 +1,6 @@
 import type { ApiEnvelope } from "@/types/domain";
 
-const BASE_URL = import.meta.env.VITE_API_BASE_URL || "https://api.example.com/api/v1";
+const BASE_URL = import.meta.env.VITE_API_BASE_URL || "https://www.hanjiakeji.cn/api/v1";
 
 export async function request<T>(options: UniApp.RequestOptions): Promise<T> {
   const token = uni.getStorageSync("token");
