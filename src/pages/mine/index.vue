@@ -78,7 +78,7 @@ onShow(refreshStats);
             <text class="nickname">{{ appStore.user?.nickname || '游客' }}</text>
             <text v-if="appStore.isLoggedIn" class="heritage-tag">普通用户</text>
           </view>
-          <text class="login-state">{{ appStore.isLoggedIn ? '已登录微信账号' : '未登录（H5 请在微信小程序中登录）' }}</text>
+          <text class="login-state">{{ appStore.isLoggedIn ? '已登录测试账号' : '未登录（H5 可使用测试账号登录）' }}</text>
         </view>
         <button class="edit" @tap="appStore.isLoggedIn ? openPage('/pages/profile/edit') : login()">{{ appStore.isLoggedIn ? '编辑资料 ›' : '登录 ›' }}</button>
       </view>
