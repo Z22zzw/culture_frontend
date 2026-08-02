@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { displayType } from "@/data/mock";
+import { displayProtectionLevel, displayType } from "@/data/mock";
 import type { BuildingSection, BuildingSummary } from "@/types/domain";
 import { openPage } from "@/utils/navigation";
 
@@ -38,7 +38,7 @@ const openDetail = () => {
       <view class="heritage-building-card__tags">
         <text v-for="type in item.types" :key="type" class="heritage-tag">{{ displayType(type) }}</text>
         <text class="heritage-tag">{{ item.era }}</text>
-        <text class="heritage-tag">{{ item.protectionLevel }}</text>
+        <text v-if="item.protectionLevel !== 'none'" class="heritage-tag">{{ displayProtectionLevel(item.protectionLevel) }}</text>
       </view>
       <text v-if="region" class="heritage-building-card__meta">{{ region }}</text>
       <text class="heritage-building-card__meta">{{ item.address }}</text>

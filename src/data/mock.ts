@@ -55,7 +55,7 @@ export const buildings: BuildingDetail[] = [
     era: "民国",
     year: 1924,
     eraTag: "republic",
-    protectionLevel: "全国重点",
+    protectionLevel: "national",
     province: "湖北省",
     city: "武汉市",
     district: "江汉区",
@@ -78,7 +78,7 @@ export const buildings: BuildingDetail[] = [
     era: "当代重建",
     year: 1985,
     eraTag: "modern",
-    protectionLevel: "重点文旅地标",
+    protectionLevel: "none",
     province: "湖北省",
     city: "武汉市",
     district: "武昌区",
@@ -101,7 +101,7 @@ export const buildings: BuildingDetail[] = [
     era: "清末民初",
     year: 1877,
     eraTag: "qing",
-    protectionLevel: "市级",
+    protectionLevel: "city",
     province: "湖北省",
     city: "武汉市",
     district: "江岸区",
@@ -124,7 +124,7 @@ export const buildings: BuildingDetail[] = [
     era: "民国",
     year: 1930,
     eraTag: "republic",
-    protectionLevel: "全国重点",
+    protectionLevel: "national",
     province: "湖北省",
     city: "武汉市",
     district: "武昌区",
@@ -529,7 +529,7 @@ export const pageOf = <T>(list: T[], page = 1, pageSize = 20): PageResult<T> => 
 });
 
 export const displayProtectionLevel = (value: string) => {
-  const map: Record<string, string> = { national: "全国重点", provincial: "省级", municipal: "市级", district: "区级" };
+  const map: Record<string, string> = { national: "全国重点", province: "省级", city: "市级", district: "区县级", provincial: "省级", municipal: "市级" };
   return map[value] || value;
 };
 

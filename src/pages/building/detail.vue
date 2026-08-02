@@ -5,6 +5,7 @@ import HeritageSegmented from "@/components/ui/HeritageSegmented.vue";
 import HeritageShell from "@/components/ui/HeritageShell.vue";
 import HeritageState from "@/components/ui/HeritageState.vue";
 import { cultureApi } from "@/api/culture";
+import { displayProtectionLevel } from "@/data/mock";
 import type { BuildingDetail, BuildingHistory, BuildingMedia, BuildingResource, BuildingSection, ResourceAccessRequest } from "@/types/domain";
 import { normalizeBuildingSection, openPage } from "@/utils/navigation";
 import { addMockResourceAccessRequest, readMockResourceAccessRequests, setMockFavorite } from "@/utils/mockRuntime";
@@ -165,7 +166,7 @@ onMounted(load);
           <view class="tag-row">
             <text class="heritage-tag" v-for="type in detail?.types || []" :key="type">{{ type === 'cultural' ? '文保和优秀建筑' : '优秀历史建筑' }}</text>
             <text class="heritage-tag">{{ detail?.era || '清代' }}</text>
-            <text class="heritage-tag">{{ detail?.protectionLevel || '省级' }}</text>
+            <text v-if="detail?.protectionLevel && detail.protectionLevel !== 'none'" class="heritage-tag">{{ displayProtectionLevel(detail.protectionLevel) }}</text>
           </view>
         </view>
         <text :class="['favorite', favorited && 'is-on']" @tap="toggleFavorite">{{ favorited ? '♥' : '♡' }}</text>
