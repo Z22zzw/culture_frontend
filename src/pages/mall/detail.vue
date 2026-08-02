@@ -90,7 +90,7 @@ const submit = () => {
         <button :class="['favorite', favorited && 'is-on']" @tap="toggleFavorite">{{ favorited ? '♥' : '♡' }}</button>
       </view>
       <view class="price-row">
-        <text class="price">¥{{ product?.price }}</text>
+        <text class="price">{{ product && product.price > 0 ? `¥${product.price}` : "商品展示" }}</text>
         <text class="heritage-tag">{{ product?.type === 'service' ? '线下服务' : '实体商品' }}</text>
       </view>
       <text class="desc">{{ product?.description }}</text>

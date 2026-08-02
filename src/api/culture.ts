@@ -29,6 +29,7 @@ import type {
   PostSummary,
   ProductDetail,
   ProductSummary,
+  ProductType,
   Reply,
   ServiceSlot,
   UserProfile,
@@ -52,6 +53,38 @@ const withProductFavorite = <T extends ProductSummary>(item: T): T => ({
   ...item,
   isFavorited: isMockFavorited("product", item.id, Boolean(item.isFavorited)),
 });
+
+// 商城接口使用 coverUrl，页面组件统一使用 coverImage。这里集中适配，避免接口字段变化后出现空白商品图。
+type ProductApiPayload = {
+  id: number;
+  type: ProductType;
+  name: string;
+  coverUrl?: string;
+  coverImage?: string;
+  status: "on_sale" | "off_sale";
+  purchasable?: boolean;
+  description?: string;
+};
+
+const normalizeProductSummary = (item: ProductApiPayload): ProductSummary => ({
+  id: item.id,
+  type: item.type,
+  name: item.name,
+  price: 0,
+  coverImage: item.coverImage || item.coverUrl || "",
+  status: item.status,
+  purchasable: Boolean(item.purchasable),
+  purchasableHint: item.purchasable ? "可购买" : "可登记",
+});
+
+const normalizeProductDetail = (item: ProductApiPayload): ProductDetail => {
+  const summary = normalizeProductSummary(item);
+  return {
+    ...summary,
+    description: item.description || "暂无商品介绍",
+    images: summary.coverImage ? [summary.coverImage] : [],
+  };
+};
 
 const homeWithRuntimeState = (): HomePayload => ({
   ...homePayload,
@@ -124,12 +157,15 @@ export const cultureApi = {
     ),
   getProducts: (type: "physical" | "service") =>
     withMock<PageResult<ProductSummary>>(
-      () => request({ url: "/products", method: "GET", data: { type } }),
+      async () => {
+        const data = await request<PageResult<ProductApiPayload>>({ url: "/products", method: "GET", data: { type } });
+        return { ...data, list: data.list.map((item) => normalizeProductSummary(item)) };
+      },
       pageOf(products.filter((item) => item.type === type).map(withProductFavorite)),
     ),
   getProductDetail: (id: number) =>
     withMock<ProductDetail>(
-      () => request({ url: `/products/${id}`, method: "GET" }),
+      async () => normalizeProductDetail(await request<ProductApiPayload>({ url: `/products/${id}`, method: "GET" })),
       withProductFavorite(products.find((item) => item.id === id) || products[0]),
     ),
   getServiceSlots: (id: number) =>

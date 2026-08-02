@@ -26,7 +26,7 @@ withDefaults(
       <text class="heritage-product-card__name">{{ item.name }}</text>
       <text class="heritage-product-card__source">{{ item.building?.name || (item.type === 'service' ? '历史街区研学' : '文保主题周边') }}</text>
       <view class="heritage-product-card__bottom">
-        <text class="heritage-product-card__price">¥{{ item.price }}</text>
+        <text class="heritage-product-card__price">{{ item.price > 0 ? `¥${item.price}` : "查看详情" }}</text>
         <text class="heritage-product-card__more">查看</text>
       </view>
     </view>
