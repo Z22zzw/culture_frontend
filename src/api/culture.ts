@@ -158,6 +158,18 @@ export const cultureApi = {
           .sort((a, b) => (sort === "hot" ? b.likeCount - a.likeCount : Date.parse(b.createdAt) - Date.parse(a.createdAt))),
       ),
     ),
+  createPost: (input: { title: string; content: string; buildingId: number; mediaUrls: string[] }) =>
+    request<PostSummary>({ url: "/posts", method: "POST", data: input, header: { "X-Idempotency-Key": `${Date.now()}-${Math.random().toString(36).slice(2)}` } }),
+  createReply: (postId: number, input: { content: string; mediaUrls: string[]; parentReplyId?: number }) =>
+    request<Reply>({ url: `/posts/${postId}/replies`, method: "POST", data: input }),
+  likePost: (postId: number) => request<void>({ url: `/posts/${postId}/like`, method: "POST" }),
+  unlikePost: (postId: number) => request<void>({ url: `/posts/${postId}/like`, method: "DELETE" }),
+  addFavorite: (targetType: "building" | "post", targetId: number) => request<void>({ url: "/favorites", method: "POST", data: { targetType, targetId } }),
+  removeFavorite: (targetType: "building" | "post", targetId: number) => request<void>({ url: "/favorites", method: "DELETE", data: { targetType, targetId } }),
+  getUploadSignature: (scene: "post" | "reply", fileType: "image" | "video", fileName: string) =>
+    request<{ presignedUrl: string }>({ url: "/uploads/signature", method: "POST", data: { scene, fileType, fileName } }),
+  finishUpload: (scene: "post" | "reply", fileType: "image" | "video", url: string) =>
+    request<{ status: "approved" | "pending" }>({ url: "/uploads/finish", method: "POST", data: { scene, fileType, url } }),
   getPostDetail: (id: number) =>
     withMock<PostSummary>(
       () => request({ url: `/posts/${id}`, method: "GET" }),

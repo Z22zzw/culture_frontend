@@ -1,23 +1,26 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref } from "vue";
 import HeritageShell from "@/components/ui/HeritageShell.vue";
-import { buildings } from "@/data/mock";
+import { cultureApi } from "@/api/culture";
+import type { BuildingSummary } from "@/types/domain";
 import { useAppStore } from "@/stores/app";
-import { addMockPost } from "@/utils/mockRuntime";
+import { chooseCommunityMedia, uploadCommunityMedia, type SelectedMedia } from "@/utils/mediaUpload";
 import { openPage } from "@/utils/navigation";
 
 const appStore = useAppStore();
 const title = ref("");
 const content = ref("");
-const mediaUrls = ref(["/static/psd/home/banner-composite.png", "/static/mock/wuhan/jianghan-customs.jpg", "/static/mock/wuhan/gude-temple.jpg"]);
-const selectedBuildingId = ref(buildings[0]?.id || 1);
+const buildings = ref<BuildingSummary[]>([]);
+const mediaItems = ref<SelectedMedia[]>([]);
+const selectedBuildingId = ref(0);
+const submitting = ref(false);
 const lastPostAt = ref(Number(uni.getStorageSync("lastPostAt") || 0));
 const nowTick = ref(Date.now());
 let cooldownTimer: ReturnType<typeof setInterval> | undefined;
 
 const remaining = () => Math.max(0, 60 - Math.floor((nowTick.value - lastPostAt.value) / 1000));
 
-const submit = () => {
+const submit = async () => {
   if (!appStore.ensureLogin()) return;
   if (remaining() > 0) {
     uni.showToast({ title: `距下次发布还有 ${remaining()} 秒`, icon: "none" });
@@ -27,39 +30,39 @@ const submit = () => {
     uni.showToast({ title: "请填写标题和正文", icon: "none" });
     return;
   }
-  addMockPost({
-    title: title.value.trim(),
-    content: content.value.trim(),
-    mediaUrls: mediaUrls.value,
-    user: appStore.user,
-    building: buildings.find((item) => item.id === selectedBuildingId.value),
-  });
-  lastPostAt.value = Date.now();
-  nowTick.value = Date.now();
-  uni.setStorageSync("lastPostAt", lastPostAt.value);
-  title.value = "";
-  content.value = "";
-  uni.showToast({ title: "已提交审核", icon: "success" });
-  setTimeout(() => openPage("/pages/forum/index"), 600);
+  if (!selectedBuildingId.value) return uni.showToast({ title: "请选择关联建筑", icon: "none" });
+  try {
+    submitting.value = true;
+    uni.showLoading({ title: mediaItems.value.length ? "正在上传素材" : "正在提交" });
+    const mediaUrls = await uploadCommunityMedia(mediaItems.value, "post");
+    await cultureApi.createPost({ title: title.value.trim(), content: content.value.trim(), buildingId: selectedBuildingId.value, mediaUrls });
+    lastPostAt.value = Date.now(); nowTick.value = Date.now(); uni.setStorageSync("lastPostAt", lastPostAt.value);
+    title.value = ""; content.value = ""; mediaItems.value = [];
+    uni.showToast({ title: "已提交审核", icon: "success" });
+    setTimeout(() => openPage("/pages/forum/index"), 600);
+  } catch (error) {
+    uni.showToast({ title: error instanceof Error ? error.message : "发布失败，请重试", icon: "none" });
+  } finally { submitting.value = false; uni.hideLoading(); }
 };
 
 const removeMedia = (index: number) => {
-  mediaUrls.value.splice(index, 1);
+  mediaItems.value.splice(index, 1);
 };
 
-const addMedia = () => {
-  if (mediaUrls.value.length >= 9) {
+const addMedia = async () => {
+  if (mediaItems.value.length >= 9) {
     uni.showToast({ title: "最多添加 9 个素材", icon: "none" });
     return;
   }
-  mediaUrls.value.push(mediaUrls.value.length % 2 === 0 ? "/static/psd/home/banner-composite.png" : "/static/mock/wuhan/yellow-crane-tower.jpg");
+  try { mediaItems.value.push(...await chooseCommunityMedia(9 - mediaItems.value.length)); } catch { /* 用户取消选择不提示错误 */ }
 };
 
 const selectBuilding = (id: number) => {
   selectedBuildingId.value = id;
 };
 
-onMounted(() => {
+onMounted(async () => {
+  try { const data = await cultureApi.getBuildings({ page: 1, pageSize: 50 }); buildings.value = data.list; selectedBuildingId.value = data.list[0]?.id || 0; } catch { uni.showToast({ title: "建筑列表加载失败", icon: "none" }); }
   cooldownTimer = setInterval(() => {
     nowTick.value = Date.now();
   }, 1000);
@@ -112,20 +115,21 @@ onUnmounted(() => {
       </view>
 
       <view class="media-head">
-        <text class="media-title">图片 / 视频（{{ mediaUrls.length }} / 9）</text>
+        <text class="media-title">图片 / 视频（{{ mediaItems.length }} / 9）</text>
         <text class="media-hint">支持图片或视频，最多9个</text>
       </view>
       <view class="media-grid">
-        <view v-for="(url, index) in mediaUrls" :key="`${url}-${index}`" class="media-box">
-          <image :src="url" mode="aspectFill" class="media-preview" />
+        <view v-for="(item, index) in mediaItems" :key="`${item.preview}-${index}`" class="media-box">
+          <video v-if="item.type === 'video'" :src="item.preview" class="media-preview" muted />
+          <image v-else :src="item.preview" mode="aspectFill" class="media-preview" />
           <text @tap.stop="removeMedia(index)">×</text>
         </view>
         <view class="media-add" @tap="addMedia"><text class="plus">＋</text><text>添加图片 / 视频</text></view>
       </view>
 
       <view class="publish-rule">◷ 发布间隔超过60秒，内容提交后进入审核</view>
-      <button :class="[remaining() > 0 ? 'heritage-ghost-button' : 'heritage-primary-button', 'bottom-submit']" @tap="submit">
-        {{ remaining() > 0 ? `${remaining()}S 后可再次发布` : '发布' }}
+      <button :class="[remaining() > 0 ? 'heritage-ghost-button' : 'heritage-primary-button', 'bottom-submit']" :disabled="submitting" @tap="submit">
+        {{ submitting ? '正在提交…' : remaining() > 0 ? `${remaining()}S 后可再次发布` : '发布' }}
       </button>
     </view>
   </HeritageShell>

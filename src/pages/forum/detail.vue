@@ -6,7 +6,7 @@ import HeritageShell from "@/components/ui/HeritageShell.vue";
 import { cultureApi } from "@/api/culture";
 import type { PostSummary, Reply } from "@/types/domain";
 import { useAppStore } from "@/stores/app";
-import { addMockChildReply, addMockReply, setMockFavorite } from "@/utils/mockRuntime";
+import { chooseCommunityMedia, uploadCommunityMedia, type SelectedMedia } from "@/utils/mediaUpload";
 import { formatDateTime } from "@/utils/format";
 import { openPage } from "@/utils/navigation";
 
@@ -15,7 +15,7 @@ const id = ref(1001);
 const post = ref<PostSummary>();
 const replies = ref<Reply[]>([]);
 const comment = ref("");
-const commentImages = ref<string[]>([]);
+const commentMedia = ref<SelectedMedia[]>([]);
 const liked = ref(false);
 const favorited = ref(false);
 const replyTarget = ref<{ kind: "post" | "reply"; id: number; nickname: string; parentReplyId?: number } | null>(null);
@@ -52,15 +52,14 @@ onMounted(async () => {
   replies.value = sortReplies((await cultureApi.getReplies(id.value)).list);
 });
 
-const toggleLike = () => {
-  liked.value = !liked.value;
-  uni.showToast({ title: liked.value ? "已点赞" : "已取消点赞", icon: "none" });
+const toggleLike = async () => {
+  if (!appStore.ensureLogin()) return;
+  try { if (liked.value) await cultureApi.unlikePost(id.value); else await cultureApi.likePost(id.value); liked.value = !liked.value; uni.showToast({ title: liked.value ? "已点赞" : "已取消点赞", icon: "none" }); } catch (error) { uni.showToast({ title: error instanceof Error ? error.message : "操作失败", icon: "none" }); }
 };
 
-const toggleFavorite = () => {
-  favorited.value = !favorited.value;
-  setMockFavorite("post", id.value, favorited.value);
-  uni.showToast({ title: favorited.value ? "已收藏" : "已取消收藏", icon: "none" });
+const toggleFavorite = async () => {
+  if (!appStore.ensureLogin()) return;
+  try { if (favorited.value) await cultureApi.removeFavorite("post", id.value); else await cultureApi.addFavorite("post", id.value); favorited.value = !favorited.value; uni.showToast({ title: favorited.value ? "已收藏" : "已取消收藏", icon: "none" }); } catch (error) { uni.showToast({ title: error instanceof Error ? error.message : "操作失败", icon: "none" }); }
 };
 
 const startReplyToPost = () => {
@@ -103,11 +102,6 @@ const changeReplySort = (event: { detail?: { value?: number | string } }) => {
   replies.value = sortReplies(replies.value);
 };
 
-const replyToPayload = () => {
-  if (!replyTarget.value) return undefined;
-  return { id: replyTarget.value.id, nickname: replyTarget.value.nickname };
-};
-
 const displayReplyContent = (reply: Reply) => {
   return reply.replyTo ? `回复@${reply.replyTo.nickname}：${reply.content}` : reply.content;
 };
@@ -116,42 +110,35 @@ const displayChildContent = (child: Reply, parent: Reply) => {
   return `回复@${child.replyTo?.nickname || parent.user.nickname}：${child.content}`;
 };
 
-const sendComment = () => {
+const sendComment = async () => {
   if (!appStore.ensureLogin()) return;
   const value = comment.value.trim();
-  if (!value && !commentImages.value.length) {
+  if (!value && !commentMedia.value.length) {
     uni.showToast({ title: "请先写下回复内容或添加图片", icon: "none" });
     return;
   }
   const content = value || "分享图片记录";
-  const mediaUrls = [...commentImages.value];
-  if (replyTarget.value?.kind === "reply" && replyTarget.value.parentReplyId) {
-    const child = addMockChildReply(id.value, replyTarget.value.parentReplyId, content, appStore.user, mediaUrls, replyToPayload());
-    appendChildReply(replyTarget.value.parentReplyId, child);
-    clearReplyTarget();
-  } else if (replyTarget.value?.kind === "post") {
-    replies.value = sortReplies([addMockReply(id.value, content, appStore.user, mediaUrls, replyToPayload()), ...replies.value]);
-    clearReplyTarget();
-  } else {
-    replies.value = sortReplies([addMockReply(id.value, content, appStore.user, mediaUrls), ...replies.value]);
-  }
-  if (post.value) post.value.replyCount += 1;
-  comment.value = "";
-  commentImages.value = [];
-  uni.showToast({ title: "回复已发布", icon: "success" });
+  try {
+    uni.showLoading({ title: commentMedia.value.length ? "正在上传素材" : "正在发送" });
+    const mediaUrls = await uploadCommunityMedia(commentMedia.value, "reply");
+    const created = await cultureApi.createReply(id.value, { content, mediaUrls, parentReplyId: replyTarget.value?.kind === "reply" ? replyTarget.value.parentReplyId : undefined });
+    if (replyTarget.value?.kind === "reply" && replyTarget.value.parentReplyId) appendChildReply(replyTarget.value.parentReplyId, created); else replies.value = sortReplies([created, ...replies.value]);
+    if (post.value) post.value.replyCount += 1;
+    comment.value = ""; commentMedia.value = []; clearReplyTarget();
+    uni.showToast({ title: "回复已发布", icon: "success" });
+  } catch (error) { uni.showToast({ title: error instanceof Error ? error.message : "回复失败", icon: "none" }); } finally { uni.hideLoading(); }
 };
 
-const addCommentImage = () => {
-  if (commentImages.value.length >= 3) {
+const addCommentImage = async () => {
+  if (commentMedia.value.length >= 3) {
     uni.showToast({ title: "最多添加 3 张回复图片", icon: "none" });
     return;
   }
-  const pool = post.value?.mediaUrls?.length ? post.value.mediaUrls : ["/static/psd/home/banner-composite.png", "/static/mock/wuhan/jianghan-customs.jpg"];
-  commentImages.value.push(pool[commentImages.value.length % pool.length]);
+  try { commentMedia.value.push(...await chooseCommunityMedia(3 - commentMedia.value.length)); } catch { /* 用户取消选择不提示错误 */ }
 };
 
 const removeCommentImage = (index: number) => {
-  commentImages.value.splice(index, 1);
+  commentMedia.value.splice(index, 1);
 };
 </script>
 
@@ -235,10 +222,11 @@ const removeCommentImage = (index: number) => {
         <text>正在回复 @{{ replyTargetLabel }}</text>
         <text class="reply-target__cancel" @tap="clearReplyTarget">取消</text>
       </view>
-      <scroll-view v-if="commentImages.length" class="comment-image-strip" scroll-x :show-scrollbar="false">
+      <scroll-view v-if="commentMedia.length" class="comment-image-strip" scroll-x :show-scrollbar="false">
         <view class="comment-image-track">
-          <view v-for="(image, index) in commentImages" :key="`${image}-${index}`" class="comment-image">
-            <image :src="image" mode="aspectFill" />
+          <view v-for="(item, index) in commentMedia" :key="`${item.preview}-${index}`" class="comment-image">
+            <video v-if="item.type === 'video'" :src="item.preview" muted />
+            <image v-else :src="item.preview" mode="aspectFill" />
             <text @tap.stop="removeCommentImage(index)">×</text>
           </view>
         </view>
