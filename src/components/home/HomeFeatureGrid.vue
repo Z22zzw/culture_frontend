@@ -111,6 +111,7 @@ const openEntry = (entry: HomeEntry) => {
 
 .home-feature-grid__hint {
   max-width: 158rpx;
+  min-height: 56rpx;
   margin-top: 8rpx;
   color: #6f625a;
   font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
