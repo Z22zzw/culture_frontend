@@ -352,7 +352,7 @@ web-view {
   padding: 24rpx;
 }
 
-.lantern-card{display:flex;align-items:center;gap:18rpx;margin-top:20rpx;padding:24rpx;background:linear-gradient(120deg,#701f16,#b94728);color:#fff8e8}.lantern-mark{display:grid;flex:0 0 auto;place-items:center;width:82rpx;height:82rpx;border:1rpx solid rgba(255,255,255,.55);border-radius:50%;font-family:serif;font-size:42rpx}.lantern-copy{display:grid;gap:5rpx;min-width:0;flex:1}.lantern-kicker{font-size:16rpx;letter-spacing:1rpx;opacity:.72}.lantern-title{font-family:serif;font-size:32rpx;font-weight:700}.lantern-desc{font-size:21rpx;line-height:1.45;opacity:.9}.lantern-arrow{font-size:52rpx;font-weight:200}
+.lantern-card{display:flex;align-items:center;gap:18rpx;margin-top:20rpx;padding:24rpx;background:linear-gradient(120deg,#701f16,#b94728);color:#fff8e8}.lantern-mark{display:grid;flex:0 0 auto;place-items:center;width:82rpx;height:82rpx;border:1rpx solid rgba(255,255,255,.55);border-radius:50%;font-family:"FengYaSong","STKaiti","KaiTi","Songti SC",serif;font-size:42rpx}.lantern-copy{display:grid;gap:5rpx;min-width:0;flex:1}.lantern-kicker{font-size:16rpx;letter-spacing:1rpx;opacity:.72}.lantern-title{font-family:"FengYaSong","STKaiti","KaiTi","Songti SC",serif;font-size:32rpx;font-weight:700}.lantern-desc{font-size:21rpx;line-height:1.45;opacity:.9}.lantern-arrow{font-size:52rpx;font-weight:200}
 .enter-panorama{width:100%;margin-top:20rpx;border-radius:12rpx;background:#6a1d13;color:#fff8e8;font-size:27rpx;font-weight:700}
 
 .list-title {
