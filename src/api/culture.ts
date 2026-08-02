@@ -82,14 +82,17 @@ export const cultureApi = {
   getHome: () => withMock<HomePayload>(() => request({ url: "/home", method: "GET" }), homeWithRuntimeState()),
   getAgreement: () => withMock<Agreement>(() => request({ url: "/agreement/current", method: "GET" }), mockAgreement),
   getFeatures: () => withMock<FeatureFlags>(() => request({ url: "/config/features", method: "GET" }), mockFlags),
-  getBuildings: (params: { keyword?: string; types?: string; protectionLevel?: string; eraTag?: string; page?: number; pageSize?: number }) => {
+  getBuildings: (params: { keyword?: string; types?: string; protectionLevel?: string; eraTag?: string; province?: string; city?: string; district?: string; page?: number; pageSize?: number }) => {
     const keyword = params.keyword?.trim();
     const filtered = buildings.filter((item) => {
       const keywordOk = !keyword || item.name.includes(keyword) || item.address.includes(keyword);
       const typeOk = !params.types || item.types.includes(params.types);
       const levelOk = !params.protectionLevel || item.protectionLevel === params.protectionLevel;
       const eraOk = !params.eraTag || item.eraTag === params.eraTag;
-      return keywordOk && typeOk && levelOk && eraOk;
+      const provinceOk = !params.province || item.province === params.province;
+      const cityOk = !params.city || item.city === params.city;
+      const districtOk = !params.district || item.district === params.district;
+      return keywordOk && typeOk && levelOk && eraOk && provinceOk && cityOk && districtOk;
     });
     return withMock<PageResult<BuildingSummary>>(
       () => request({ url: "/buildings", method: "GET", data: params }),

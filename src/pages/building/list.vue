@@ -15,7 +15,11 @@ const filters = reactive({
   types: "",
   protectionLevel: "",
   eraTag: "",
+  province: "",
+  city: "",
+  district: "",
 });
+const regionValue = ref<string[]>([]);
 const list = ref<BuildingSummary[]>([]);
 const total = ref(0);
 const filterOpen = ref(true);
@@ -88,6 +92,9 @@ const load = async () => {
       types: filters.types === "both" ? "" : filters.types,
       protectionLevel: filters.protectionLevel,
       eraTag: filters.eraTag,
+      province: filters.province,
+      city: filters.city,
+      district: filters.district,
       page: 1,
       pageSize: 20,
     };
@@ -107,11 +114,25 @@ const setFilter = async (key: "types" | "eraTag" | "protectionLevel", value: str
   await load();
 };
 
+const regionLabel = computed(() => regionValue.value.length ? regionValue.value.join(" · ") : "请选择省、市、区/县");
+
+const setRegion = (event: { detail: { value: string[] } }) => {
+  const [province = "", city = "", district = ""] = event.detail.value || [];
+  regionValue.value = event.detail.value || [];
+  filters.province = province;
+  filters.city = city;
+  filters.district = district;
+};
+
 const reset = async () => {
   filters.keyword = "";
   filters.types = "";
   filters.protectionLevel = "";
   filters.eraTag = "";
+  filters.province = "";
+  filters.city = "";
+  filters.district = "";
+  regionValue.value = [];
   await load();
 };
 
@@ -136,6 +157,12 @@ onShow(load);
     </view>
 
     <view v-if="filterOpen" class="filter-panel heritage-card">
+      <view class="filter-line region-filter-line">
+        <text class="filter-label">所在地区</text>
+        <picker mode="region" :value="regionValue" @change="setRegion">
+          <view :class="['region-picker', regionValue.length && 'is-selected']">{{ regionLabel }} <text class="region-picker__arrow">›</text></view>
+        </picker>
+      </view>
       <view class="filter-line">
         <text class="filter-label">类型</text>
         <text v-for="item in typeOptions" :key="item.value" :class="['filter-chip', filters.types === item.value && 'is-active']" @tap="setFilter('types', item.value)">
@@ -149,7 +176,7 @@ onShow(load);
         </text>
       </view>
       <view class="filter-line">
-        <text class="filter-label">保护级别</text>
+        <text class="filter-label">文保等级</text>
         <text v-for="item in levelOptions" :key="item.value" :class="['filter-chip', filters.protectionLevel === item.value && 'is-active']" @tap="setFilter('protectionLevel', item.value)">
           {{ item.label }}
         </text>
@@ -234,6 +261,35 @@ onShow(load);
   font-family: "FengYaSong", "STKaiti", "KaiTi", "Songti SC", serif;
   font-size: 30rpx;
   font-weight: 700;
+}
+
+.region-filter-line {
+  align-items: center;
+}
+
+.region-picker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-width: 380rpx;
+  padding: 12rpx 18rpx;
+  border: 1rpx solid rgba(95, 54, 38, 0.18);
+  border-radius: 12rpx;
+  color: #806d61;
+  background: rgba(255, 248, 236, 0.62);
+  font-size: 25rpx;
+}
+
+.region-picker.is-selected {
+  border-color: rgba(189, 51, 37, 0.5);
+  color: #5d160c;
+}
+
+.region-picker__arrow {
+  margin-left: 28rpx;
+  color: #bd3325;
+  font-size: 36rpx;
+  line-height: 1;
 }
 
 .filter-chip {

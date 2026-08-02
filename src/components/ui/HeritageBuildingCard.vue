@@ -19,6 +19,7 @@ const props = withDefaults(
 );
 
 const coverImage = computed(() => props.item.coverImage || props.item.galleryImages?.find(Boolean) || "");
+const region = computed(() => [props.item.province, props.item.city, props.item.district].filter(Boolean).join(" · "));
 
 const openDetail = () => {
   openPage(`/pages/building/detail?id=${props.item.id}&tab=${props.section}&from=list`);
@@ -39,6 +40,7 @@ const openDetail = () => {
         <text class="heritage-tag">{{ item.era }}</text>
         <text class="heritage-tag">{{ item.protectionLevel }}</text>
       </view>
+      <text v-if="region" class="heritage-building-card__meta">{{ region }}</text>
       <text class="heritage-building-card__meta">{{ item.address }}</text>
       <text class="heritage-building-card__year">建于{{ item.year || 1920 }}年代</text>
       <text class="heritage-building-card__desc">典型的造型，融汇中西风格，见证城市生活变迁。</text>

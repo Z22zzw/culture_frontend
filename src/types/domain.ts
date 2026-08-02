@@ -53,6 +53,9 @@ export interface BuildingSummary {
   year?: number;
   eraTag?: string;
   protectionLevel: string;
+  province: string;
+  city: string;
+  district: string;
   address: string;
   coverImage: string;
   galleryImages?: string[];

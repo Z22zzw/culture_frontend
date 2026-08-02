@@ -70,6 +70,8 @@ const galleryImages = computed(() => {
   return [...new Set(images)];
 });
 
+const regionAddress = computed(() => [detail.value?.province, detail.value?.city, detail.value?.district].filter(Boolean).join(" · "));
+
 const switchTab = async (key: string) => {
   activeTab.value = key as BuildingSection;
   await loadTab();
@@ -168,6 +170,7 @@ onMounted(load);
         </view>
         <text :class="['favorite', favorited && 'is-on']" @tap="toggleFavorite">{{ favorited ? '♥' : '♡' }}</text>
       </view>
+      <text v-if="regionAddress" class="summary-meta">{{ regionAddress }}</text>
       <text class="summary-meta">{{ detail?.address || '建筑地址加载中' }}</text>
       <text class="summary-meta">建于{{ detail?.year || 1920 }}年代</text>
       <text class="summary-desc">典型的造型，融汇中西风格，见证城市生活变迁。</text>
