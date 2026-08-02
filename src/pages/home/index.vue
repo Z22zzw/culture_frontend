@@ -42,10 +42,6 @@ onShow(loadHome);
 
 <template>
   <HeritageShell title="文保和优秀历史建筑" subtitle="守护文脉 传承城市记忆" active-tab="home" background-variant="home" home-background defer-background :background-ready="criticalReady">
-    <template #hero-extra>
-      <view class="home-seal">文化</view>
-    </template>
-
     <view v-if="!criticalReady" class="home-page home-page--loading">
       <view class="critical-placeholder">
         <view class="critical-placeholder__banner" />
@@ -82,24 +78,6 @@ onShow(loadHome);
 </template>
 
 <style scoped lang="scss">
-.home-seal {
-  position: absolute;
-  right: 72rpx;
-  top: 92rpx;
-  z-index: 2;
-  width: 46rpx;
-  height: 70rpx;
-  padding-top: 8rpx;
-  border-radius: 999rpx;
-  background: #bd3325;
-  color: #fff8ef;
-  text-align: center;
-  font-family: "FengYaSong", "STKaiti", "KaiTi", "Songti SC", serif;
-  font-size: 20rpx;
-  font-weight: 800;
-  line-height: 1.2;
-}
-
 .home-page {
   display: grid;
   gap: 22rpx;

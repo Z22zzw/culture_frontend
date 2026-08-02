@@ -17,6 +17,7 @@ const stats = ref([
 ]);
 
 const menu = [
+	{ title: "有点意思助手", icon: "问", url: "/pages/assistant/index" },
   { title: "我的订单", icon: "▤", url: "/pages/orders/index" },
   { title: "我的收藏", icon: "☆", url: "/pages/favorites/index" },
   { title: "消息中心", icon: "◔", url: "/pages/messages/index" },

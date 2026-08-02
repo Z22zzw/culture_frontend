@@ -110,6 +110,9 @@ async function withMock<T>(apiCall: () => Promise<T>, fallback: T): Promise<T> {
 
 export const cultureApi = {
 
+  chatWithAssistant: (input: { message: string; messages?: Array<{ role: "user" | "assistant"; content: string }> }) =>
+    request<{ answer: string; suggestions?: string[] }>({ url: "/ai/chat", method: "POST", data: input }),
+
   getLanternFestivalArticles: async (page = 1, pageSize = 10) => {
     const result = await request<PageResult<LanternFestivalArticle>>({ url: "/lantern-festival/articles", method: "GET", data: { page, pageSize } });
     return { ...result, list: result.list.map(normalizeLanternArticle) };
