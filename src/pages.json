@@ -120,6 +120,14 @@
 			}
 		},
 		{
+			"path": "pages/lantern-festival/index",
+			"style": {"navigationStyle": "custom", "navigationBarTitleText": "非遗灯会"}
+		},
+		{
+			"path": "pages/lantern-festival/detail",
+			"style": {"navigationStyle": "custom", "navigationBarTitleText": "灯会文章"}
+		},
+		{
 			"path": "pages/privacy/index",
 			"style": {
 				"navigationStyle": "custom",

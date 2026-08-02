@@ -19,6 +19,16 @@ export interface PageResult<T> {
   pageSize: number;
 }
 
+export interface LanternFestivalArticle {
+  id: number;
+  title: string;
+  summary: string;
+  coverURL: string;
+  content: string;
+  isPinned: boolean;
+  publishedAt: number;
+}
+
 export interface Agreement {
   version: string;
   effectiveAt: string;

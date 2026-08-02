@@ -28,6 +28,7 @@ const gallery = ref<string[]>([]);
 const activeSceneIndex = ref(0);
 const angle = ref(0);
 const zoomed = ref(false);
+const viewingExternalPanorama = ref(false);
 
 onLoad((query) => {
   id.value = Number(query?.id || 1);
@@ -97,6 +98,9 @@ const showHotspot = (hotspot: PanoramaHotspot) => {
   });
 };
 
+const openLanternFestival = () => uni.navigateTo({ url: "/pages/lantern-festival/index" });
+const enterExternalPanorama = () => { viewingExternalPanorama.value = true; };
+
 onMounted(async () => {
   const detail = await cultureApi.getBuildingDetail(id.value);
   url.value = detail.panorama?.url || "";
@@ -108,7 +112,7 @@ onMounted(async () => {
 
 <template>
   <view class="panorama-page">
-    <web-view v-if="url" :src="url" />
+    <web-view v-if="url && viewingExternalPanorama" :src="url" />
     <HeritageShell v-else title="3D 全景" show-back no-tab-bar compact>
       <view class="viewer heritage-card">
         <view class="viewer-frame">
@@ -162,6 +166,13 @@ onMounted(async () => {
           <text class="hotspot-item__body">{{ hotspot.body }}</text>
         </view>
       </view>
+
+      <view class="lantern-card heritage-card" @tap="openLanternFestival">
+        <view class="lantern-mark">灯</view>
+        <view class="lantern-copy"><text class="lantern-kicker">INTANGIBLE CULTURAL HERITAGE</text><text class="lantern-title">非遗灯会</text><text class="lantern-desc">从灯彩技艺到城市夜游，查看持续更新的图文故事。</text></view>
+        <text class="lantern-arrow">›</text>
+      </view>
+      <button v-if="url" class="enter-panorama" @tap="enterExternalPanorama">进入 3D 全景体验</button>
     </HeritageShell>
   </view>
 </template>
@@ -340,6 +351,9 @@ web-view {
   margin-top: 18rpx;
   padding: 24rpx;
 }
+
+.lantern-card{display:flex;align-items:center;gap:18rpx;margin-top:20rpx;padding:24rpx;background:linear-gradient(120deg,#701f16,#b94728);color:#fff8e8}.lantern-mark{display:grid;flex:0 0 auto;place-items:center;width:82rpx;height:82rpx;border:1rpx solid rgba(255,255,255,.55);border-radius:50%;font-family:serif;font-size:42rpx}.lantern-copy{display:grid;gap:5rpx;min-width:0;flex:1}.lantern-kicker{font-size:16rpx;letter-spacing:1rpx;opacity:.72}.lantern-title{font-family:serif;font-size:32rpx;font-weight:700}.lantern-desc{font-size:21rpx;line-height:1.45;opacity:.9}.lantern-arrow{font-size:52rpx;font-weight:200}
+.enter-panorama{width:100%;margin-top:20rpx;border-radius:12rpx;background:#6a1d13;color:#fff8e8;font-size:27rpx;font-weight:700}
 
 .list-title {
   color: #5d160c;

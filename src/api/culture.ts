@@ -34,6 +34,7 @@ import type {
   ServiceSlot,
   UserProfile,
 } from "@/types/domain";
+import type { LanternFestivalArticle } from "@/types/domain";
 import {
   isMockFavorited,
   readMockMessages,
@@ -86,6 +87,16 @@ const normalizeProductDetail = (item: ProductApiPayload): ProductDetail => {
   };
 };
 
+const normalizeLanternArticle = (item: LanternFestivalArticle & { ID?: number; Title?: string; Summary?: string; CoverURL?: string; coverUrl?: string; Content?: string; PublishedAt?: number; IsPinned?: boolean }): LanternFestivalArticle => ({
+  id: item.id || item.ID || 0,
+  title: item.title || item.Title || "",
+  summary: item.summary || item.Summary || "",
+  coverURL: item.coverURL || item.coverUrl || item.CoverURL || "",
+  content: item.content || item.Content || "",
+  publishedAt: item.publishedAt || item.PublishedAt || 0,
+  isPinned: item.isPinned || item.IsPinned || false,
+});
+
 const homeWithRuntimeState = (): HomePayload => ({
   ...homePayload,
   recommendBuildings: homePayload.recommendBuildings.map(withBuildingFavorite),
@@ -98,6 +109,12 @@ async function withMock<T>(apiCall: () => Promise<T>, fallback: T): Promise<T> {
 }
 
 export const cultureApi = {
+
+  getLanternFestivalArticles: async (page = 1, pageSize = 10) => {
+    const result = await request<PageResult<LanternFestivalArticle>>({ url: "/lantern-festival/articles", method: "GET", data: { page, pageSize } });
+    return { ...result, list: result.list.map(normalizeLanternArticle) };
+  },
+  getLanternFestivalArticle: async (id: number) => normalizeLanternArticle(await request<LanternFestivalArticle>({ url: `/lantern-festival/articles/${id}`, method: "GET" })),
   wxLogin: (code: string) => request<{ token: string }>({ url: "/auth/wx-login", method: "POST", data: { code } }),
   getMe: () => request<{ id: number; nickname: string; avatarUrl: string; phone?: string }>({ url: "/user/me", method: "GET" }),
   updateMe: (input: { nickname?: string; avatar?: string }) => request<void>({ url: "/user/me", method: "PATCH" as never, data: input }),
