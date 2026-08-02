@@ -60,6 +60,14 @@ onShow(loadHome);
 
       <HomeFeatureGrid :entries="payload.entries" />
 
+      <view class="section-head recommend-head">
+        <text class="section-title">推荐建筑</text>
+        <text class="section-subtitle">从城市地标开始探索</text>
+      </view>
+      <view class="recommend-list">
+        <HeritageBuildingCard v-for="item in payload.recommendBuildings.slice(0, 3)" :key="item.id" :item="item" lazy-images />
+      </view>
+
       <view class="section-head product-head">
         <text class="section-title">推荐商品</text>
         <text class="section-subtitle">文创周边与线下导览先看起来</text>
@@ -69,14 +77,6 @@ onShow(loadHome);
           <HeritageProductCard v-for="item in payload.recommendProducts" :key="item.id" :item="item" compact lazy-image />
         </view>
       </scroll-view>
-
-      <view class="section-head recommend-head">
-        <text class="section-title">推荐建筑</text>
-        <text class="section-subtitle">从城市地标开始探索</text>
-      </view>
-      <view class="recommend-list">
-        <HeritageBuildingCard v-for="item in payload.recommendBuildings.slice(0, 3)" :key="item.id" :item="item" lazy-images />
-      </view>
     </view>
   </HeritageShell>
 </template>
@@ -161,11 +161,11 @@ onShow(loadHome);
 }
 
 .recommend-head {
-  margin-top: 18rpx;
+  margin-top: 4rpx;
 }
 
 .product-head {
-  margin-top: 4rpx;
+  margin-top: 18rpx;
 }
 
 .section-title,
