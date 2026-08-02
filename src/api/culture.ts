@@ -33,6 +33,7 @@ import type {
   ProductSummary,
   Reply,
   ServiceSlot,
+  UserProfile,
 } from "@/types/domain";
 import {
   isMockFavorited,
@@ -74,6 +75,12 @@ async function withMock<T>(apiCall: () => Promise<T>, fallback: T): Promise<T> {
 }
 
 export const cultureApi = {
+  wxLogin: (code: string) => request<{ token: string }>({ url: "/auth/wx-login", method: "POST", data: { code } }),
+  getMe: () => request<{ id: number; nickname: string; avatarUrl: string; phone?: string }>({ url: "/user/me", method: "GET" }),
+  updateMe: (input: { nickname?: string; avatar?: string }) => request<void>({ url: "/user/me", method: "PATCH" as never, data: input }),
+  logout: () => request<void>({ url: "/auth/logout", method: "POST" }),
+  getFavorites: (targetType: "building" | "post") => request<PageResult<unknown>>({ url: "/favorites", method: "GET", data: { targetType, page: 1, pageSize: 1 } }),
+  getUnreadCount: () => request<{ unread: number }>({ url: "/messages/unread-count", method: "GET" }),
   getHome: () => withMock<HomePayload>(() => request({ url: "/home", method: "GET" }), homeWithRuntimeState()),
   getAgreement: () => withMock<Agreement>(() => request({ url: "/agreement/current", method: "GET" }), mockAgreement),
   getFeatures: () => withMock<FeatureFlags>(() => request({ url: "/config/features", method: "GET" }), mockFlags),

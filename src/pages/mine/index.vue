@@ -3,16 +3,8 @@ import { computed, ref } from "vue";
 import { onShow } from "@dcloudio/uni-app";
 import HeritageAvatar from "@/components/ui/HeritageAvatar.vue";
 import HeritageShell from "@/components/ui/HeritageShell.vue";
-import { buildings, messages, orders, posts, products } from "@/data/mock";
+import { cultureApi } from "@/api/culture";
 import { useAppStore } from "@/stores/app";
-import {
-  isMockFavorited,
-  readMockMessages,
-  readMockOrders,
-  readMockPosts,
-  withMockMessageReadState,
-  withMockOrderState,
-} from "@/utils/mockRuntime";
 import { openPage } from "@/utils/navigation";
 
 const appStore = useAppStore();
@@ -33,21 +25,35 @@ const menu = [
   { title: "退出登录", icon: "↩", action: "logout" },
 ];
 
-function refreshStats() {
-  if (appStore.isLoggedIn && !appStore.user) appStore.mockLogin();
-  const favoriteCount =
-    buildings.filter((item) => isMockFavorited("building", item.id, Boolean(item.isFavorited))).length +
-    products.filter((item) => isMockFavorited("product", item.id, Boolean(item.isFavorited))).length +
-    [...readMockPosts(), ...posts].filter((item) => isMockFavorited("post", item.id, Boolean(item.isFavorited))).length;
-  const orderCount = [...readMockOrders(), ...orders].map(withMockOrderState).filter((item) => item.status !== "cancelled").length;
-  const unreadCount = [...readMockMessages(), ...messages].map(withMockMessageReadState).filter((item) => !item.isRead).length;
+async function refreshStats() {
+  if (!appStore.isLoggedIn) {
+    stats.value = stats.value.map((item) => ({ ...item, value: 0 }));
+    return;
+  }
+  try {
+    const [buildingFavorites, postFavorites, unread] = await Promise.all([cultureApi.getFavorites("building"), cultureApi.getFavorites("post"), cultureApi.getUnreadCount()]);
+    const favoriteCount = buildingFavorites.total + postFavorites.total;
 
-  stats.value = [
-    { label: "收藏", value: favoriteCount, target: "/pages/favorites/index", icon: "☆" },
-    { label: "订单", value: orderCount, target: "/pages/orders/index", icon: "▣" },
-    { label: "消息", value: unreadCount, target: "/pages/messages/index", icon: "◔" },
-  ];
+    stats.value = [
+      { label: "收藏", value: favoriteCount, target: "/pages/favorites/index", icon: "☆" },
+      { label: "订单", value: 0, target: "/pages/orders/index", icon: "▣" },
+      { label: "消息", value: unread.unread || 0, target: "/pages/messages/index", icon: "◔" },
+    ];
+  } catch {
+    stats.value = stats.value.map((item) => ({ ...item, value: 0 }));
+  }
 }
+
+const login = async () => {
+  try {
+    if (await appStore.loginWithWeChat()) {
+      await refreshStats();
+      uni.showToast({ title: "登录成功", icon: "success" });
+    }
+  } catch {
+    uni.showToast({ title: "登录失败，请重试", icon: "none" });
+  }
+};
 
 const openMenu = (item: (typeof menu)[number]) => {
   if (item.action === "logout") {
@@ -66,15 +72,15 @@ onShow(refreshStats);
   <HeritageShell title="我的" active-tab="mine">
     <view class="profile-card heritage-card">
       <view class="profile-row">
-        <HeritageAvatar :src="appStore.user?.avatar" :name="appStore.user?.nickname || '林万州'" size="profile" />
+        <HeritageAvatar :src="appStore.user?.avatar" :name="appStore.user?.nickname || '游客'" size="profile" />
         <view class="profile-copy">
           <view class="name-row">
-            <text class="nickname">{{ appStore.user?.nickname || '林万州' }}</text>
-            <text class="heritage-tag">普通用户</text>
+            <text class="nickname">{{ appStore.user?.nickname || '游客' }}</text>
+            <text v-if="appStore.isLoggedIn" class="heritage-tag">普通用户</text>
           </view>
-          <text class="login-state">{{ appStore.isLoggedIn ? '已登录' : '未登录' }}</text>
+          <text class="login-state">{{ appStore.isLoggedIn ? '已登录微信账号' : '未登录（H5 请在微信小程序中登录）' }}</text>
         </view>
-        <button class="edit" @tap="openPage('/pages/profile/edit')">编辑资料 ›</button>
+        <button class="edit" @tap="appStore.isLoggedIn ? openPage('/pages/profile/edit') : login()">{{ appStore.isLoggedIn ? '编辑资料 ›' : '登录 ›' }}</button>
       </view>
 
       <view class="stat-grid">

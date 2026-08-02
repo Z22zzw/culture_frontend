@@ -2,21 +2,12 @@ import { defineStore } from "pinia";
 import { cultureApi } from "@/api/culture";
 import type { Agreement, FeatureFlags, UserProfile } from "@/types/domain";
 
-const USER_KEY = "mockUserProfile";
-
-const defaultUser = (): UserProfile => ({
-  id: 10086,
-  nickname: "建筑爱好者",
-  avatar: "",
-  status: 1,
-  phone: "",
-  phoneAuthorized: false,
-});
+const USER_KEY = "userProfile";
 
 const readStoredUser = (): UserProfile | null => {
   try {
     const raw = uni.getStorageSync(USER_KEY);
-    return raw ? ({ ...defaultUser(), ...(JSON.parse(raw) as UserProfile) } as UserProfile) : null;
+    return raw ? (JSON.parse(raw) as UserProfile) : null;
   } catch {
     return null;
   }
@@ -44,9 +35,15 @@ export const useAppStore = defineStore("app", {
       const acceptedVersion = uni.getStorageSync("acceptedAgreementVersion");
       this.agreementVisible = acceptedVersion !== agreement.version;
 
-      if (uni.getStorageSync("token")) {
-        this.user = readStoredUser() || defaultUser();
-        writeStoredUser(this.user);
+      const token = uni.getStorageSync("token");
+      if (token === "mock-token") {
+        this.logout();
+      } else if (token) {
+        try {
+          await this.refreshMe();
+        } catch {
+          this.logout();
+        }
       }
     },
     acceptAgreement() {
@@ -65,41 +62,35 @@ export const useAppStore = defineStore("app", {
       }
     },
     ensureLogin() {
-      if (this.isLoggedIn) {
-        if (!this.user) this.mockLogin();
-        return true;
+      if (this.isLoggedIn) return true;
+      uni.showToast({ title: "请先在“我的”页面登录", icon: "none" });
+      return false;
+    },
+    async loginWithWeChat() {
+      if (uni.getSystemInfoSync().uniPlatform !== "mp-weixin") {
+        uni.showToast({ title: "请在微信小程序中登录", icon: "none" });
+        return false;
       }
-      this.mockLogin();
-      uni.showToast({ title: "已使用本地身份登录", icon: "none" });
+      const code = await new Promise<string>((resolve, reject) => uni.login({ provider: "weixin", success: (res) => res.code ? resolve(res.code) : reject(new Error("未获取登录凭证")), fail: reject }));
+      const result = await cultureApi.wxLogin(code);
+      uni.setStorageSync("token", result.token);
+      await this.refreshMe();
       return true;
     },
-    mockLogin() {
-      uni.setStorageSync("token", "mock-token");
-      this.user = readStoredUser() || defaultUser();
+    async refreshMe() {
+      const user = await cultureApi.getMe();
+      this.user = { id: user.id, nickname: user.nickname || "微信用户", avatar: user.avatarUrl || "", phone: user.phone || "", phoneAuthorized: Boolean(user.phone), status: 1 };
       writeStoredUser(this.user);
     },
-    updateProfile(input: Partial<Pick<UserProfile, "nickname" | "avatar" | "phone" | "phoneAuthorized">>) {
-      if (!this.user) this.mockLogin();
+    async updateProfile(input: Pick<UserProfile, "nickname" | "avatar">) {
       if (!this.user) return;
-      this.user = {
-        ...this.user,
-        ...input,
-        nickname: input.nickname?.trim() || this.user.nickname || defaultUser().nickname,
-      };
-      writeStoredUser(this.user);
-    },
-    authorizeMockPhone() {
-      if (!this.user) this.mockLogin();
-      if (!this.user) return;
-      const nextPhone = this.user.phone === "138****5688" ? "136****2026" : "138****5688";
-      this.updateProfile({ phone: nextPhone, phoneAuthorized: true });
-    },
-    clearMockPhone() {
-      if (!this.user) return;
-      this.updateProfile({ phone: "", phoneAuthorized: false });
+      await cultureApi.updateMe({ nickname: input.nickname.trim(), avatar: input.avatar });
+      await this.refreshMe();
     },
     logout() {
+      if (uni.getStorageSync("token")) void cultureApi.logout().catch(() => undefined);
       uni.removeStorageSync("token");
+      uni.removeStorageSync(USER_KEY);
       this.user = null;
     },
   },

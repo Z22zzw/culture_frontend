@@ -7,9 +7,8 @@ import { useAppStore } from "@/stores/app";
 import { goBackOrHome, openPage } from "@/utils/navigation";
 
 const appStore = useAppStore();
-if (!appStore.user) appStore.mockLogin();
 
-const nickname = ref(appStore.user?.nickname || "山间石径");
+const nickname = ref(appStore.user?.nickname || "");
 const avatar = ref(appStore.user?.avatar || "");
 const phone = ref(appStore.user?.phone || "");
 const phoneAuthorized = ref(Boolean(appStore.user?.phoneAuthorized));
@@ -53,54 +52,30 @@ onBackPress(() => {
   return true;
 });
 
-const save = () => {
-  const nextNickname = nickname.value.trim() || "山间石径";
-  appStore.updateProfile({
-    nickname: nextNickname,
-    avatar: avatar.value,
-    phone: phone.value,
-    phoneAuthorized: phoneAuthorized.value,
-  });
-  nickname.value = appStore.user?.nickname || nextNickname;
-  avatar.value = appStore.user?.avatar || "";
-  phone.value = appStore.user?.phone || "";
-  phoneAuthorized.value = Boolean(appStore.user?.phoneAuthorized);
-  refreshSnapshot();
-  uni.showToast({ title: "已保存", icon: "success" });
+const save = async () => {
+  if (!appStore.user) {
+    uni.showToast({ title: "请先登录", icon: "none" });
+    return;
+  }
+  try {
+    await appStore.updateProfile({ nickname: nickname.value.trim(), avatar: avatar.value });
+    nickname.value = appStore.user?.nickname || "";
+    avatar.value = appStore.user?.avatar || "";
+    phone.value = appStore.user?.phone || "";
+    phoneAuthorized.value = Boolean(appStore.user?.phoneAuthorized);
+    refreshSnapshot();
+    uni.showToast({ title: "已保存", icon: "success" });
+  } catch {
+    uni.showToast({ title: "保存失败，请重试", icon: "none" });
+  }
 };
 
 const changeAvatar = () => {
-  avatar.value = avatar.value ? "" : "/static/logo.png";
-  uni.showToast({ title: "已切换头像", icon: "none" });
+  uni.showToast({ title: "头像上传将在接入微信头像授权后开放", icon: "none" });
 };
 
-const nextMockPhone = () => (phone.value === "138****5688" ? "136****2026" : "138****5688");
-
 const handlePhoneAuth = () => {
-  if (!phoneAuthorized.value) {
-    phone.value = nextMockPhone();
-    phoneAuthorized.value = true;
-    uni.showToast({ title: "已完成手机号授权", icon: "none" });
-    return;
-  }
-
-  uni.showModal({
-    title: "手机号授权",
-    content: "当前为本地演示授权，可重新生成一个脱敏手机号，或取消授权。",
-    cancelText: "取消授权",
-    confirmText: "重新授权",
-    success: (res) => {
-      if (res.confirm) {
-        phone.value = nextMockPhone();
-        phoneAuthorized.value = true;
-        uni.showToast({ title: "已更新手机号", icon: "none" });
-      } else if (res.cancel) {
-        phone.value = "";
-        phoneAuthorized.value = false;
-        uni.showToast({ title: "已取消手机号授权", icon: "none" });
-      }
-    },
-  });
+  uni.showToast({ title: "请使用微信授权手机号", icon: "none" });
 };
 
 const logout = () => {
@@ -145,7 +120,7 @@ const logout = () => {
       <view class="form-row">
         <text class="row-icon">☵</text>
         <text class="row-label">登陆方式</text>
-        <text class="row-value">{{ appStore.isLoggedIn ? '微信账号 / 本地演示' : '未登录' }}</text>
+        <text class="row-value">{{ appStore.isLoggedIn ? '微信账号' : '未登录' }}</text>
         <text class="arrow">›</text>
       </view>
     </view>
