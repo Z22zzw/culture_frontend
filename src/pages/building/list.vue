@@ -8,6 +8,7 @@ import HeritageShell from "@/components/ui/HeritageShell.vue";
 import HeritageState from "@/components/ui/HeritageState.vue";
 import { cultureApi } from "@/api/culture";
 import type { BuildingSection, BuildingSummary } from "@/types/domain";
+import { allRegionOption, regionOptions, type RegionOption } from "@/data/regions";
 import { buildingSectionLabels, normalizeBuildingSection } from "@/utils/navigation";
 
 const filters = reactive({
@@ -18,7 +19,7 @@ const filters = reactive({
   city: "",
   district: "",
 });
-const regionValue = ref<string[]>([]);
+const regionCodes = ref(["", "", ""]);
 const list = ref<BuildingSummary[]>([]);
 const total = ref(0);
 const filterOpen = ref(true);
@@ -106,14 +107,27 @@ const setFilter = async (key: "types" | "eraTag", value: string) => {
   await load();
 };
 
-const regionLabel = computed(() => regionValue.value.length ? regionValue.value.join(" · ") : "请选择省、市、区/县");
+const provinceOptions = computed(() => [allRegionOption(), ...regionOptions("86")]);
+const cityOptions = computed(() => (regionCodes.value[0] ? [allRegionOption(), ...regionOptions(regionCodes.value[0])] : [allRegionOption()]));
+const districtOptions = computed(() => (regionCodes.value[1] ? [allRegionOption(), ...regionOptions(regionCodes.value[1])] : [allRegionOption()]));
+const regionColumns = computed(() => [provinceOptions.value, cityOptions.value, districtOptions.value]);
+const regionRange = computed(() => regionColumns.value.map((items) => items.map((item) => item.name)));
+const regionIndexes = computed(() => regionColumns.value.map((items, column) => Math.max(0, items.findIndex((item) => item.code === regionCodes.value[column]))));
+const regionLabel = computed(() => [filters.province, filters.city, filters.district].filter(Boolean).join(" · ") || "全国 · 请选择地区");
 
-const setRegion = (event: { detail: { value: string[] } }) => {
-  const [province = "", city = "", district = ""] = event.detail.value || [];
-  regionValue.value = event.detail.value || [];
-  filters.province = province;
-  filters.city = city;
-  filters.district = district;
+const setRegionColumn = (event: { detail: { column: number; value: number } }) => {
+  const { column, value } = event.detail;
+  const selected = regionColumns.value[column]?.[value] || allRegionOption();
+  const next = [...regionCodes.value];
+  next[column] = selected.code;
+  for (let index = column + 1; index < next.length; index += 1) next[index] = "";
+  regionCodes.value = next;
+};
+
+const setRegion = (event: { detail: { value: number[] } }) => {
+  const selected = event.detail.value.map((index, column) => regionColumns.value[column]?.[index] || allRegionOption()) as RegionOption[];
+  regionCodes.value = selected.map((item) => item.code);
+  [filters.province, filters.city, filters.district] = selected.map((item) => item.code ? item.name : "");
 };
 
 const reset = async () => {
@@ -123,7 +137,7 @@ const reset = async () => {
   filters.province = "";
   filters.city = "";
   filters.district = "";
-  regionValue.value = [];
+  regionCodes.value = ["", "", ""];
   await load();
 };
 
@@ -150,8 +164,8 @@ onShow(load);
     <view v-if="filterOpen" class="filter-panel heritage-card">
       <view class="filter-line region-filter-line">
         <text class="filter-label">所在地区</text>
-        <picker mode="region" :value="regionValue" @change="setRegion">
-          <view :class="['region-picker', regionValue.length && 'is-selected']">{{ regionLabel }} <text class="region-picker__arrow">›</text></view>
+        <picker mode="multiSelector" :range="regionRange" :value="regionIndexes" @columnchange="setRegionColumn" @change="setRegion">
+          <view :class="['region-picker', regionCodes.some(Boolean) && 'is-selected']">{{ regionLabel }} <text class="region-picker__arrow">›</text></view>
         </picker>
       </view>
       <view class="filter-line">
