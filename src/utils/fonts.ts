@@ -1,6 +1,6 @@
 const FONT_FAMILY = "FengYaSong";
-const OSS_FONT_URL = "https://wenbaojianzhu.oss-cn-hangzhou.aliyuncs.com/admin/2026/08/miniapp/static/fonts/maoken-fengyasong-v1.0.4.ttf";
-const REMOTE_FONT_URL = import.meta.env.VITE_FENGYASONG_FONT_URL || OSS_FONT_URL;
+const REMOTE_FONT_URL = import.meta.env.VITE_FENGYASONG_FONT_URL || "";
+const OSS_FONT_SOURCE = 'url("https://wenbaojianzhu.oss-cn-hangzhou.aliyuncs.com/admin/2026/08/miniapp/static/fonts/maoken-fengyasong.ttf")';
 
 let loading: Promise<boolean> | null = null;
 
@@ -14,7 +14,7 @@ const fontSource = () => {
   // #endif
 
   // #ifndef MP-WEIXIN
-  return `url("${url}")`;
+  return url ? `url("${url}")` : OSS_FONT_SOURCE;
   // #endif
 };
 
