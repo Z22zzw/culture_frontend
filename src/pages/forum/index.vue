@@ -44,7 +44,8 @@ const load = async () => {
   loading.value = true;
   error.value = "";
   try {
-    const data = await cultureApi.getPosts(sort.value === "hot" ? "hot" : "latest");
+    // 公开列表只返回已发布内容；待审核标签只显示当前用户自己的内容。
+    const data = await cultureApi.getPosts(sort.value === "hot" ? "hot" : "latest", sort.value === "pending");
     const statusFiltered = sort.value === "pending" ? data.list.filter((item) => item.status === "pending") : data.list.filter((item) => item.status === "published");
     const value = keyword.value.trim();
     posts.value = statusFiltered.filter((item) => {

@@ -195,7 +195,7 @@ export const cultureApi = {
     const filtered = status && status !== "all" ? list.filter((item) => item.status === status) : list;
     return withMock<PageResult<OrderItem>>(() => request({ url: "/orders", method: "GET", data: { status } }), pageOf(filtered));
   },
-  getPosts: (sort: "latest" | "hot") => request<PageResult<PostSummary>>({ url: "/posts", method: "GET", data: { sort } }),
+  getPosts: (sort: "latest" | "hot", mine = false) => request<PageResult<PostSummary>>({ url: "/posts", method: "GET", data: { sort, ...(mine ? { mine: 1 } : {}) } }),
   createPost: (input: { title: string; content: string; buildingId: number; mediaUrls: string[] }) =>
     request<PostSummary>({ url: "/posts", method: "POST", data: input, header: { "X-Idempotency-Key": `${Date.now()}-${Math.random().toString(36).slice(2)}` } }),
   createReply: (postId: number, input: { content: string; mediaUrls: string[]; parentReplyId?: number }) =>
