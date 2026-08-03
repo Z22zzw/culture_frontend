@@ -5,7 +5,8 @@ import HeritageShell from "@/components/ui/HeritageShell.vue";
 import HeritageState from "@/components/ui/HeritageState.vue";
 import { useAppStore } from "@/stores/app";
 import type { FeedbackItem } from "@/types/domain";
-import { addMockFeedback, readMockFeedbacks } from "@/utils/mockRuntime";
+import { cultureApi } from "@/api/culture";
+import { readMockFeedbacks } from "@/utils/mockRuntime";
 import { ossAsset } from "@/utils/ossAssets";
 
 const appStore = useAppStore();
@@ -21,17 +22,26 @@ const loadRecords = () => {
 
 onShow(loadRecords);
 
-const submit = () => {
+const submitting = ref(false);
+const submit = async () => {
   if (!appStore.ensureLogin()) return;
   if (!content.value.trim()) {
     uni.showToast({ title: "请填写反馈内容", icon: "none" });
     return;
   }
-  addMockFeedback(content.value.trim(), category.value, images.value.length);
-  loadRecords();
-  uni.showToast({ title: "已收到，我们会尽快处理", icon: "none" });
-  content.value = "";
-  images.value = [];
+  if (images.value.length) {
+    uni.showToast({ title: "图片审核功能升级中，请先提交文字反馈", icon: "none" });
+    return;
+  }
+  try {
+    submitting.value = true;
+    await cultureApi.createFeedback({ content: content.value.trim(), contact: category.value });
+    uni.showToast({ title: "已收到，我们会尽快处理", icon: "none" });
+    content.value = "";
+    images.value = [];
+  } catch (error) {
+    uni.showToast({ title: error instanceof Error ? error.message : "提交失败，请重试", icon: "none" });
+  } finally { submitting.value = false; }
 };
 
 const addImage = () => {
@@ -62,7 +72,7 @@ const removeImage = (index: number) => {
         </view>
         <view class="upload" @tap="addImage">＋ 添加示意图</view>
       </view>
-      <button class="heritage-primary-button submit" @tap="submit">提交</button>
+      <button class="heritage-primary-button submit" :disabled="submitting" @tap="submit">{{ submitting ? "正在提交…" : "提交" }}</button>
     </view>
 
     <view class="records heritage-card">

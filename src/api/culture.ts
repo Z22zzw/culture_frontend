@@ -200,6 +200,8 @@ export const cultureApi = {
     request<PostSummary>({ url: "/posts", method: "POST", data: input, header: { "X-Idempotency-Key": `${Date.now()}-${Math.random().toString(36).slice(2)}` } }),
   createReply: (postId: number, input: { content: string; mediaUrls: string[]; parentReplyId?: number }) =>
     request<Reply>({ url: `/posts/${postId}/replies`, method: "POST", data: input }),
+  createFeedback: (input: { content: string; contact?: string; mediaUrls?: string[] }) =>
+    request<{ id: number; content: string; status: string; createdAt: number }>({ url: "/feedback", method: "POST", data: input }),
   likePost: (postId: number) => request<void>({ url: `/posts/${postId}/like`, method: "POST" }),
   unlikePost: (postId: number) => request<void>({ url: `/posts/${postId}/like`, method: "DELETE" }),
   addFavorite: (targetType: "building" | "post" | "product", targetId: number) => request<void>({ url: "/favorites", method: "POST", data: { targetType, targetId } }),

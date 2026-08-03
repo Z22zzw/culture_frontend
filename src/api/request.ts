@@ -11,7 +11,7 @@ export async function request<T>(options: UniApp.RequestOptions): Promise<T> {
       url: `${BASE_URL}${options.url}`,
       header: {
         "X-Client": "miniapp",
-        "X-Client-Version": "0.1.0",
+        "X-Client-Version": "1.0.4",
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...(options.header || {}),
       },

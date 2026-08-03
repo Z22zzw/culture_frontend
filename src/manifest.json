@@ -2,8 +2,8 @@
   "name": "文保建筑",
   "appid": "",
   "description": "文保建筑与优秀历史建筑微信小程序",
-  "versionName": "0.1.0",
-  "versionCode": "100",
+  "versionName": "1.0.4",
+  "versionCode": "104",
   "transformPx": false,
   "mp-weixin": {
     "appid": "",
