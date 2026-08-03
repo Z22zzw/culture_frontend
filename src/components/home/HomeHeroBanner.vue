@@ -160,4 +160,33 @@ const handleChange = (event: { detail?: { current?: number } }) => {
   width: 30rpx;
   background: #fff8ef;
 }
+
+/* #ifdef H5 */
+@media (max-width: 480px) {
+  .home-hero-banner {
+    height: 370rpx;
+  }
+
+  .home-hero-banner__copy {
+    bottom: 26rpx;
+  }
+
+  .home-hero-banner__title {
+    display: -webkit-box;
+    width: min(470rpx, calc(100% - 138rpx));
+    max-height: 96rpx;
+    overflow: hidden;
+    font-size: 36rpx;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    word-break: break-word;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .home-hero-banner__cta {
+    margin-top: 12rpx;
+  }
+}
+/* #endif */
 </style>

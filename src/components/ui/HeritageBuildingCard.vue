@@ -137,4 +137,46 @@ const openDetail = () => {
   margin-top: 10rpx;
   color: #51453b;
 }
+
+/* #ifdef H5 */
+@media (max-width: 480px) {
+  .heritage-building-card,
+  .heritage-building-card.is-compact {
+    grid-template-columns: 206rpx minmax(0, 1fr);
+    gap: 16rpx;
+    min-height: 246rpx;
+    padding: 18rpx;
+  }
+
+  .heritage-building-card__media,
+  .heritage-building-card.is-compact .heritage-building-card__media {
+    height: 150rpx;
+  }
+
+  .heritage-building-card__title {
+    font-size: 34rpx;
+    line-height: 1.2;
+  }
+
+  .heritage-building-card__tags {
+    gap: 6rpx;
+    margin-top: 8rpx;
+  }
+
+  .heritage-building-card__meta,
+  .heritage-building-card__year,
+  .heritage-building-card__desc {
+    font-size: 21rpx;
+    line-height: 1.38;
+  }
+
+  .heritage-building-card__meta {
+    margin-top: 7rpx;
+  }
+
+  .heritage-building-card__desc {
+    margin-top: 6rpx;
+  }
+}
+/* #endif */
 </style>
