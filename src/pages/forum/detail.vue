@@ -6,7 +6,7 @@ import HeritageShell from "@/components/ui/HeritageShell.vue";
 import { cultureApi } from "@/api/culture";
 import type { PostSummary, Reply } from "@/types/domain";
 import { useAppStore } from "@/stores/app";
-import { chooseCommunityMedia, uploadCommunityMedia, type SelectedMedia } from "@/utils/mediaUpload";
+import { uploadCommunityMedia, type SelectedMedia } from "@/utils/mediaUpload";
 import { formatDateTime } from "@/utils/format";
 import { openPage } from "@/utils/navigation";
 
@@ -130,11 +130,7 @@ const sendComment = async () => {
 };
 
 const addCommentImage = async () => {
-  if (commentMedia.value.length >= 3) {
-    uni.showToast({ title: "最多添加 3 张回复图片", icon: "none" });
-    return;
-  }
-  try { commentMedia.value.push(...await chooseCommunityMedia(3 - commentMedia.value.length)); } catch { /* 用户取消选择不提示错误 */ }
+  uni.showToast({ title: "图片审核升级中，暂不支持回复图片", icon: "none" });
 };
 
 const removeCommentImage = (index: number) => {

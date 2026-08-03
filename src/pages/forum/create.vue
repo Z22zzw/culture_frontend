@@ -4,7 +4,7 @@ import HeritageShell from "@/components/ui/HeritageShell.vue";
 import { cultureApi } from "@/api/culture";
 import type { BuildingSummary } from "@/types/domain";
 import { useAppStore } from "@/stores/app";
-import { chooseCommunityMedia, uploadCommunityMedia, type SelectedMedia } from "@/utils/mediaUpload";
+import { uploadCommunityMedia, type SelectedMedia } from "@/utils/mediaUpload";
 import { openPage } from "@/utils/navigation";
 
 const appStore = useAppStore();
@@ -50,11 +50,7 @@ const removeMedia = (index: number) => {
 };
 
 const addMedia = async () => {
-  if (mediaItems.value.length >= 9) {
-    uni.showToast({ title: "最多添加 9 个素材", icon: "none" });
-    return;
-  }
-  try { mediaItems.value.push(...await chooseCommunityMedia(9 - mediaItems.value.length)); } catch { /* 用户取消选择不提示错误 */ }
+  uni.showToast({ title: "图片和视频审核升级中，暂不支持发布素材", icon: "none" });
 };
 
 const selectBuilding = (id: number) => {

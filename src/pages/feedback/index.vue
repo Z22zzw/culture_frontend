@@ -7,7 +7,6 @@ import { useAppStore } from "@/stores/app";
 import type { FeedbackItem } from "@/types/domain";
 import { cultureApi } from "@/api/culture";
 import { readMockFeedbacks } from "@/utils/mockRuntime";
-import { ossAsset } from "@/utils/ossAssets";
 
 const appStore = useAppStore();
 const content = ref("");
@@ -45,11 +44,7 @@ const submit = async () => {
 };
 
 const addImage = () => {
-  if (images.value.length >= 3) {
-    uni.showToast({ title: "最多添加 3 张示意图", icon: "none" });
-    return;
-  }
-  images.value.push(images.value.length % 2 === 0 ? ossAsset("psd/home/banner-composite.png") : ossAsset("mock/wuhan/jianghan-customs.jpg"));
+  uni.showToast({ title: "图片审核升级中，暂不支持提交图片", icon: "none" });
 };
 
 const removeImage = (index: number) => {
