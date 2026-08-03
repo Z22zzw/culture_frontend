@@ -14,7 +14,9 @@ const redirectAgreementIfNeeded = () => {
 };
 
 onLaunch(async () => {
+  // #ifndef MP-WEIXIN
   loadDisplayFont();
+  // #endif
   await appStore.bootstrap();
   setTimeout(redirectAgreementIfNeeded, 0);
 });

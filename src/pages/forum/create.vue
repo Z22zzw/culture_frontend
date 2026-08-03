@@ -21,6 +21,7 @@ let cooldownTimer: ReturnType<typeof setInterval> | undefined;
 const remaining = () => Math.max(0, 60 - Math.floor((nowTick.value - lastPostAt.value) / 1000));
 
 const submit = async () => {
+  if (submitting.value) return;
   if (!appStore.ensureLogin()) return;
   if (remaining() > 0) {
     uni.showToast({ title: `距下次发布还有 ${remaining()} 秒`, icon: "none" });
@@ -72,7 +73,7 @@ onUnmounted(() => {
 <template>
   <HeritageShell title="发布帖子" show-back no-tab-bar compact background-variant="plain">
     <template #hero-extra>
-      <button class="top-submit" @tap="submit">发布</button>
+      <button class="top-submit" :disabled="submitting" @tap="submit">发布</button>
     </template>
 
     <view class="publish-panel heritage-card">
