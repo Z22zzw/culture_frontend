@@ -55,6 +55,10 @@ const buildingIdOf = (target: string) => {
 };
 
 const openEntry = (entry: HomeEntry) => {
+	  if (entry.key === "scene") {
+	    openPage("/pages/panorama/list");
+	    return;
+	  }
   const section = featureSections[entry.key];
   if (section) {
     openBuildingFeatureDetail(buildingIdOf(entry.target), section);

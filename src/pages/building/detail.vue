@@ -275,7 +275,7 @@ onMounted(load);
       </view>
     </view>
 
-    <button class="heritage-primary-button panorama" @tap="openPage(`/pages/panorama/index?id=${id}`)">查看 3D 全景</button>
+    <button v-if="detail?.panorama?.available" class="heritage-primary-button panorama" @tap="openPage(`/pages/panorama/index?id=${id}`)">查看 3D 全景</button>
     </template>
   </HeritageShell>
 </template>

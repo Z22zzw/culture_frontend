@@ -120,6 +120,13 @@
 			}
 		},
 		{
+			"path": "pages/panorama/list",
+			"style": {
+				"navigationStyle": "custom",
+				"navigationBarTitleText": "3D 全景列表"
+			}
+		},
+		{
 			"path": "pages/panorama/index",
 			"style": {
 				"navigationStyle": "custom",
