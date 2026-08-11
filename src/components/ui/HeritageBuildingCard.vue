@@ -37,12 +37,12 @@ const openDetail = () => {
       </view>
       <view class="heritage-building-card__tags">
         <text v-for="type in item.types" :key="type" class="heritage-tag">{{ displayType(type) }}</text>
-        <text class="heritage-tag">{{ item.era }}</text>
+      <text v-if="item.era" class="heritage-tag">{{ item.era }}</text>
       </view>
       <text v-if="region" class="heritage-building-card__meta">{{ region }}</text>
       <text class="heritage-building-card__meta">{{ item.address }}</text>
-      <text class="heritage-building-card__year">建于{{ item.year || 1920 }}年代</text>
-      <text class="heritage-building-card__desc">典型的造型，融汇中西风格，见证城市生活变迁。</text>
+      <text v-if="item.year && item.year > 0" class="heritage-building-card__year">建于{{ item.year }}年</text>
+      <text v-if="item.description" class="heritage-building-card__desc">{{ item.description }}</text>
     </view>
   </view>
 </template>
@@ -136,6 +136,10 @@ const openDetail = () => {
 .heritage-building-card__desc {
   margin-top: 10rpx;
   color: #51453b;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
 }
 
 /* #ifdef H5 */

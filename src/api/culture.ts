@@ -87,6 +87,29 @@ const normalizeProductDetail = (item: ProductApiPayload): ProductDetail => {
   };
 };
 
+type BuildingMediaApiPayload = Omit<Partial<BuildingMedia>, "id" | "section" | "type" | "url"> & {
+  id: number;
+  section: BuildingSection;
+  type: BuildingMedia["type"];
+  url: string;
+  thumbUrl?: string;
+};
+
+// 服务端已统一为 thumbnail；兼容已缓存的旧接口响应，避免视频预览出现空白。
+const normalizeBuildingMedia = (item: BuildingMediaApiPayload): BuildingMedia => ({
+  id: item.id,
+  section: item.section,
+  type: item.type,
+  url: item.url,
+  thumbnail: item.thumbnail || item.thumbUrl || item.url,
+  isDownloadable: Boolean(item.isDownloadable),
+  sortOrder: item.sortOrder || 0,
+  width: item.width,
+  height: item.height,
+  orientation: item.orientation,
+  duration: item.duration,
+});
+
 const normalizeLanternArticle = (item: LanternFestivalArticle & { ID?: number; Title?: string; Summary?: string; CoverURL?: string; coverUrl?: string; Content?: string; PublishedAt?: number; IsPinned?: boolean }): LanternFestivalArticle => ({
   id: item.id || item.ID || 0,
   title: item.title || item.Title || "",
@@ -151,7 +174,7 @@ export const cultureApi = {
     ),
   getBuildingMedia: (id: number, section: BuildingSection) =>
     withMock<BuildingMedia[]>(
-      () => request({ url: `/buildings/${id}/media`, method: "GET", data: { section } }),
+      async () => (await request<BuildingMediaApiPayload[]>({ url: `/buildings/${id}/media`, method: "GET", data: { section } })).map(normalizeBuildingMedia),
       (mediaByBuilding[id] || mediaByBuilding[1]).filter((item) => item.section === section),
     ),
   getBuildingRichText: (id: number, section: BuildingSection) =>

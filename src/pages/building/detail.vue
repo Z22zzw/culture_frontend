@@ -68,13 +68,15 @@ const load = async () => {
 
 const galleryImages = computed(() => {
   const images = [
-    ...media.value.map((item) => item.thumbnail || item.url),
+    ...media.value.filter((item) => item.type === "image").map((item) => item.thumbnail || item.url),
     ...(detail.value?.galleryImages || []),
     detail.value?.panorama?.thumbnail,
     detail.value?.coverImage,
   ].filter(Boolean) as string[];
   return [...new Set(images)];
 });
+
+const videoMedia = computed(() => media.value.filter((item) => item.type === "video"));
 
 const regionAddress = computed(() => [detail.value?.province, detail.value?.city, detail.value?.district].filter(Boolean).join(" · "));
 
@@ -85,6 +87,19 @@ const switchTab = async (key: string) => {
 
 const setActiveImage = (index: number) => {
   activeImageIndex.value = index;
+};
+
+const openVideo = (item: BuildingMedia) => {
+  const query = [
+    `id=${item.id}`,
+    `url=${encodeURIComponent(item.url)}`,
+    `thumbnail=${encodeURIComponent(item.thumbnail || item.url)}`,
+    `orientation=${item.orientation || "unknown"}`,
+    `width=${item.width || 0}`,
+    `height=${item.height || 0}`,
+    `title=${encodeURIComponent(item.title || detail.value?.name || "建筑视频")}`,
+  ].join("&");
+  openPage(`/pages/building/video?${query}`);
 };
 
 const handleImageChange = (event: { detail?: { current?: number } }) => {
@@ -172,15 +187,15 @@ onMounted(load);
           <text class="name">{{ detail?.name || '历史建筑' }}</text>
           <view class="tag-row">
             <text class="heritage-tag" v-for="type in detail?.types || []" :key="type">{{ type === 'cultural' ? '文保和优秀建筑' : '优秀历史建筑' }}</text>
-            <text class="heritage-tag">{{ detail?.era || '清代' }}</text>
+            <text v-if="detail?.era" class="heritage-tag">{{ detail.era }}</text>
           </view>
         </view>
         <text :class="['favorite', favorited && 'is-on']" @tap="toggleFavorite">{{ favorited ? '♥' : '♡' }}</text>
       </view>
       <text v-if="regionAddress" class="summary-meta">{{ regionAddress }}</text>
       <text class="summary-meta">{{ detail?.address || '建筑地址加载中' }}</text>
-      <text class="summary-meta">建于{{ detail?.year || 1920 }}年代</text>
-      <text class="summary-desc">典型的造型，融汇中西风格，见证城市生活变迁。</text>
+      <text v-if="detail?.year && detail.year > 0" class="summary-meta">建于{{ detail.year }}年</text>
+      <text v-if="detail?.description" class="summary-desc">{{ detail.description }}</text>
     </view>
 
     <HeritageSegmented class="detail-tabs" :items="tabs" :active="activeTab" @change="switchTab" />
@@ -200,6 +215,18 @@ onMounted(load);
           />
         </view>
       </scroll-view>
+      <view v-if="videoMedia.length" class="video-list">
+        <text class="section-title">建筑影片</text>
+        <button v-for="item in videoMedia" :key="item.id" class="video-card" @tap="openVideo(item)">
+          <image :src="item.thumbnail || item.url" mode="aspectFill" class="video-card__thumb" />
+          <view class="video-card__shade" />
+          <view class="video-card__copy">
+            <text class="video-card__play">▶</text>
+            <text>{{ item.title || '播放建筑影片' }}</text>
+            <text class="video-card__meta">{{ item.orientation === 'portrait' ? '竖屏沉浸播放' : '横屏 16:9 播放' }}</text>
+          </view>
+        </button>
+      </view>
     </view>
 
     <view v-if="activeTab === 'archive'" class="content-card heritage-card">
@@ -292,6 +319,48 @@ onMounted(load);
 .thumb.is-active {
   box-shadow: inset 0 0 0 5rpx #bd3325, 0 6rpx 14rpx rgba(114, 29, 19, 0.2);
 }
+
+.video-list {
+  display: grid;
+  gap: 14rpx;
+  margin-top: 22rpx;
+}
+
+.video-card {
+  position: relative;
+  width: 100%;
+  height: 280rpx;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  border-radius: 10rpx;
+  color: #fff;
+  text-align: left;
+  background: #101010;
+}
+
+.video-card__thumb,
+.video-card__shade {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.video-card__shade { background: linear-gradient(0deg, rgba(0, 0, 0, .7), rgba(0, 0, 0, .06)); }
+
+.video-card__copy {
+  position: absolute;
+  right: 20rpx;
+  bottom: 18rpx;
+  left: 20rpx;
+  display: grid;
+  gap: 4rpx;
+  font-size: 28rpx;
+}
+
+.video-card__play { font-size: 42rpx; }
+.video-card__meta { color: rgba(255, 255, 255, .78); font-size: 22rpx; }
 
 .summary,
 .content-card {

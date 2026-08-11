@@ -42,25 +42,15 @@ export const openPage = (url: string) => {
   uni.navigateTo({ url });
 };
 
-export const openBuildingFeatureDetail = (buildingId: number, section: BuildingSection) => {
-  const listUrl = `/pages/building/list?section=${section}`;
-  const detailUrl = `/pages/building/detail?id=${buildingId}&tab=${section}&from=feature`;
-  const pages = getCurrentPages();
-  const current = `/${pages[pages.length - 1]?.route || ""}`;
-
-  if (current === "/pages/building/list") {
-    uni.navigateTo({ url: detailUrl });
+export const openBuildingFeatureDetail = (buildingId: number | undefined, section: BuildingSection) => {
+  if (!buildingId || !Number.isSafeInteger(buildingId) || buildingId < 1) {
+    uni.showToast({ title: "入口未配置建筑，请从建筑列表选择", icon: "none" });
+    openPage(`/pages/building/list?section=${section}`);
     return;
   }
-
-  uni.navigateTo({
-    url: listUrl,
-    success: () => {
-      setTimeout(() => {
-        uni.navigateTo({ url: detailUrl });
-      }, 0);
-    },
-  });
+  const detailUrl = `/pages/building/detail?id=${buildingId}&tab=${section}&from=feature`;
+  // 入口只跳一次详情页，不能经列表页再错误地默认第一栋建筑。
+  uni.navigateTo({ url: detailUrl });
 };
 
 export const goBackOrHome = () => {

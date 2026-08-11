@@ -9,6 +9,11 @@ import { openPage } from "@/utils/navigation";
 
 const appStore = useAppStore();
 const agreementVersion = computed(() => appStore.agreement?.version || "1.0.0");
+const isH5Development = import.meta.env.DEV && uni.getSystemInfoSync().uniPlatform !== "mp-weixin";
+const loginStateText = computed(() => {
+  if (appStore.isLoggedIn) return isH5Development ? "已登录（H5 测试环境）" : "已登录";
+  return isH5Development ? "未登录（H5 可使用测试登录）" : "未登录";
+});
 
 const stats = ref([
   { label: "收藏", value: 0, target: "/pages/favorites/index", icon: "☆" },
@@ -79,7 +84,7 @@ onShow(refreshStats);
             <text class="nickname">{{ appStore.user?.nickname || '游客' }}</text>
             <text v-if="appStore.isLoggedIn" class="heritage-tag">普通用户</text>
           </view>
-          <text class="login-state">{{ appStore.isLoggedIn ? '已登录测试账号' : '未登录（H5 可使用测试账号登录）' }}</text>
+          <text class="login-state">{{ loginStateText }}</text>
         </view>
         <button class="edit" @tap="appStore.isLoggedIn ? openPage('/pages/profile/edit') : login()">{{ appStore.isLoggedIn ? '编辑资料 ›' : '登录 ›' }}</button>
       </view>

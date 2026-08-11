@@ -48,7 +48,11 @@ const featureSections: Partial<Record<string, BuildingSection>> = {
   restore: "restoration",
 };
 
-const buildingIdOf = (target: string) => Number(target.match(/[?&]id=(\d+)/)?.[1] || 1);
+const buildingIdOf = (target: string) => {
+  const raw = target.match(/[?&]id=(\d+)/)?.[1];
+  const id = raw ? Number(raw) : Number.NaN;
+  return Number.isSafeInteger(id) && id > 0 ? id : undefined;
+};
 
 const openEntry = (entry: HomeEntry) => {
   const section = featureSections[entry.key];

@@ -68,6 +68,7 @@ export interface BuildingSummary {
   district: string;
   address: string;
   coverImage: string;
+  description?: string;
   galleryImages?: string[];
   sortWeight?: number;
   isFavorited?: boolean;
@@ -91,6 +92,11 @@ export interface BuildingMedia {
   type: "image" | "video" | "panorama";
   url: string;
   thumbnail: string;
+  title?: string;
+  width?: number;
+  height?: number;
+  orientation?: "portrait" | "landscape" | "square" | "unknown";
+  duration?: number;
   isDownloadable: boolean;
   sortOrder: number;
 }

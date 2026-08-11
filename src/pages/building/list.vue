@@ -36,9 +36,16 @@ const typeOptions = [
 ];
 const eraOptions = [
   { label: "全部", value: "" },
-  { label: "明清", value: "qing" },
-  { label: "民国", value: "republic" },
-  { label: "近现代", value: "modern" },
+  { label: "先秦", value: "先秦" },
+  { label: "秦汉", value: "秦汉" },
+  { label: "魏晋南北朝", value: "魏晋南北朝" },
+  { label: "隋唐五代", value: "隋唐五代" },
+  { label: "宋", value: "宋" },
+  { label: "元", value: "元" },
+  { label: "明", value: "明" },
+  { label: "清", value: "清" },
+  { label: "近代", value: "近代" },
+  { label: "近现代", value: "近现代" },
 ];
 const sortOptions = [
   { key: "default", label: "默认排序" },
