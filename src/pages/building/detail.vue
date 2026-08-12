@@ -115,11 +115,6 @@ const closeImagePreview = () => {
   previewImageScale.value = 1;
 };
 
-const changePreviewImage = (event: Event) => {
-  previewImageIndex.value = Number((event as unknown as { detail?: { current?: number } }).detail?.current || 0);
-  previewImageScale.value = 1;
-};
-
 const togglePreviewImageScale = () => {
   previewImageScale.value = previewImageScale.value === 1 ? 2 : 1;
 };
@@ -326,13 +321,11 @@ onMounted(load);
     </view>
 
     <button v-if="detail?.panorama?.available" class="heritage-primary-button panorama" @tap="openPage(`/pages/panorama/index?id=${id}`)">查看 3D 全景</button>
-    <view v-if="previewImageIndex >= 0" class="image-preview-modal" @tap="closeImagePreview">
-      <swiper class="image-preview-modal__swiper" circular :current="previewImageIndex" @tap="closeImagePreview" @change="changePreviewImage">
-        <swiper-item v-for="(image, index) in galleryImages" :key="`preview-${image}-${index}`">
-          <image :src="image" mode="aspectFit" :style="{ transform: `scale(${previewImageScale})` }" class="image-preview-modal__image" @tap.stop="() => {}" @dbltap.stop="togglePreviewImageScale" />
-        </swiper-item>
-      </swiper>
-      <button class="image-preview-modal__close" @tap.stop="closeImagePreview">×</button>
+    <view v-if="previewImageIndex >= 0" class="image-preview-modal" @click="closeImagePreview">
+      <view class="image-preview-modal__content" @click.stop="() => {}">
+        <image :src="galleryImages[previewImageIndex]" mode="aspectFit" :style="{ transform: `scale(${previewImageScale})` }" class="image-preview-modal__image" @dblclick.stop="togglePreviewImageScale" />
+      </view>
+      <button class="image-preview-modal__close" @click.stop="closeImagePreview">×</button>
       <text class="image-preview-modal__count">{{ previewImageIndex + 1 }} / {{ galleryImages.length }}</text>
     </view>
     </template>
@@ -361,16 +354,24 @@ onMounted(load);
   backdrop-filter: blur(12rpx);
 }
 
-.image-preview-modal__swiper,
+.image-preview-modal__content,
 .image-preview-modal__image {
   width: 100%;
   height: 100%;
+}
+
+.image-preview-modal__content {
+  display: grid;
+  place-items: center;
+}
+
+.image-preview-modal__image {
   transition: transform .22s ease;
 }
 
 .image-preview-modal__close {
   position: absolute;
-  z-index: 2;
+  z-index: 3;
   top: calc(env(safe-area-inset-top) + 22rpx);
   right: 24rpx;
   display: grid;
