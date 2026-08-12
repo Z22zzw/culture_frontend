@@ -130,7 +130,7 @@ onMounted(readNavMetrics);
     <image v-if="!deferBackground || backgroundReady" class="heritage-shell__bg" :src="backgroundSrc" mode="aspectFill" />
     <view class="heritage-shell__tone" />
     <view class="heritage-shell__hero">
-      <button v-if="showBack" :class="['heritage-shell__back', fixedBack && 'is-fixed']" @tap="handleBack">
+      <button v-if="showBack" :class="['heritage-shell__back', fixedBack && 'is-fixed']" @tap.stop="handleBack">
         <text class="heritage-shell__back-icon">‹</text>
         <text class="heritage-shell__back-text">返回</text>
       </button>
@@ -194,7 +194,7 @@ onMounted(readNavMetrics);
 
 .heritage-shell__hero {
   position: relative;
-  z-index: 1;
+  z-index: 100;
   min-height: calc(var(--shell-hero-top, 92px) + 152rpx);
   padding: var(--shell-hero-top, 92px) 40rpx 28rpx;
 }
@@ -236,7 +236,7 @@ onMounted(readNavMetrics);
   position: absolute;
   left: 28rpx;
   top: var(--shell-back-top, 44px);
-  z-index: 3;
+  z-index: 10000;
   display: inline-flex;
   align-items: center;
   gap: 4rpx;
@@ -250,6 +250,10 @@ onMounted(readNavMetrics);
   color: #6a1d13;
   box-shadow: 0 8rpx 18rpx rgba(79, 43, 29, 0.1);
   backdrop-filter: blur(8rpx);
+  box-sizing: border-box;
+  pointer-events: auto;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: rgba(106, 29, 19, 0.16);
 }
 
 .heritage-shell__back.is-fixed {
