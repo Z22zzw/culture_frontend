@@ -321,11 +321,12 @@ onMounted(load);
     </view>
 
     <button v-if="detail?.panorama?.available" class="heritage-primary-button panorama" @tap="openPage(`/pages/panorama/index?id=${id}`)">查看 3D 全景</button>
-    <view v-if="previewImageIndex >= 0" class="image-preview-modal" @click="closeImagePreview">
-      <view class="image-preview-modal__content" @click.stop="() => {}">
-        <image :src="galleryImages[previewImageIndex]" mode="aspectFit" :style="{ transform: `scale(${previewImageScale})` }" class="image-preview-modal__image" @dblclick.stop="togglePreviewImageScale" />
+    <view v-if="previewImageIndex >= 0" class="image-preview-modal">
+      <view class="image-preview-modal__backdrop" @tap="closeImagePreview" @click="closeImagePreview" />
+      <view class="image-preview-modal__content" @tap.stop @click.stop>
+        <image :src="galleryImages[previewImageIndex]" mode="aspectFit" :style="{ transform: `scale(${previewImageScale})` }" class="image-preview-modal__image" @dbltap.stop="togglePreviewImageScale" @dblclick.stop="togglePreviewImageScale" />
       </view>
-      <button class="image-preview-modal__close" @click.stop="closeImagePreview">×</button>
+      <view class="image-preview-modal__close" role="button" aria-label="关闭图片预览" @tap.stop="closeImagePreview" @click.stop="closeImagePreview">×</view>
       <text class="image-preview-modal__count">{{ previewImageIndex + 1 }} / {{ galleryImages.length }}</text>
     </view>
     </template>
@@ -350,27 +351,36 @@ onMounted(load);
   position: fixed;
   z-index: 1000;
   inset: 0;
-  background: rgba(12, 15, 18, .62);
-  backdrop-filter: blur(12rpx);
-}
-
-.image-preview-modal__content,
-.image-preview-modal__image {
-  width: 100%;
-  height: 100%;
-}
-
-.image-preview-modal__content {
   display: grid;
   place-items: center;
 }
 
+.image-preview-modal__backdrop {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  background: rgba(12, 15, 18, .62);
+  backdrop-filter: blur(12rpx);
+}
+
+.image-preview-modal__content {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 88vw;
+  height: 78vh;
+  overflow: hidden;
+}
+
 .image-preview-modal__image {
+  width: 100%;
+  height: 100%;
   transition: transform .22s ease;
 }
 
 .image-preview-modal__close {
-  position: absolute;
+  position: fixed;
   z-index: 3;
   top: calc(env(safe-area-inset-top) + 22rpx);
   right: 24rpx;
