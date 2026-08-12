@@ -10,6 +10,7 @@ const props = withDefaults(
     subtitle?: string;
     activeTab?: MainTabKey;
     showBack?: boolean;
+    fixedBack?: boolean;
     noTabBar?: boolean;
     compact?: boolean;
     homeBackground?: boolean;
@@ -21,6 +22,7 @@ const props = withDefaults(
     subtitle: "",
     activeTab: "home",
     showBack: false,
+    fixedBack: false,
     noTabBar: false,
     compact: false,
     homeBackground: false,
@@ -128,7 +130,7 @@ onMounted(readNavMetrics);
     <image v-if="!deferBackground || backgroundReady" class="heritage-shell__bg" :src="backgroundSrc" mode="aspectFill" />
     <view class="heritage-shell__tone" />
     <view class="heritage-shell__hero">
-      <button v-if="showBack" class="heritage-shell__back" @tap="handleBack">
+      <button v-if="showBack" :class="['heritage-shell__back', fixedBack && 'is-fixed']" @tap="handleBack">
         <text class="heritage-shell__back-icon">‹</text>
         <text class="heritage-shell__back-text">返回</text>
       </button>
@@ -248,6 +250,11 @@ onMounted(readNavMetrics);
   color: #6a1d13;
   box-shadow: 0 8rpx 18rpx rgba(79, 43, 29, 0.1);
   backdrop-filter: blur(8rpx);
+}
+
+.heritage-shell__back.is-fixed {
+  position: fixed;
+  top: var(--shell-back-top, 44px);
 }
 
 .heritage-shell__back-icon {

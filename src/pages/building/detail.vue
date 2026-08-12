@@ -159,7 +159,7 @@ onMounted(load);
 </script>
 
 <template>
-  <HeritageShell title="建筑详情" active-tab="building" show-back compact :background-variant="activeTab === 'restoration' ? 'sun' : 'plain'">
+  <HeritageShell title="建筑详情" active-tab="building" show-back fixed-back compact :background-variant="activeTab === 'restoration' ? 'sun' : 'plain'">
     <HeritageState v-if="loading" type="loading" title="正在读取建筑详情" description="正在加载建筑资料、图片和数字档案。" />
 
     <template v-else>
