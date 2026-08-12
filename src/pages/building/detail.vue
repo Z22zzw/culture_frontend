@@ -20,6 +20,8 @@ const resourceRequests = ref<ResourceAccessRequest[]>([]);
 const favorited = ref(false);
 const loading = ref(false);
 const activeImageIndex = ref(0);
+const activeVideo = ref<BuildingMedia>();
+const activeVideoSize = ref({ width: 0, height: 0 });
 
 const tabs = [
   { key: "display", label: "数字展示" },
@@ -40,6 +42,8 @@ const loadTab = async () => {
   media.value = mediaData;
   richText.value = richTextData?.content || "暂无栏目说明，正在持续补充建筑资料。";
   activeImageIndex.value = 0;
+  activeVideo.value = undefined;
+  activeVideoSize.value = { width: 0, height: 0 };
   if (activeTab.value === "archive") {
     const [historyData, resourceData] = await Promise.all([cultureApi.getBuildingHistory(id.value), cultureApi.getBuildingResources(id.value)]);
     history.value = historyData;
@@ -89,17 +93,30 @@ const setActiveImage = (index: number) => {
   activeImageIndex.value = index;
 };
 
+const videoPlayerStyle = computed(() => {
+  const width = activeVideoSize.value.width || activeVideo.value?.width || 0;
+  const height = activeVideoSize.value.height || activeVideo.value?.height || 0;
+  if (width > 0 && height > 0) return { aspectRatio: `${width} / ${height}` };
+  return { aspectRatio: activeVideo.value?.orientation === "portrait" ? "9 / 16" : "16 / 9" };
+});
+
 const openVideo = (item: BuildingMedia) => {
-  const query = [
-    `id=${item.id}`,
-    `url=${encodeURIComponent(item.url)}`,
-    `thumbnail=${encodeURIComponent(item.thumbnail || item.url)}`,
-    `orientation=${item.orientation || "unknown"}`,
-    `width=${item.width || 0}`,
-    `height=${item.height || 0}`,
-    `title=${encodeURIComponent(item.title || detail.value?.name || "建筑视频")}`,
-  ].join("&");
-  openPage(`/pages/building/video?${query}`);
+  activeVideo.value = item;
+  activeVideoSize.value = { width: item.width || 0, height: item.height || 0 };
+};
+
+const updateVideoSize = (event: Event) => {
+  const detail = (event as unknown as { detail?: { width?: number; height?: number } }).detail;
+  const width = Number(detail?.width || 0);
+  const height = Number(detail?.height || 0);
+  if (width > 0 && height > 0) activeVideoSize.value = { width, height };
+};
+
+const requestVideoFullscreen = () => {
+  if (!activeVideo.value) return;
+  uni.createVideoContext("building-inline-video").requestFullScreen({
+    direction: activeVideoSize.value.height > activeVideoSize.value.width || activeVideo.value.orientation === "portrait" ? 0 : 90,
+  });
 };
 
 const handleImageChange = (event: { detail?: { current?: number } }) => {
@@ -226,6 +243,24 @@ onMounted(load);
             <text class="video-card__meta">{{ item.orientation === 'portrait' ? '竖屏沉浸播放' : '横屏 16:9 播放' }}</text>
           </view>
         </button>
+        <view v-if="activeVideo" class="inline-video-player">
+          <view class="inline-video-player__head">
+            <text>{{ activeVideo.title || '建筑影片' }}</text>
+            <button class="inline-video-player__close" @tap="activeVideo = undefined">收起</button>
+          </view>
+          <video
+            id="building-inline-video"
+            :src="activeVideo.url"
+            :poster="activeVideo.thumbnail || ''"
+            :style="videoPlayerStyle"
+            class="inline-video-player__video"
+            controls
+            autoplay
+            show-fullscreen-btn
+            @loadedmetadata="updateVideoSize"
+          />
+          <button class="inline-video-player__fullscreen" @tap="requestVideoFullscreen">全屏播放</button>
+        </view>
       </view>
     </view>
 
@@ -361,6 +396,47 @@ onMounted(load);
 
 .video-card__play { font-size: 42rpx; }
 .video-card__meta { color: rgba(255, 255, 255, .78); font-size: 22rpx; }
+
+.inline-video-player {
+  overflow: hidden;
+  border: 1rpx solid rgba(112, 39, 23, .18);
+  border-radius: 10rpx;
+  background: #101010;
+}
+
+.inline-video-player__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  padding: 16rpx 18rpx;
+  color: #fff7e8;
+  font-size: 26rpx;
+}
+
+.inline-video-player__close,
+.inline-video-player__fullscreen {
+  margin: 0;
+  border: 1rpx solid rgba(255, 255, 255, .5);
+  border-radius: 7rpx;
+  color: #fff;
+  background: transparent;
+  font-size: 22rpx;
+  line-height: 1.8;
+}
+
+.inline-video-player__video {
+  display: block;
+  width: 100%;
+  max-height: 1040rpx;
+  background: #000;
+}
+
+.inline-video-player__fullscreen {
+  display: block;
+  width: calc(100% - 36rpx);
+  margin: 16rpx 18rpx 18rpx;
+}
 
 .summary,
 .content-card {
