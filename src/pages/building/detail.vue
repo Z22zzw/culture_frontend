@@ -22,6 +22,7 @@ const loading = ref(false);
 const activeImageIndex = ref(0);
 const playingVideoID = ref<number>();
 const activeVideoSize = ref({ width: 0, height: 0 });
+const previewImageIndex = ref(-1);
 
 const tabs = [
   { key: "display", label: "数字展示" },
@@ -44,6 +45,7 @@ const loadTab = async () => {
   activeImageIndex.value = 0;
   playingVideoID.value = undefined;
   activeVideoSize.value = { width: 0, height: 0 };
+  previewImageIndex.value = -1;
   if (activeTab.value === "archive") {
     const [historyData, resourceData] = await Promise.all([cultureApi.getBuildingHistory(id.value), cultureApi.getBuildingResources(id.value)]);
     history.value = historyData;
@@ -96,6 +98,19 @@ const switchTab = async (key: string) => {
 
 const setActiveImage = (index: number) => {
   activeImageIndex.value = index;
+};
+
+const previewImage = (url: string) => {
+  const index = galleryImages.value.indexOf(url);
+  if (index >= 0) previewImageIndex.value = index;
+};
+
+const closeImagePreview = () => {
+  previewImageIndex.value = -1;
+};
+
+const changePreviewImage = (event: Event) => {
+  previewImageIndex.value = Number((event as unknown as { detail?: { current?: number } }).detail?.current || 0);
 };
 
 const videoPlayerStyle = computed(() => {
@@ -197,7 +212,7 @@ onMounted(load);
     <template v-else>
     <swiper class="media-swiper" :style="carouselStyle" circular indicator-dots :current="activeImageIndex" @change="handleImageChange">
       <swiper-item v-for="(mediaItem, index) in carouselMedia" :key="mediaItem.kind === 'image' ? `${mediaItem.url}-${index}` : `video-${mediaItem.item.id}`">
-        <image v-if="mediaItem.kind === 'image'" :src="mediaItem.url" mode="aspectFill" class="media-image" />
+        <image v-if="mediaItem.kind === 'image'" :src="mediaItem.url" mode="aspectFill" class="media-image" @tap="previewImage(mediaItem.url)" />
         <view v-else class="carousel-video">
           <video
             v-if="playingVideoID === mediaItem.item.id"
@@ -222,7 +237,7 @@ onMounted(load);
     </swiper>
     <scroll-view class="media-strip" scroll-x :show-scrollbar="false">
       <view class="media-strip__track">
-        <button v-for="(mediaItem, index) in carouselMedia" :key="`strip-${index}`" :class="['media-strip__item', activeImageIndex === index && 'is-active']" @tap.stop="setActiveImage(index)">
+        <button v-for="(mediaItem, index) in carouselMedia" :key="`strip-${index}`" :class="['media-strip__item', activeImageIndex === index && 'is-active']" @tap.stop="mediaItem.kind === 'image' ? previewImage(mediaItem.url) : setActiveImage(index)">
           <image :src="mediaItem.kind === 'image' ? mediaItem.url : (mediaItem.item.thumbnail || mediaItem.item.url)" mode="aspectFill" class="media-strip__image" />
           <text v-if="mediaItem.kind === 'video'" class="media-strip__play">▶</text>
         </button>
@@ -300,6 +315,15 @@ onMounted(load);
     </view>
 
     <button v-if="detail?.panorama?.available" class="heritage-primary-button panorama" @tap="openPage(`/pages/panorama/index?id=${id}`)">查看 3D 全景</button>
+    <view v-if="previewImageIndex >= 0" class="image-preview-modal" @tap="closeImagePreview">
+      <swiper class="image-preview-modal__swiper" circular :current="previewImageIndex" @tap.stop="() => {}" @change="changePreviewImage">
+        <swiper-item v-for="(image, index) in galleryImages" :key="`preview-${image}-${index}`">
+          <image :src="image" mode="aspectFit" class="image-preview-modal__image" />
+        </swiper-item>
+      </swiper>
+      <button class="image-preview-modal__close" @tap.stop="closeImagePreview">×</button>
+      <text class="image-preview-modal__count">{{ previewImageIndex + 1 }} / {{ galleryImages.length }}</text>
+    </view>
     </template>
   </HeritageShell>
 </template>
@@ -316,6 +340,48 @@ onMounted(load);
   width: 100%;
   height: 100%;
   background: #69170d;
+}
+
+.image-preview-modal {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  background: rgba(0, 0, 0, .94);
+}
+
+.image-preview-modal__swiper,
+.image-preview-modal__image {
+  width: 100%;
+  height: 100%;
+}
+
+.image-preview-modal__close {
+  position: absolute;
+  z-index: 2;
+  top: calc(env(safe-area-inset-top) + 22rpx);
+  right: 24rpx;
+  display: grid;
+  place-items: center;
+  width: 62rpx;
+  height: 62rpx;
+  margin: 0;
+  padding: 0;
+  border: 1rpx solid rgba(255, 255, 255, .55);
+  border-radius: 50%;
+  color: #fff;
+  background: rgba(0, 0, 0, .34);
+  font-size: 48rpx;
+  line-height: 1;
+}
+
+.image-preview-modal__count {
+  position: absolute;
+  right: 0;
+  bottom: calc(env(safe-area-inset-bottom) + 30rpx);
+  left: 0;
+  color: rgba(255, 255, 255, .82);
+  font-size: 25rpx;
+  text-align: center;
 }
 
 .media-strip {
