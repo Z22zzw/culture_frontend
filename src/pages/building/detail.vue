@@ -23,6 +23,7 @@ const activeImageIndex = ref(0);
 const playingVideoID = ref<number>();
 const activeVideoSize = ref({ width: 0, height: 0 });
 const previewImageIndex = ref(-1);
+const previewImageScale = ref(1);
 
 const tabs = [
   { key: "display", label: "数字展示" },
@@ -46,6 +47,7 @@ const loadTab = async () => {
   playingVideoID.value = undefined;
   activeVideoSize.value = { width: 0, height: 0 };
   previewImageIndex.value = -1;
+  previewImageScale.value = 1;
   if (activeTab.value === "archive") {
     const [historyData, resourceData] = await Promise.all([cultureApi.getBuildingHistory(id.value), cultureApi.getBuildingResources(id.value)]);
     history.value = historyData;
@@ -102,15 +104,24 @@ const setActiveImage = (index: number) => {
 
 const previewImage = (url: string) => {
   const index = galleryImages.value.indexOf(url);
-  if (index >= 0) previewImageIndex.value = index;
+  if (index >= 0) {
+    previewImageIndex.value = index;
+    previewImageScale.value = 1;
+  }
 };
 
 const closeImagePreview = () => {
   previewImageIndex.value = -1;
+  previewImageScale.value = 1;
 };
 
 const changePreviewImage = (event: Event) => {
   previewImageIndex.value = Number((event as unknown as { detail?: { current?: number } }).detail?.current || 0);
+  previewImageScale.value = 1;
+};
+
+const togglePreviewImageScale = () => {
+  previewImageScale.value = previewImageScale.value === 1 ? 2 : 1;
 };
 
 const videoPlayerStyle = computed(() => {
@@ -316,9 +327,9 @@ onMounted(load);
 
     <button v-if="detail?.panorama?.available" class="heritage-primary-button panorama" @tap="openPage(`/pages/panorama/index?id=${id}`)">查看 3D 全景</button>
     <view v-if="previewImageIndex >= 0" class="image-preview-modal" @tap="closeImagePreview">
-      <swiper class="image-preview-modal__swiper" circular :current="previewImageIndex" @tap.stop="() => {}" @change="changePreviewImage">
+      <swiper class="image-preview-modal__swiper" circular :current="previewImageIndex" @change="changePreviewImage">
         <swiper-item v-for="(image, index) in galleryImages" :key="`preview-${image}-${index}`">
-          <image :src="image" mode="aspectFit" class="image-preview-modal__image" />
+          <image :src="image" mode="aspectFit" :style="{ transform: `scale(${previewImageScale})` }" class="image-preview-modal__image" @tap.stop="() => {}" @dbltap.stop="togglePreviewImageScale" />
         </swiper-item>
       </swiper>
       <button class="image-preview-modal__close" @tap.stop="closeImagePreview">×</button>
@@ -346,13 +357,15 @@ onMounted(load);
   position: fixed;
   z-index: 1000;
   inset: 0;
-  background: rgba(0, 0, 0, .94);
+  background: rgba(12, 15, 18, .62);
+  backdrop-filter: blur(12rpx);
 }
 
 .image-preview-modal__swiper,
 .image-preview-modal__image {
   width: 100%;
   height: 100%;
+  transition: transform .22s ease;
 }
 
 .image-preview-modal__close {
