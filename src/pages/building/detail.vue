@@ -327,7 +327,7 @@ onMounted(load);
 
     <button v-if="detail?.panorama?.available" class="heritage-primary-button panorama" @tap="openPage(`/pages/panorama/index?id=${id}`)">查看 3D 全景</button>
     <view v-if="previewImageIndex >= 0" class="image-preview-modal" @tap="closeImagePreview">
-      <swiper class="image-preview-modal__swiper" circular :current="previewImageIndex" @change="changePreviewImage">
+      <swiper class="image-preview-modal__swiper" circular :current="previewImageIndex" @tap="closeImagePreview" @change="changePreviewImage">
         <swiper-item v-for="(image, index) in galleryImages" :key="`preview-${image}-${index}`">
           <image :src="image" mode="aspectFit" :style="{ transform: `scale(${previewImageScale})` }" class="image-preview-modal__image" @tap.stop="() => {}" @dbltap.stop="togglePreviewImageScale" />
         </swiper-item>
