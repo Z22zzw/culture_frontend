@@ -212,7 +212,7 @@ onMounted(load);
 </script>
 
 <template>
-  <HeritageShell title="建筑详情" active-tab="building" show-back fixed-back compact :background-variant="activeTab === 'restoration' ? 'sun' : 'plain'">
+  <HeritageShell title="建筑详情" active-tab="building" show-back fixed-back compact :overlay-active="previewImageIndex >= 0" :background-variant="activeTab === 'restoration' ? 'sun' : 'plain'">
     <HeritageState v-if="loading" type="loading" title="正在读取建筑详情" description="正在加载建筑资料、图片和数字档案。" />
 
     <template v-else>
@@ -324,7 +324,11 @@ onMounted(load);
     <view v-if="previewImageIndex >= 0" class="image-preview-modal">
       <view class="image-preview-modal__backdrop" @tap="closeImagePreview" @click="closeImagePreview" />
       <view class="image-preview-modal__content" @tap.stop @click.stop>
-        <image :src="galleryImages[previewImageIndex]" mode="aspectFit" :style="{ transform: `scale(${previewImageScale})` }" class="image-preview-modal__image" @dbltap.stop="togglePreviewImageScale" @dblclick.stop="togglePreviewImageScale" />
+        <movable-area class="image-preview-modal__zoom-area">
+          <movable-view class="image-preview-modal__zoom-view" direction="all" scale :scale-min="1" :scale-max="4" :scale-value="previewImageScale">
+            <image :src="galleryImages[previewImageIndex]" mode="aspectFit" class="image-preview-modal__image" @dbltap.stop="togglePreviewImageScale" @dblclick.stop="togglePreviewImageScale" />
+          </movable-view>
+        </movable-area>
       </view>
       <view class="image-preview-modal__close" role="button" aria-label="关闭图片预览" @tap.stop="closeImagePreview" @click.stop="closeImagePreview">×</view>
       <text class="image-preview-modal__count">{{ previewImageIndex + 1 }} / {{ galleryImages.length }}</text>
@@ -373,9 +377,19 @@ onMounted(load);
   overflow: hidden;
 }
 
+.image-preview-modal__zoom-area,
+.image-preview-modal__zoom-view,
 .image-preview-modal__image {
   width: 100%;
   height: 100%;
+}
+
+.image-preview-modal__zoom-area,
+.image-preview-modal__zoom-view {
+  background: transparent;
+}
+
+.image-preview-modal__image {
   transition: transform .22s ease;
 }
 

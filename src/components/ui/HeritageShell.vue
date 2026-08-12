@@ -17,6 +17,7 @@ const props = withDefaults(
     deferBackground?: boolean;
     backgroundReady?: boolean;
     backgroundVariant?: "auto" | "home" | "sun" | "plain";
+    overlayActive?: boolean;
   }>(),
   {
     subtitle: "",
@@ -29,6 +30,7 @@ const props = withDefaults(
     deferBackground: false,
     backgroundReady: true,
     backgroundVariant: "auto",
+    overlayActive: false,
   },
 );
 
@@ -126,7 +128,7 @@ onMounted(readNavMetrics);
 </script>
 
 <template>
-  <view :class="['heritage-shell', compact && 'is-compact', homeBackground && 'is-home-bg', (!deferBackground || backgroundReady) && 'is-bg-ready']" :style="shellStyle">
+  <view :class="['heritage-shell', compact && 'is-compact', homeBackground && 'is-home-bg', overlayActive && 'has-overlay', (!deferBackground || backgroundReady) && 'is-bg-ready']" :style="shellStyle">
     <image v-if="!deferBackground || backgroundReady" class="heritage-shell__bg" :src="backgroundSrc" mode="aspectFill" />
     <view class="heritage-shell__tone" />
     <view class="heritage-shell__hero">
@@ -284,5 +286,14 @@ onMounted(readNavMetrics);
 
 .heritage-shell__content.has-tabbar {
   padding-bottom: calc(132rpx + env(safe-area-inset-bottom));
+}
+
+.heritage-shell.has-overlay .heritage-shell__hero {
+  z-index: 0;
+  pointer-events: none;
+}
+
+.heritage-shell.has-overlay .heritage-shell__content {
+  z-index: 200;
 }
 </style>
