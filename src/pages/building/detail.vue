@@ -20,7 +20,7 @@ const resourceRequests = ref<ResourceAccessRequest[]>([]);
 const favorited = ref(false);
 const loading = ref(false);
 const activeImageIndex = ref(0);
-const activeVideo = ref<BuildingMedia>();
+const playingVideoID = ref<number>();
 const activeVideoSize = ref({ width: 0, height: 0 });
 
 const tabs = [
@@ -42,7 +42,7 @@ const loadTab = async () => {
   media.value = mediaData;
   richText.value = richTextData?.content || "暂无栏目说明，正在持续补充建筑资料。";
   activeImageIndex.value = 0;
-  activeVideo.value = undefined;
+  playingVideoID.value = undefined;
   activeVideoSize.value = { width: 0, height: 0 };
   if (activeTab.value === "archive") {
     const [historyData, resourceData] = await Promise.all([cultureApi.getBuildingHistory(id.value), cultureApi.getBuildingResources(id.value)]);
@@ -82,6 +82,11 @@ const galleryImages = computed(() => {
 
 const videoMedia = computed(() => media.value.filter((item) => item.type === "video"));
 
+const carouselMedia = computed(() => [
+  ...galleryImages.value.map((url) => ({ kind: "image" as const, url })),
+  ...videoMedia.value.map((item) => ({ kind: "video" as const, item })),
+]);
+
 const regionAddress = computed(() => [detail.value?.province, detail.value?.city, detail.value?.district].filter(Boolean).join(" · "));
 
 const switchTab = async (key: string) => {
@@ -94,14 +99,23 @@ const setActiveImage = (index: number) => {
 };
 
 const videoPlayerStyle = computed(() => {
-  const width = activeVideoSize.value.width || activeVideo.value?.width || 0;
-  const height = activeVideoSize.value.height || activeVideo.value?.height || 0;
+  const activeVideo = videoMedia.value.find((item) => item.id === playingVideoID.value);
+  const width = activeVideoSize.value.width || activeVideo?.width || 0;
+  const height = activeVideoSize.value.height || activeVideo?.height || 0;
   if (width > 0 && height > 0) return { aspectRatio: `${width} / ${height}` };
-  return { aspectRatio: activeVideo.value?.orientation === "portrait" ? "9 / 16" : "16 / 9" };
+  return { aspectRatio: activeVideo?.orientation === "portrait" ? "9 / 16" : "16 / 9" };
+});
+
+const carouselStyle = computed(() => {
+  const activeVideo = videoMedia.value.find((item) => item.id === playingVideoID.value);
+  const width = activeVideoSize.value.width || activeVideo?.width || 0;
+  const height = activeVideoSize.value.height || activeVideo?.height || 0;
+  if (!width || !height) return {};
+  return { height: `${Math.max(360, Math.min(1040, Math.round(710 * height / width)))}rpx` };
 });
 
 const openVideo = (item: BuildingMedia) => {
-  activeVideo.value = item;
+  playingVideoID.value = item.id;
   activeVideoSize.value = { width: item.width || 0, height: item.height || 0 };
 };
 
@@ -113,9 +127,10 @@ const updateVideoSize = (event: Event) => {
 };
 
 const requestVideoFullscreen = () => {
-  if (!activeVideo.value) return;
+  const activeVideo = videoMedia.value.find((item) => item.id === playingVideoID.value);
+  if (!activeVideo) return;
   uni.createVideoContext("building-inline-video").requestFullScreen({
-    direction: activeVideoSize.value.height > activeVideoSize.value.width || activeVideo.value.orientation === "portrait" ? 0 : 90,
+    direction: activeVideoSize.value.height > activeVideoSize.value.width || activeVideo.orientation === "portrait" ? 0 : 90,
   });
 };
 
@@ -180,21 +195,37 @@ onMounted(load);
     <HeritageState v-if="loading" type="loading" title="正在读取建筑详情" description="正在加载建筑资料、图片和数字档案。" />
 
     <template v-else>
-    <swiper class="media-swiper" circular indicator-dots :current="activeImageIndex" @change="handleImageChange">
-      <swiper-item v-for="(image, index) in galleryImages" :key="`${image}-${index}`">
-        <image :src="image" mode="aspectFill" class="media-image" />
+    <swiper class="media-swiper" :style="carouselStyle" circular indicator-dots :current="activeImageIndex" @change="handleImageChange">
+      <swiper-item v-for="(mediaItem, index) in carouselMedia" :key="mediaItem.kind === 'image' ? `${mediaItem.url}-${index}` : `video-${mediaItem.item.id}`">
+        <image v-if="mediaItem.kind === 'image'" :src="mediaItem.url" mode="aspectFill" class="media-image" />
+        <view v-else class="carousel-video">
+          <video
+            v-if="playingVideoID === mediaItem.item.id"
+            id="building-inline-video"
+            :src="mediaItem.item.url"
+            :poster="mediaItem.item.thumbnail || ''"
+            :style="videoPlayerStyle"
+            class="carousel-video__player"
+            controls
+            autoplay
+            show-fullscreen-btn
+            @loadedmetadata="updateVideoSize"
+          />
+          <button v-else class="carousel-video__cover" @tap="openVideo(mediaItem.item)">
+            <image :src="mediaItem.item.thumbnail || mediaItem.item.url" mode="aspectFill" class="carousel-video__image" />
+            <view class="carousel-video__shade" />
+            <view class="carousel-video__play">▶</view>
+          </button>
+          <button v-if="playingVideoID === mediaItem.item.id" class="carousel-video__fullscreen" @tap="requestVideoFullscreen">全屏播放</button>
+        </view>
       </swiper-item>
     </swiper>
     <scroll-view class="media-strip" scroll-x :show-scrollbar="false">
       <view class="media-strip__track">
-        <image
-          v-for="(image, index) in galleryImages"
-          :key="`strip-${image}-${index}`"
-          :src="image"
-          mode="aspectFill"
-          :class="['media-strip__image', activeImageIndex === index && 'is-active']"
-          @tap.stop="setActiveImage(index)"
-        />
+        <button v-for="(mediaItem, index) in carouselMedia" :key="`strip-${index}`" :class="['media-strip__item', activeImageIndex === index && 'is-active']" @tap.stop="setActiveImage(index)">
+          <image :src="mediaItem.kind === 'image' ? mediaItem.url : (mediaItem.item.thumbnail || mediaItem.item.url)" mode="aspectFill" class="media-strip__image" />
+          <text v-if="mediaItem.kind === 'video'" class="media-strip__play">▶</text>
+        </button>
       </view>
     </scroll-view>
 
@@ -220,48 +251,6 @@ onMounted(load);
     <view v-if="activeTab === 'display'" class="content-card heritage-card">
       <text class="section-title">建筑记录摘要</text>
       <text class="body">{{ richText }}</text>
-      <scroll-view class="thumb-row" scroll-x :show-scrollbar="false">
-        <view class="thumb-track">
-          <image
-            v-for="(image, index) in galleryImages"
-            :key="`thumb-${index}`"
-            :src="image"
-            mode="aspectFill"
-            :class="['thumb', activeImageIndex === index && 'is-active']"
-            @tap.stop="setActiveImage(index)"
-          />
-        </view>
-      </scroll-view>
-      <view v-if="videoMedia.length" class="video-list">
-        <text class="section-title">建筑影片</text>
-        <button v-for="item in videoMedia" :key="item.id" class="video-card" @tap="openVideo(item)">
-          <image :src="item.thumbnail || item.url" mode="aspectFill" class="video-card__thumb" />
-          <view class="video-card__shade" />
-          <view class="video-card__copy">
-            <text class="video-card__play">▶</text>
-            <text>{{ item.title || '播放建筑影片' }}</text>
-            <text class="video-card__meta">{{ item.orientation === 'portrait' ? '竖屏沉浸播放' : '横屏 16:9 播放' }}</text>
-          </view>
-        </button>
-        <view v-if="activeVideo" class="inline-video-player">
-          <view class="inline-video-player__head">
-            <text>{{ activeVideo.title || '建筑影片' }}</text>
-            <button class="inline-video-player__close" @tap="activeVideo = undefined">收起</button>
-          </view>
-          <video
-            id="building-inline-video"
-            :src="activeVideo.url"
-            :poster="activeVideo.thumbnail || ''"
-            :style="videoPlayerStyle"
-            class="inline-video-player__video"
-            controls
-            autoplay
-            show-fullscreen-btn
-            @loadedmetadata="updateVideoSize"
-          />
-          <button class="inline-video-player__fullscreen" @tap="requestVideoFullscreen">全屏播放</button>
-        </view>
-      </view>
     </view>
 
     <view v-if="activeTab === 'archive'" class="content-card heritage-card">
@@ -343,6 +332,18 @@ onMounted(load);
   padding-right: 8rpx;
 }
 
+.media-strip__item {
+  position: relative;
+  flex: 0 0 auto;
+  width: 178rpx;
+  height: 104rpx;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  border-radius: 6rpx;
+  background: #69170d;
+}
+
 .media-strip__image {
   width: 178rpx;
   height: 104rpx;
@@ -350,92 +351,78 @@ onMounted(load);
   background: #69170d;
 }
 
-.media-strip__image.is-active,
-.thumb.is-active {
+.media-strip__item.is-active {
   box-shadow: inset 0 0 0 5rpx #bd3325, 0 6rpx 14rpx rgba(114, 29, 19, 0.2);
 }
 
-.video-list {
-  display: grid;
-  gap: 14rpx;
-  margin-top: 22rpx;
-}
-
-.video-card {
+.media-strip__play {
   position: relative;
-  width: 100%;
-  height: 280rpx;
-  overflow: hidden;
-  padding: 0;
-  border: 0;
-  border-radius: 10rpx;
+  top: -75rpx;
+  display: grid;
+  place-items: center;
+  width: 34rpx;
+  height: 34rpx;
+  margin: auto;
+  border-radius: 50%;
   color: #fff;
-  text-align: left;
-  background: #101010;
+  background: rgba(0, 0, 0, .62);
+  font-size: 16rpx;
 }
 
-.video-card__thumb,
-.video-card__shade {
+.carousel-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: #000;
+}
+
+.carousel-video__cover,
+.carousel-video__image,
+.carousel-video__shade,
+.carousel-video__player {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
 }
 
-.video-card__shade { background: linear-gradient(0deg, rgba(0, 0, 0, .7), rgba(0, 0, 0, .06)); }
-
-.video-card__copy {
-  position: absolute;
-  right: 20rpx;
-  bottom: 18rpx;
-  left: 20rpx;
-  display: grid;
-  gap: 4rpx;
-  font-size: 28rpx;
-}
-
-.video-card__play { font-size: 42rpx; }
-.video-card__meta { color: rgba(255, 255, 255, .78); font-size: 22rpx; }
-
-.inline-video-player {
-  overflow: hidden;
-  border: 1rpx solid rgba(112, 39, 23, .18);
-  border-radius: 10rpx;
-  background: #101010;
-}
-
-.inline-video-player__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16rpx;
-  padding: 16rpx 18rpx;
-  color: #fff7e8;
-  font-size: 26rpx;
-}
-
-.inline-video-player__close,
-.inline-video-player__fullscreen {
-  margin: 0;
-  border: 1rpx solid rgba(255, 255, 255, .5);
-  border-radius: 7rpx;
-  color: #fff;
-  background: transparent;
-  font-size: 22rpx;
-  line-height: 1.8;
-}
-
-.inline-video-player__video {
-  display: block;
-  width: 100%;
-  max-height: 1040rpx;
+.carousel-video__cover {
+  padding: 0;
+  border: 0;
   background: #000;
 }
 
-.inline-video-player__fullscreen {
-  display: block;
-  width: calc(100% - 36rpx);
-  margin: 16rpx 18rpx 18rpx;
+.carousel-video__shade { background: rgba(0, 0, 0, .28); }
+
+.carousel-video__play {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  top: 50%;
+  left: 50%;
+  width: 94rpx;
+  height: 94rpx;
+  transform: translate(-50%, -50%);
+  border: 2rpx solid rgba(255, 255, 255, .9);
+  border-radius: 50%;
+  color: #fff;
+  background: rgba(0, 0, 0, .48);
+  font-size: 40rpx;
+}
+
+.carousel-video__fullscreen {
+  position: absolute;
+  right: 18rpx;
+  bottom: 18rpx;
+  z-index: 2;
+  margin: 0;
+  padding: 8rpx 15rpx;
+  border: 1rpx solid rgba(255, 255, 255, .65);
+  border-radius: 7rpx;
+  color: #fff;
+  background: rgba(0, 0, 0, .48);
+  font-size: 22rpx;
 }
 
 .summary,
