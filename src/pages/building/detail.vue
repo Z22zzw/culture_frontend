@@ -24,6 +24,7 @@ const playingVideoID = ref<number>();
 const activeVideoSize = ref({ width: 0, height: 0 });
 const previewImageIndex = ref(-1);
 const previewImageScale = ref(1);
+const cachedPreviewImages = ref<Record<string, string>>({});
 
 const tabs = [
   { key: "display", label: "数字展示" },
@@ -103,11 +104,25 @@ const setActiveImage = (index: number) => {
 };
 
 const previewImage = (url: string) => {
-  const index = galleryImages.value.indexOf(url);
-  if (index >= 0) {
-    previewImageIndex.value = index;
-    previewImageScale.value = 1;
-  }
+  const urls = galleryImages.value.map((image) => cachedPreviewImages.value[image] || image);
+  uni.previewImage({
+    current: cachedPreviewImages.value[url] || url,
+    urls,
+  });
+};
+
+const cachePreviewImages = async () => {
+  const entries = await Promise.all(galleryImages.value.map(async (url) => {
+    try {
+      const result = await new Promise<UniApp.GetImageInfoSuccessData>((resolve, reject) => {
+        uni.getImageInfo({ src: url, success: resolve, fail: reject });
+      });
+      return [url, result.path] as const;
+    } catch {
+      return [url, url] as const;
+    }
+  }));
+  cachedPreviewImages.value = Object.fromEntries(entries);
 };
 
 const closeImagePreview = () => {
@@ -208,7 +223,10 @@ const handleResourceAction = (resource: BuildingResource) => {
   applyResource(resource);
 };
 
-onMounted(load);
+onMounted(async () => {
+  await load();
+  void cachePreviewImages();
+});
 </script>
 
 <template>
@@ -243,7 +261,7 @@ onMounted(load);
     </swiper>
     <scroll-view class="media-strip" scroll-x :show-scrollbar="false">
       <view class="media-strip__track">
-        <button v-for="(mediaItem, index) in carouselMedia" :key="`strip-${index}`" :class="['media-strip__item', activeImageIndex === index && 'is-active']" @tap.stop="mediaItem.kind === 'image' ? previewImage(mediaItem.url) : setActiveImage(index)">
+        <button v-for="(mediaItem, index) in carouselMedia" :key="`strip-${index}`" :class="['media-strip__item', activeImageIndex === index && 'is-active']" @tap.stop="setActiveImage(index)">
           <image :src="mediaItem.kind === 'image' ? mediaItem.url : (mediaItem.item.thumbnail || mediaItem.item.url)" mode="aspectFill" class="media-strip__image" />
           <text v-if="mediaItem.kind === 'video'" class="media-strip__play">▶</text>
         </button>
@@ -279,8 +297,6 @@ onMounted(load);
       <text class="body">{{ richText }}</text>
       <view class="resource-list">
         <view v-for="resource in resources" :key="resource.id" :class="['resource-card', resource.permission === 'locked' && 'is-locked']">
-          <image v-if="resource.thumbnail" :src="resource.thumbnail" mode="aspectFill" class="resource-thumb" />
-          <view v-else class="resource-thumb resource-thumb--empty">{{ resource.format }}</view>
           <view class="resource-main">
             <view class="resource-head">
               <text class="resource-name">{{ resource.name }}</text>
@@ -314,10 +330,6 @@ onMounted(load);
     <view v-if="activeTab === 'restoration'" class="content-card heritage-card">
       <text class="section-title">修复观察</text>
       <text class="body">{{ richText }}</text>
-      <view class="restore-compare">
-        <image :src="galleryImages[0]" mode="aspectFill" />
-        <image :src="galleryImages[1] || galleryImages[0]" mode="aspectFill" />
-      </view>
     </view>
 
     <button v-if="detail?.panorama?.available" class="heritage-primary-button panorama" @tap="openPage(`/pages/panorama/index?id=${id}`)">查看 3D 全景</button>
@@ -599,39 +611,6 @@ onMounted(load);
   margin-top: 16rpx;
 }
 
-.thumb-row,
-.restore-compare {
-  margin-top: 20rpx;
-}
-
-.thumb-row {
-  width: 100%;
-  overflow: hidden;
-  white-space: nowrap;
-}
-
-.thumb,
-.restore-compare image {
-  height: 112rpx;
-  border-radius: 6rpx;
-  background: #69170d;
-}
-
-.thumb {
-  width: 184rpx;
-}
-
-.restore-compare {
-  display: grid;
-  gap: 14rpx;
-  grid-template-columns: 1fr 1fr;
-}
-
-.restore-compare image {
-  width: 100%;
-  height: 220rpx;
-}
-
 .timeline-item {
   position: relative;
   padding: 18rpx 0 18rpx 34rpx;
@@ -646,8 +625,7 @@ onMounted(load);
 
 .resource-card {
   display: grid;
-  grid-template-columns: 154rpx minmax(0, 1fr);
-  gap: 18rpx;
+  gap: 0;
   padding: 18rpx;
   border: 1rpx solid rgba(115, 54, 35, 0.13);
   border-radius: 10rpx;
@@ -657,22 +635,6 @@ onMounted(load);
 
 .resource-card.is-locked {
   background: rgba(245, 234, 219, 0.76);
-}
-
-.resource-thumb {
-  width: 154rpx;
-  height: 154rpx;
-  border-radius: 8rpx;
-  background: #6b1c12;
-}
-
-.resource-thumb--empty {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #fff6e9;
-  font-size: 28rpx;
-  font-weight: 800;
 }
 
 .resource-main {
