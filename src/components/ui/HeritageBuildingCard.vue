@@ -37,7 +37,7 @@ const openDetail = () => {
       </view>
       <view class="heritage-building-card__tags">
         <text v-for="type in item.types" :key="type" class="heritage-tag">{{ displayType(type) }}</text>
-      <text v-if="item.era" class="heritage-tag">{{ item.era }}</text>
+      <text v-if="item.eraTag" class="heritage-tag">{{ item.eraTag }}</text>
       </view>
       <text v-if="region" class="heritage-building-card__meta">{{ region }}</text>
       <text class="heritage-building-card__meta">{{ item.address }}</text>

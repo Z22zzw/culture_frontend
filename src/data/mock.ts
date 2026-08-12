@@ -101,7 +101,7 @@ export const buildings: BuildingDetail[] = [
     types: ["cultural"],
     era: "清末民初",
     year: 1877,
-    eraTag: "清",
+    eraTag: "近现代",
     protectionLevel: "city",
     province: "湖北省",
     city: "武汉市",

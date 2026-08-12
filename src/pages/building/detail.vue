@@ -187,7 +187,7 @@ onMounted(load);
           <text class="name">{{ detail?.name || '历史建筑' }}</text>
           <view class="tag-row">
             <text class="heritage-tag" v-for="type in detail?.types || []" :key="type">{{ type === 'cultural' ? '文保和优秀建筑' : '优秀历史建筑' }}</text>
-            <text v-if="detail?.era" class="heritage-tag">{{ detail.era }}</text>
+            <text v-if="detail?.eraTag" class="heritage-tag">{{ detail.eraTag }}</text>
           </view>
         </view>
         <text :class="['favorite', favorited && 'is-on']" @tap="toggleFavorite">{{ favorited ? '♥' : '♡' }}</text>
