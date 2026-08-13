@@ -1,5 +1,5 @@
-// AI 助手大图由 OSS 提供，避免占用小程序主包与本地资源配额。
-const AI_ASSET_BASE = "https://wenbaojianzhu.oss-cn-hangzhou.aliyuncs.com/admin/2026/08/ai";
+// AI 助手大图由私有 OSS 提供，签名后直连对象存储。
+const AI_ASSET_BASE = "https://www.hanjiakeji.cn/api/v1/static-assets/admin/2026/08/ai";
 
 export const aiAssets = {
   welcome: `${AI_ASSET_BASE}/yishi_welcome.png`,

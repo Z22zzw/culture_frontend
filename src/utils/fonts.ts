@@ -1,6 +1,6 @@
 const FONT_FAMILY = "FengYaSong";
 const REMOTE_FONT_URL = import.meta.env.VITE_FENGYASONG_FONT_URL || "";
-const OSS_FONT_SOURCE = 'url("https://wenbaojianzhu.oss-cn-hangzhou.aliyuncs.com/admin/2026/08/miniapp/static/fonts/maoken-fengyasong.ttf")';
+const OSS_FONT_SOURCE = 'url("https://www.hanjiakeji.cn/api/v1/static-assets/admin/2026/08/miniapp/static/fonts/maoken-fengyasong.ttf")';
 
 let loading: Promise<boolean> | null = null;
 
