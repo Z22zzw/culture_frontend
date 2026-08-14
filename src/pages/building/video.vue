@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { onLoad } from "@dcloudio/uni-app";
+import { onLoad, onShareAppMessage, onShareTimeline } from "@dcloudio/uni-app";
 import HeritageShell from "@/components/ui/HeritageShell.vue";
+import { APP_SHARE_TITLE, SHARE_COVER_IMAGE } from "@/utils/share";
 
 const url = ref("");
 const thumbnail = ref("");
@@ -25,6 +26,9 @@ const requestFullscreen = () => {
   // requestFullScreen 必须由用户手势触发；竖屏保持 0，横屏按常见视频方向 90。
   uni.createVideoContext("building-video").requestFullScreen({ direction: isPortrait.value ? 0 : 90 });
 };
+
+onShareAppMessage(() => ({ title: title.value || APP_SHARE_TITLE, path: "/pages/home/index", imageUrl: SHARE_COVER_IMAGE }));
+onShareTimeline(() => ({ title: title.value || APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVER_IMAGE }));
 </script>
 
 <template>

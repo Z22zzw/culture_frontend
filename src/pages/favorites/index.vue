@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { onShareAppMessage, onShareTimeline } from "@dcloudio/uni-app";
+import { APP_SHARE_TITLE, SHARE_COVER_IMAGE } from "@/utils/share";
 import { ref } from "vue";
 import { onShow } from "@dcloudio/uni-app";
 import HeritageBuildingCard from "@/components/ui/HeritageBuildingCard.vue";
@@ -42,6 +44,8 @@ onShow(loadFavorites);
 const removeFavorite = async (type: FavoriteTab, id: number) => {
   try { await cultureApi.removeFavorite(type, id); await loadFavorites(); uni.showToast({ title: "已取消收藏", icon: "none" }); } catch (error) { uni.showToast({ title: error instanceof Error ? error.message : "操作失败", icon: "none" }); }
 };
+onShareAppMessage(() => ({ title: APP_SHARE_TITLE, path: "/pages/home/index", imageUrl: SHARE_COVER_IMAGE }));
+onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVER_IMAGE }));
 </script>
 
 <template>

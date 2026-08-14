@@ -4,6 +4,8 @@
 			"path": "pages/home/index",
 			"style": {
 				"navigationStyle": "custom",
+				"enableShareAppMessage": true,
+				"enableShareTimeline": true,
 				"navigationBarTitleText": "文保建筑"
 			}
 		},
@@ -11,6 +13,8 @@
 			"path": "pages/building/list",
 			"style": {
 				"navigationStyle": "custom",
+				"enableShareAppMessage": true,
+				"enableShareTimeline": true,
 				"navigationBarTitleText": "建筑"
 			}
 		},
@@ -18,6 +22,8 @@
 			"path": "pages/building/detail",
 			"style": {
 				"navigationStyle": "custom",
+				"enableShareAppMessage": true,
+				"enableShareTimeline": true,
 				"navigationBarTitleText": "建筑详情"
 			}
 		},
@@ -25,6 +31,8 @@
 			"path": "pages/building/video",
 			"style": {
 				"navigationStyle": "custom",
+				"enableShareAppMessage": true,
+				"enableShareTimeline": true,
 				"navigationBarTitleText": "建筑视频"
 			}
 		},
@@ -32,6 +40,8 @@
 			"path": "pages/mall/index",
 			"style": {
 				"navigationStyle": "custom",
+				"enableShareAppMessage": true,
+				"enableShareTimeline": true,
 				"navigationBarTitleText": "商城"
 			}
 		},
@@ -39,6 +49,8 @@
 			"path": "pages/mall/detail",
 			"style": {
 				"navigationStyle": "custom",
+				"enableShareAppMessage": true,
+				"enableShareTimeline": true,
 				"navigationBarTitleText": "商品详情"
 			}
 		},
@@ -46,6 +58,8 @@
 			"path": "pages/forum/index",
 			"style": {
 				"navigationStyle": "custom",
+				"enableShareAppMessage": true,
+				"enableShareTimeline": true,
 				"navigationBarTitleText": "留言板"
 			}
 		},
@@ -53,6 +67,8 @@
 			"path": "pages/forum/detail",
 			"style": {
 				"navigationStyle": "custom",
+				"enableShareAppMessage": true,
+				"enableShareTimeline": true,
 				"navigationBarTitleText": "帖子详情"
 			}
 		},
@@ -60,6 +76,8 @@
 			"path": "pages/forum/create",
 			"style": {
 				"navigationStyle": "custom",
+				"enableShareAppMessage": true,
+				"enableShareTimeline": true,
 				"navigationBarTitleText": "发布帖子"
 			}
 		},
@@ -67,6 +85,8 @@
 			"path": "pages/mine/index",
 			"style": {
 				"navigationStyle": "custom",
+				"enableShareAppMessage": true,
+				"enableShareTimeline": true,
 				"navigationBarTitleText": "我的"
 			}
 		},
@@ -74,6 +94,8 @@
 			"path": "pages/orders/index",
 			"style": {
 				"navigationStyle": "custom",
+				"enableShareAppMessage": true,
+				"enableShareTimeline": true,
 				"navigationBarTitleText": "我的订单"
 			}
 		},
@@ -81,6 +103,8 @@
 			"path": "pages/profile/edit",
 			"style": {
 				"navigationStyle": "custom",
+				"enableShareAppMessage": true,
+				"enableShareTimeline": true,
 				"navigationBarTitleText": "编辑资料"
 			}
 		},
@@ -88,6 +112,8 @@
 			"path": "pages/favorites/index",
 			"style": {
 				"navigationStyle": "custom",
+				"enableShareAppMessage": true,
+				"enableShareTimeline": true,
 				"navigationBarTitleText": "我的收藏"
 			}
 		},
@@ -95,6 +121,8 @@
 			"path": "pages/feedback/index",
 			"style": {
 				"navigationStyle": "custom",
+				"enableShareAppMessage": true,
+				"enableShareTimeline": true,
 				"navigationBarTitleText": "意见反馈"
 			}
 		},
@@ -102,6 +130,8 @@
 			"path": "pages/messages/index",
 			"style": {
 				"navigationStyle": "custom",
+				"enableShareAppMessage": true,
+				"enableShareTimeline": true,
 				"navigationBarTitleText": "消息中心"
 			}
 		},
@@ -109,6 +139,8 @@
 			"path": "pages/info/data-trade",
 			"style": {
 				"navigationStyle": "custom",
+				"enableShareAppMessage": true,
+				"enableShareTimeline": true,
 				"navigationBarTitleText": "数据交易"
 			}
 		},
@@ -116,6 +148,8 @@
 			"path": "pages/info/regulation",
 			"style": {
 				"navigationStyle": "custom",
+				"enableShareAppMessage": true,
+				"enableShareTimeline": true,
 				"navigationBarTitleText": "数字监管"
 			}
 		},
@@ -123,6 +157,8 @@
 			"path": "pages/panorama/list",
 			"style": {
 				"navigationStyle": "custom",
+				"enableShareAppMessage": true,
+				"enableShareTimeline": true,
 				"navigationBarTitleText": "3D 全景列表"
 			}
 		},
@@ -130,34 +166,37 @@
 			"path": "pages/panorama/index",
 			"style": {
 				"navigationStyle": "custom",
+				"enableShareAppMessage": true,
+				"enableShareTimeline": true,
 				"navigationBarTitleText": "3D 全景"
 			}
 		},
 		{
 			"path": "pages/lantern-festival/index",
-			"style": {"navigationStyle": "custom", "navigationBarTitleText": "非遗灯会"}
+			"style": {"navigationStyle": "custom",
+				"enableShareAppMessage": true,
+				"enableShareTimeline": true, "navigationBarTitleText": "非遗灯会"}
 		},
 		{
 			"path": "pages/lantern-festival/detail",
-			"style": {"navigationStyle": "custom", "navigationBarTitleText": "灯会文章"}
-		},
-		{
-			"path": "pages/assistant/index",
-			"style": {
-				"navigationStyle": "custom",
-				"navigationBarTitleText": "有点意思助手"
-			}
+			"style": {"navigationStyle": "custom",
+				"enableShareAppMessage": true,
+				"enableShareTimeline": true, "navigationBarTitleText": "灯会文章"}
 		},
 		{
 			"path": "pages/privacy/index",
 			"style": {
 				"navigationStyle": "custom",
+				"enableShareAppMessage": true,
+				"enableShareTimeline": true,
 				"navigationBarTitleText": "隐私弹窗"
 			}
 		}
 	],
 	"globalStyle": {
 		"navigationStyle": "custom",
+				"enableShareAppMessage": true,
+				"enableShareTimeline": true,
 		"navigationBarTextStyle": "black",
 		"navigationBarTitleText": "文保建筑",
 		"navigationBarBackgroundColor": "#F4E8D7",

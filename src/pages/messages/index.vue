@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { onShareAppMessage, onShareTimeline } from "@dcloudio/uni-app";
+import { APP_SHARE_TITLE, SHARE_COVER_IMAGE } from "@/utils/share";
 import { onMounted, ref } from "vue";
 import HeritageShell from "@/components/ui/HeritageShell.vue";
 import HeritageState from "@/components/ui/HeritageState.vue";
@@ -37,6 +39,8 @@ const markAllRead = () => {
   list.value = list.value.map((item) => ({ ...item, isRead: true }));
   uni.showToast({ title: "已全部标记为已读", icon: "none" });
 };
+onShareAppMessage(() => ({ title: APP_SHARE_TITLE, path: "/pages/home/index", imageUrl: SHARE_COVER_IMAGE }));
+onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVER_IMAGE }));
 </script>
 
 <template>

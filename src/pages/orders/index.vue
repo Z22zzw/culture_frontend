@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { onShareAppMessage, onShareTimeline } from "@dcloudio/uni-app";
+import { APP_SHARE_TITLE, SHARE_COVER_IMAGE } from "@/utils/share";
 import { onMounted, ref } from "vue";
 import HeritageSegmented from "@/components/ui/HeritageSegmented.vue";
 import HeritageShell from "@/components/ui/HeritageShell.vue";
@@ -36,6 +38,8 @@ const cancelOrder = async (id: number) => {
 };
 
 onMounted(load);
+onShareAppMessage(() => ({ title: APP_SHARE_TITLE, path: "/pages/home/index", imageUrl: SHARE_COVER_IMAGE }));
+onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVER_IMAGE }));
 </script>
 
 <template>

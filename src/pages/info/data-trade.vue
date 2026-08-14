@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { onShareAppMessage, onShareTimeline } from "@dcloudio/uni-app";
+import { APP_SHARE_TITLE, SHARE_COVER_IMAGE } from "@/utils/share";
 import { ref } from "vue";
 import { onShow } from "@dcloudio/uni-app";
 import HeritageShell from "@/components/ui/HeritageShell.vue";
@@ -22,6 +24,8 @@ const consult = () => {
   load();
   uni.showToast({ title: "已记录授权咨询", icon: "none" });
 };
+onShareAppMessage(() => ({ title: APP_SHARE_TITLE, path: "/pages/home/index", imageUrl: SHARE_COVER_IMAGE }));
+onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVER_IMAGE }));
 </script>
 
 <template>

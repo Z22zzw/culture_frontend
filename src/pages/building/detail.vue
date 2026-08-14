@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
-import { onLoad } from "@dcloudio/uni-app";
+import { onLoad, onShareAppMessage, onShareTimeline } from "@dcloudio/uni-app";
 import HeritageSegmented from "@/components/ui/HeritageSegmented.vue";
 import HeritageShell from "@/components/ui/HeritageShell.vue";
 import HeritageState from "@/components/ui/HeritageState.vue";
@@ -8,6 +8,7 @@ import { cultureApi } from "@/api/culture";
 import type { BuildingDetail, BuildingHistory, BuildingMedia, BuildingResource, BuildingSection, ResourceAccessRequest } from "@/types/domain";
 import { normalizeBuildingSection, openPage } from "@/utils/navigation";
 import { addMockResourceAccessRequest, readMockResourceAccessRequests } from "@/utils/mockRuntime";
+import { APP_SHARE_TITLE, SHARE_COVER_IMAGE } from "@/utils/share";
 
 const id = ref(1);
 const activeTab = ref<BuildingSection>("display");
@@ -227,6 +228,11 @@ onMounted(async () => {
   await load();
   void cachePreviewImages();
 });
+
+const shareTitle = () => detail.value?.name || APP_SHARE_TITLE;
+const shareQuery = () => `id=${id.value}&tab=${activeTab.value}`;
+onShareAppMessage(() => ({ title: shareTitle(), path: `/pages/building/detail?${shareQuery()}`, imageUrl: SHARE_COVER_IMAGE }));
+onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHARE_COVER_IMAGE }));
 </script>
 
 <template>

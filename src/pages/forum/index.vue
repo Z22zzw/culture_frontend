@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { onShareAppMessage, onShareTimeline } from "@dcloudio/uni-app";
+import { APP_SHARE_TITLE, SHARE_COVER_IMAGE } from "@/utils/share";
 import { computed } from "vue";
 import { onMounted, ref } from "vue";
 import HeritagePostCard from "@/components/ui/HeritagePostCard.vue";
@@ -70,6 +72,8 @@ const switchTopic = async (key: (typeof topics)[number]["key"]) => {
 };
 
 onMounted(load);
+onShareAppMessage(() => ({ title: APP_SHARE_TITLE, path: "/pages/home/index", imageUrl: SHARE_COVER_IMAGE }));
+onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVER_IMAGE }));
 </script>
 
 <template>

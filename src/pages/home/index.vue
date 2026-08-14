@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from "vue";
-import { onShow } from "@dcloudio/uni-app";
+import { onShareAppMessage, onShareTimeline, onShow } from "@dcloudio/uni-app";
 import HomeFeatureGrid from "@/components/home/HomeFeatureGrid.vue";
 import HomeHeroBanner from "@/components/home/HomeHeroBanner.vue";
 import HeritageBuildingCard from "@/components/ui/HeritageBuildingCard.vue";
@@ -12,6 +12,7 @@ import type { HomePayload } from "@/types/domain";
 import { homeFeatureImageSources } from "@/utils/homeAssets";
 import { preloadImages } from "@/utils/imagePreload";
 import { ossAsset } from "@/utils/ossAssets";
+import { APP_SHARE_TITLE, SHARE_COVER_IMAGE } from "@/utils/share";
 
 const payload = ref<HomePayload>(homePayload);
 const criticalReady = ref(false);
@@ -39,6 +40,9 @@ const loadHome = async () => {
 };
 
 onShow(loadHome);
+
+onShareAppMessage(() => ({ title: APP_SHARE_TITLE, path: "/pages/home/index", imageUrl: SHARE_COVER_IMAGE }));
+onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVER_IMAGE }));
 </script>
 
 <template>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
-import { onLoad } from "@dcloudio/uni-app";
+import { onLoad, onShareAppMessage, onShareTimeline } from "@dcloudio/uni-app";
 import HeritageAvatar from "@/components/ui/HeritageAvatar.vue";
 import HeritageShell from "@/components/ui/HeritageShell.vue";
 import { cultureApi } from "@/api/culture";
@@ -9,6 +9,7 @@ import { useAppStore } from "@/stores/app";
 import { uploadCommunityMedia, type SelectedMedia } from "@/utils/mediaUpload";
 import { formatDateTime } from "@/utils/format";
 import { openPage } from "@/utils/navigation";
+import { APP_SHARE_TITLE, SHARE_COVER_IMAGE } from "@/utils/share";
 
 const appStore = useAppStore();
 const id = ref(1001);
@@ -44,6 +45,11 @@ const sortReplies = (items: Reply[]) => {
 onLoad((query) => {
   id.value = Number(query?.id || 1001);
 });
+
+const shareTitle = () => post.value?.title || APP_SHARE_TITLE;
+const shareQuery = () => `id=${id.value}`;
+onShareAppMessage(() => ({ title: shareTitle(), path: `/pages/forum/detail?${shareQuery()}`, imageUrl: SHARE_COVER_IMAGE }));
+onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHARE_COVER_IMAGE }));
 
 onMounted(async () => {
   post.value = await cultureApi.getPostDetail(id.value);
