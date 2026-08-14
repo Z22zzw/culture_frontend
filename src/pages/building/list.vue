@@ -2,7 +2,7 @@
 import { onShareAppMessage, onShareTimeline } from "@dcloudio/uni-app";
 import { APP_SHARE_TITLE, SHARE_COVER_IMAGE } from "@/utils/share";
 import { computed, reactive, ref } from "vue";
-import { onLoad, onShow } from "@dcloudio/uni-app";
+import { onLoad, onReachBottom, onShow } from "@dcloudio/uni-app";
 import HeritageBuildingCard from "@/components/ui/HeritageBuildingCard.vue";
 import HeritageSearchBar from "@/components/ui/HeritageSearchBar.vue";
 import HeritageSegmented from "@/components/ui/HeritageSegmented.vue";
@@ -24,9 +24,12 @@ const filters = reactive({
 const regionCodes = ref(["", "", ""]);
 const list = ref<BuildingSummary[]>([]);
 const total = ref(0);
+const page = ref(1);
+const hasMore = ref(false);
 const filterOpen = ref(true);
 const sort = ref<"default" | "yearDesc" | "hot">("default");
 const loading = ref(false);
+const loadingMore = ref(false);
 const error = ref("");
 const activeSection = ref<BuildingSection>("display");
 
@@ -79,28 +82,46 @@ const setSection = (key: string) => {
   activeSection.value = normalizeBuildingSection(key);
 };
 
-const load = async () => {
-  loading.value = true;
-  error.value = "";
+const PAGE_SIZE = 20;
+
+const load = async (reset = true) => {
+  if (reset && loading.value) return;
+  if (!reset && (loading.value || loadingMore.value || !hasMore.value)) return;
+  const targetPage = reset ? 1 : page.value + 1;
+  if (reset) {
+    loading.value = true;
+    error.value = "";
+    list.value = [];
+    total.value = 0;
+    page.value = 1;
+    hasMore.value = false;
+  } else {
+    loadingMore.value = true;
+  }
   try {
     const params = {
       keyword: filters.keyword,
-      types: filters.types === "both" ? "" : filters.types,
+      types: filters.types === "both" ? "cultural,historic" : filters.types,
       eraTag: filters.eraTag,
       province: filters.province,
       city: filters.city,
       district: filters.district,
-      page: 1,
-      pageSize: 20,
+      page: targetPage,
+      pageSize: PAGE_SIZE,
     };
     const data = await cultureApi.getBuildings(params);
-    const filtered = filters.types === "both" ? data.list.filter((item) => item.types.length > 1) : data.list;
-    list.value = applySort(filtered);
-    total.value = list.value.length || data.total;
-  } catch {
-    error.value = "建筑数据暂时无法加载";
+    const existing = new Set(list.value.map((item) => item.id));
+    const next = reset ? data.list : data.list.filter((item) => !existing.has(item.id));
+    list.value = applySort(reset ? next : [...list.value, ...next]);
+    total.value = data.total;
+    page.value = targetPage;
+    hasMore.value = next.length > 0 && list.value.length < total.value;
+  } catch (err) {
+    if (reset) error.value = "建筑数据暂时无法加载";
+    else uni.showToast({ title: err instanceof Error ? err.message : "加载更多失败", icon: "none" });
   } finally {
-    loading.value = false;
+    if (reset) loading.value = false;
+    else loadingMore.value = false;
   }
 };
 
@@ -148,6 +169,7 @@ onLoad((query) => {
 });
 
 onShow(load);
+onReachBottom(() => load(false));
 onShareAppMessage(() => ({ title: APP_SHARE_TITLE, path: "/pages/building/list", imageUrl: SHARE_COVER_IMAGE }));
 onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVER_IMAGE }));
 </script>
@@ -191,7 +213,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
     </view>
 
     <view class="list-head">
-      <text>共 <text class="count">{{ total || 128 }}</text> 处历史建筑</text>
+      <text>共 <text class="count">{{ total }}</text> 处历史建筑</text>
       <button class="sort-button" @tap="cycleSort">{{ sortLabel() }} ↕</button>
     </view>
 
@@ -201,6 +223,8 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
     <view v-else class="building-list">
       <HeritageBuildingCard v-for="item in list" :key="item.id" :item="item" :section="activeSection" />
+      <view v-if="loadingMore" class="load-more">正在加载更多建筑…</view>
+      <view v-else-if="!hasMore" class="load-more">已加载全部建筑</view>
     </view>
   </HeritageShell>
 </template>
@@ -387,5 +411,12 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 .building-list {
   display: grid;
   gap: 18rpx;
+}
+
+.load-more {
+  padding: 24rpx 0 12rpx;
+  color: #8a796d;
+  font-size: 24rpx;
+  text-align: center;
 }
 </style>

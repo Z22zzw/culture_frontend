@@ -154,7 +154,7 @@ export const cultureApi = {
     const keyword = params.keyword?.trim();
     const filtered = buildings.filter((item) => {
       const keywordOk = !keyword || item.name.includes(keyword) || item.address.includes(keyword);
-      const typeOk = !params.types || item.types.includes(params.types);
+      const typeOk = !params.types || params.types.split(",").every((type) => item.types.includes(type));
       const levelOk = !params.protectionLevel || item.protectionLevel === params.protectionLevel;
       const eraOk = !params.eraTag || item.eraTag === params.eraTag;
       const provinceOk = !params.province || item.province === params.province;
