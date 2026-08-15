@@ -10,6 +10,7 @@ import { openPage } from "@/utils/navigation";
 const appStore = useAppStore();
 const agreed = ref(false);
 const fromLaunch = ref(false);
+const activeDocument = ref<"service" | "privacy" | "">("");
 const agreementVersion = computed(() => appStore.agreement?.version || "1.0.0");
 const agreementDate = computed(() => appStore.agreement?.effectiveAt?.slice(0, 10) || "2026-04-29");
 
@@ -19,6 +20,17 @@ const sections = [
   { title: "内容安全", icon: "审", content: "用户发布内容需遵守法律法规，并进入内容安全审核流程。" },
   { title: "数字资源合规", icon: "合", content: "BIM/CAD 等资源一期仅支持在线预览，不开放下载或转售。" },
 ];
+
+const documents = {
+  service: {
+    title: "用户服务协议",
+    content: "本小程序提供文保建筑展示、资料查询、社区互动等服务。使用社区发布、收藏、订单等功能前，您需要完成微信登录。我们会在实现服务所必需的范围内处理您的账号信息，并在法律法规要求的期限内保存相关记录。",
+  },
+  privacy: {
+    title: "隐私政策",
+    content: "为提供账号与资料编辑服务，我们会处理：微信登录凭证（用于完成登录并换取账号身份）、昵称与头像（用于账号展示和社区互动）、您主动提交的反馈和社区内容（用于回应、审核与展示）。昵称和头像仅在您登录并主动保存资料时提交；我们不会在未取得您同意前收集或更新这些信息。您可以在“我的—编辑资料”中更正昵称，或通过退出登录停止后续账号服务。",
+  },
+} as const;
 
 const accept = () => {
   if (!agreed.value) {
@@ -30,8 +42,7 @@ const accept = () => {
 };
 
 const reject = () => {
-  appStore.agreementVisible = false;
-  openPage(fromLaunch.value ? "/pages/home/index" : "/pages/mine/index");
+  appStore.rejectAgreement();
 };
 
 onLoad((query) => {
@@ -57,6 +68,17 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
             <text class="section-content">{{ item.content }}</text>
           </view>
         </view>
+      </view>
+
+      <view class="document-actions">
+        <button class="document-link" @tap.stop="activeDocument = 'service'">查看用户服务协议</button>
+        <button class="document-link" @tap.stop="activeDocument = 'privacy'">查看隐私政策</button>
+      </view>
+
+      <view v-if="activeDocument" class="document-card">
+        <text class="document-card__title">{{ documents[activeDocument].title }}</text>
+        <text class="document-card__content">{{ documents[activeDocument].content }}</text>
+        <text class="document-card__close" @tap="activeDocument = ''">收起</text>
       </view>
 
       <view class="check-row" @tap="agreed = !agreed">
@@ -178,6 +200,57 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   margin-top: 26rpx;
   color: #4e4038;
   font-size: 25rpx;
+}
+
+.document-actions {
+  display: flex;
+  gap: 16rpx;
+  margin-top: 24rpx;
+}
+
+.document-link {
+  flex: 1;
+  padding: 14rpx 10rpx;
+  border: 1rpx solid rgba(189, 51, 37, 0.26);
+  border-radius: 8rpx;
+  color: #bd3325;
+  background: rgba(255, 247, 235, 0.62);
+  font-size: 24rpx;
+  font-weight: 800;
+}
+
+.document-card {
+  margin-top: 18rpx;
+  padding: 22rpx;
+  border: 1rpx solid rgba(189, 51, 37, 0.24);
+  border-radius: 8rpx;
+  background: rgba(255, 247, 235, 0.82);
+}
+
+.document-card__title,
+.document-card__content,
+.document-card__close {
+  display: block;
+}
+
+.document-card__title {
+  color: #5d160c;
+  font-size: 29rpx;
+  font-weight: 800;
+}
+
+.document-card__content {
+  margin-top: 12rpx;
+  color: #4e4038;
+  font-size: 24rpx;
+  line-height: 1.65;
+}
+
+.document-card__close {
+  margin-top: 16rpx;
+  color: #bd3325;
+  font-size: 24rpx;
+  font-weight: 800;
 }
 
 .radio {

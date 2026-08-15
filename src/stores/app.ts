@@ -67,6 +67,10 @@ export const useAppStore = defineStore("app", {
       return false;
     },
     async loginWithWeChat() {
+      if (this.agreementVisible) {
+        uni.showToast({ title: "请先阅读并同意用户协议和隐私政策", icon: "none" });
+        return false;
+      }
       if (uni.getSystemInfoSync().uniPlatform !== "mp-weixin") {
         const result = await cultureApi.wxLogin("__h5_test_login__");
         uni.setStorageSync("token", result.token);
@@ -85,6 +89,10 @@ export const useAppStore = defineStore("app", {
       writeStoredUser(this.user);
     },
     async updateProfile(input: Pick<UserProfile, "nickname" | "avatar">) {
+      if (this.agreementVisible) {
+        uni.showToast({ title: "请先阅读并同意用户协议和隐私政策", icon: "none" });
+        return;
+      }
       if (!this.user) return;
       await cultureApi.updateMe({ nickname: input.nickname.trim(), avatar: input.avatar });
       await this.refreshMe();
