@@ -40,6 +40,11 @@ const typeOptions = [
   { label: "优秀历史", value: "historic" },
   { label: "双重身份", value: "both" },
 ];
+const typeApiValues: Record<string, string> = {
+  cultural: "文保建筑",
+  historic: "武汉市优秀历史建筑",
+  both: "文保建筑,武汉市优秀历史建筑",
+};
 const eraOptions = [
   { label: "全部", value: "" },
   { label: "近现代", value: "近现代" },
@@ -102,7 +107,7 @@ const load = async (reset = true) => {
   try {
     const params = {
       keyword: filters.keyword,
-      types: filters.types === "both" ? "cultural,historic" : filters.types,
+      types: typeApiValues[filters.types] || "",
       eraTag: filters.eraTag,
       province: filters.province,
       city: filters.city,
@@ -182,7 +187,13 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
 <template>
   <HeritageShell title="建筑" subtitle="寻找城市文脉" active-tab="building">
-    <HeritageSearchBar v-model="filters.keyword" placeholder="搜索建筑名称" button-text="筛选" @search="load" @action="filterOpen = !filterOpen" />
+    <HeritageSearchBar
+      v-model="filters.keyword"
+      placeholder="搜索建筑名称"
+      button-text="筛选"
+      @search="load"
+      @action="filterOpen ? load() : (filterOpen = true)"
+    />
 
     <view class="section-context heritage-card">
       <view class="section-context__head">
