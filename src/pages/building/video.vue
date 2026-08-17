@@ -39,7 +39,7 @@ onShareTimeline(() => ({ title: title.value || APP_SHARE_TITLE, query: "", image
         :src="url"
         :poster="thumbnail"
         :direction="isPortrait ? 0 : 90"
-        :object-fit="isPortrait ? 'cover' : 'contain'"
+        object-fit="contain"
         :class="['building-video', isPortrait && 'building-video--portrait']"
         controls
         autoplay

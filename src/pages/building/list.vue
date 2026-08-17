@@ -32,6 +32,7 @@ const loading = ref(false);
 const loadingMore = ref(false);
 const error = ref("");
 const activeSection = ref<BuildingSection>("display");
+let hasLoadedOnce = false;
 
 const typeOptions = [
   { label: "全部", value: "" },
@@ -168,7 +169,12 @@ onLoad((query) => {
   activeSection.value = normalizeBuildingSection(query?.section);
 });
 
-onShow(load);
+onShow(() => {
+  // Keep the existing page and its scroll position when returning from a detail page.
+  if (hasLoadedOnce) return;
+  hasLoadedOnce = true;
+  void load();
+});
 onReachBottom(() => load(false));
 onShareAppMessage(() => ({ title: APP_SHARE_TITLE, path: "/pages/building/list", imageUrl: SHARE_COVER_IMAGE }));
 onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVER_IMAGE }));

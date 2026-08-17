@@ -27,14 +27,20 @@ const fallbackBanner: HomeBanner = {
 const bannerList = computed(() => (props.banners.length ? props.banners : [fallbackBanner]));
 
 const targetOf = (banner: HomeBanner) => {
-  if (banner.linkType === "building") return `/pages/building/detail?id=${banner.linkValue || 1}&from=home`;
-  if (banner.linkType === "product") return `/pages/mall/detail?id=${banner.linkValue || 1}`;
+  const type = String(banner.linkType || "").toLowerCase();
+  const value = String(banner.linkValue || "").trim();
+  if (type === "building" && value) return `/pages/building/detail?id=${encodeURIComponent(value)}&from=home`;
+  if (type === "product" && value) return `/pages/mall/detail?id=${encodeURIComponent(value)}`;
   return "";
 };
 
 const openBanner = (banner: HomeBanner) => {
   const target = targetOf(banner);
-  if (target) openPage(target);
+  if (target) {
+    openPage(target);
+  } else if (banner.linkType !== "none") {
+    uni.showToast({ title: "该 Banner 尚未配置跳转目标", icon: "none" });
+  }
 };
 
 const handleChange = (event: { detail?: { current?: number } }) => {

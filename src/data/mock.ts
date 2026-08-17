@@ -359,7 +359,7 @@ export const products: ProductDetail[] = [
   },
   {
     id: 5,
-    type: "service",
+    type: "virtual",
     name: "江汉关与汉口近代建筑导览",
     price: 128,
     coverImage: wuhanImages.jianghan,
@@ -373,7 +373,7 @@ export const products: ProductDetail[] = [
   },
   {
     id: 6,
-    type: "service",
+    type: "virtual",
     name: "黄鹤楼夜色与长江文化导览",
     price: 168,
     coverImage: wuhanImages.yellowCrane,
@@ -387,7 +387,7 @@ export const products: ProductDetail[] = [
   },
   {
     id: 7,
-    type: "service",
+    type: "virtual",
     name: "珞珈山早期建筑研学预约",
     price: 198,
     coverImage: wuhanImages.whuAdmin,

@@ -225,8 +225,8 @@ export const addMockOrder = (input: { product: ProductDetail; skuName?: string; 
     },
     quantity,
     amount: input.product.price * quantity,
-    status: input.product.type === "service" ? "pending" : "reserved",
-    statusText: input.product.type === "service" ? "已登记预约" : "已登记提醒",
+    status: input.product.type === "virtual" ? "pending" : "reserved",
+    statusText: input.product.type === "virtual" ? "已登记数字商品" : "已登记商品提醒",
     createdAt: now(),
     skuName: input.skuName,
     serviceTime: input.serviceSlot?.slotStart,
@@ -234,7 +234,7 @@ export const addMockOrder = (input: { product: ProductDetail; skuName?: string; 
   writeList(ORDER_KEY, [order, ...readMockOrders()]);
   addMockMessage({
     type: "order",
-    title: input.product.type === "service" ? "导览预约已登记" : "商品提醒已登记",
+    title: input.product.type === "virtual" ? "数字商品已登记" : "商品提醒已登记",
     content: `${input.product.name} 已加入订单/预约列表。`,
     source: { type: "order", id: order.id },
   });

@@ -1,7 +1,7 @@
 export type BuildingSection = "display" | "archive" | "restoration";
 export type BuildingResourceKind = "cad" | "bim" | "image" | "report";
 export type BuildingResourcePermission = "preview" | "locked";
-export type ProductType = "physical" | "service";
+export type ProductType = "physical" | "virtual";
 export type FavoriteTargetType = "building" | "post" | "product";
 export type OrderStatus = "reserved" | "pending" | "cancelled";
 

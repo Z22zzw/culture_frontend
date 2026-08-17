@@ -20,11 +20,11 @@ withDefaults(
     <image :src="item.coverImage" mode="aspectFill" class="heritage-product-card__image" :lazy-load="lazyImage" />
     <view class="heritage-product-card__body">
       <view class="heritage-product-card__type-row">
-        <text class="heritage-tag">{{ item.type === 'service' ? '线下服务' : '文创商品' }}</text>
+        <text class="heritage-tag">{{ item.type === 'virtual' ? '虚拟商品' : '实体商品' }}</text>
         <text class="heritage-product-card__status">{{ item.purchasableHint || '可登记' }}</text>
       </view>
       <text class="heritage-product-card__name">{{ item.name }}</text>
-      <text class="heritage-product-card__source">{{ item.building?.name || (item.type === 'service' ? '历史街区研学' : '文保主题周边') }}</text>
+      <text class="heritage-product-card__source">{{ item.building?.name || (item.type === 'virtual' ? '数字文创内容' : '文保主题周边') }}</text>
       <view class="heritage-product-card__bottom">
         <text class="heritage-product-card__price">{{ item.price > 0 ? `¥${item.price}` : "查看详情" }}</text>
         <text class="heritage-product-card__more">查看</text>
@@ -43,7 +43,8 @@ withDefaults(
 }
 
 .heritage-product-card.is-compact {
-  min-width: 304rpx;
+  min-width: 0;
+  width: 100%;
 }
 
 .heritage-product-card__image {

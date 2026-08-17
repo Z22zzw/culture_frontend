@@ -9,7 +9,6 @@ import HeritageShell from "@/components/ui/HeritageShell.vue";
 import { cultureApi } from "@/api/culture";
 import { homePayload } from "@/data/mock";
 import type { HomePayload } from "@/types/domain";
-import { homeFeatureImageSources } from "@/utils/homeAssets";
 import { preloadImages } from "@/utils/imagePreload";
 import { ossAsset } from "@/utils/ossAssets";
 import { APP_SHARE_TITLE, SHARE_COVER_IMAGE } from "@/utils/share";
@@ -22,7 +21,6 @@ let preloadToken = 0;
 const homeCriticalImages = (data: HomePayload) => [
   ossAsset("psd/home/page-bg-home.jpg"),
   data.banners[0]?.image,
-  ...homeFeatureImageSources,
 ];
 
 const loadHome = async () => {
@@ -73,11 +71,11 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
         <text class="section-title">推荐商品</text>
         <text class="section-subtitle">文创周边与线下导览先看起来</text>
       </view>
-      <scroll-view class="product-scroll" scroll-x :show-scrollbar="false">
+      <view class="product-scroll">
         <view class="product-track">
           <HeritageProductCard v-for="item in payload.recommendProducts" :key="item.id" :item="item" compact lazy-image />
         </view>
-      </scroll-view>
+      </view>
     </view>
   </HeritageShell>
 </template>
@@ -177,13 +175,13 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
 .product-scroll {
   width: 100%;
-  overflow: hidden;
-  white-space: nowrap;
 }
 
 .product-track {
-  display: inline-flex;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 18rpx;
-  padding: 2rpx 6rpx 8rpx;
+  width: 100%;
+  padding: 2rpx 0 8rpx;
 }
 </style>

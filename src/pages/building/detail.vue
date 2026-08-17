@@ -25,7 +25,6 @@ const playingVideoID = ref<number>();
 const activeVideoSize = ref({ width: 0, height: 0 });
 const previewImageIndex = ref(-1);
 const previewImageScale = ref(1);
-const cachedPreviewImages = ref<Record<string, string>>({});
 
 const tabs = [
   { key: "display", label: "数字展示" },
@@ -105,25 +104,10 @@ const setActiveImage = (index: number) => {
 };
 
 const previewImage = (url: string) => {
-  const urls = galleryImages.value.map((image) => cachedPreviewImages.value[image] || image);
   uni.previewImage({
-    current: cachedPreviewImages.value[url] || url,
-    urls,
+    current: url,
+    urls: galleryImages.value,
   });
-};
-
-const cachePreviewImages = async () => {
-  const entries = await Promise.all(galleryImages.value.map(async (url) => {
-    try {
-      const result = await new Promise<UniApp.GetImageInfoSuccessData>((resolve, reject) => {
-        uni.getImageInfo({ src: url, success: resolve, fail: reject });
-      });
-      return [url, result.path] as const;
-    } catch {
-      return [url, url] as const;
-    }
-  }));
-  cachedPreviewImages.value = Object.fromEntries(entries);
 };
 
 const closeImagePreview = () => {
@@ -226,7 +210,6 @@ const handleResourceAction = (resource: BuildingResource) => {
 
 onMounted(async () => {
   await load();
-  void cachePreviewImages();
 });
 
 const shareTitle = () => detail.value?.name || APP_SHARE_TITLE;
@@ -253,6 +236,8 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
             class="carousel-video__player"
             controls
             autoplay
+            object-fit="contain"
+            enable-progress-gesture
             show-fullscreen-btn
             @loadedmetadata="updateVideoSize"
           />

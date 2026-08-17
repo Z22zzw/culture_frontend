@@ -198,7 +198,7 @@ export const cultureApi = {
       () => request({ url: `/buildings/${id}/resources`, method: "GET" }),
       resourcesByBuilding[id] || resourcesByBuilding[1],
     ),
-  getProducts: (type: "physical" | "service") =>
+  getProducts: (type: "physical" | "virtual") =>
     withMock<PageResult<ProductSummary>>(
       async () => {
         const data = await request<PageResult<ProductApiPayload>>({ url: "/products", method: "GET", data: { type } });

@@ -29,10 +29,6 @@ onMounted(async () => {
   favorited.value = Boolean(product.value.isFavorited);
   activeImageIndex.value = 0;
   selectedSku.value = product.value.skus?.[0]?.id;
-  if (product.value.type === "service") {
-    slots.value = await cultureApi.getServiceSlots(id.value);
-    selectedSlot.value = slots.value[0]?.id;
-  }
   loading.value = false;
 });
 
@@ -52,14 +48,9 @@ const handleImageChange = (event: { detail?: { current?: number } }) => {
 
 const submit = () => {
   if (!product.value) return;
-  if (product.value?.type === "service" && !selectedSlot.value) {
-    uni.showToast({ title: "请选择预约时段", icon: "none" });
-    return;
-  }
   const sku = product.value.skus?.find((item) => item.id === selectedSku.value);
-  const slot = slots.value.find((item) => item.id === selectedSlot.value);
-  addMockOrder({ product: product.value, skuName: sku?.skuName, serviceSlot: slot });
-  uni.showToast({ title: product.value.type === "service" ? "已登记预约" : "已登记提醒", icon: "success" });
+  addMockOrder({ product: product.value, skuName: sku?.skuName });
+  uni.showToast({ title: product.value.type === "virtual" ? "已登记数字商品" : "已登记商品提醒", icon: "success" });
   setTimeout(() => openPage("/pages/orders/index"), 500);
 };
 onShareAppMessage(() => ({ title: APP_SHARE_TITLE, path: "/pages/home/index", imageUrl: SHARE_COVER_IMAGE }));
@@ -95,7 +86,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
       </view>
       <view class="price-row">
         <text class="price">{{ product && product.price > 0 ? `¥${product.price}` : "商品展示" }}</text>
-        <text class="heritage-tag">{{ product?.type === 'service' ? '线下服务' : '实体商品' }}</text>
+        <text class="heritage-tag">{{ product?.type === 'virtual' ? '虚拟商品' : '实体商品' }}</text>
       </view>
       <text class="desc">{{ product?.description }}</text>
       <view v-if="product?.skus?.length" class="sku-list">
@@ -111,7 +102,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
       </view>
     </view>
     <view class="bottom-bar">
-      <button class="heritage-primary-button" @tap="submit">{{ product?.type === 'service' ? '登记预约' : '登记提醒' }}</button>
+      <button class="heritage-primary-button" @tap="submit">{{ product?.type === 'virtual' ? '登记数字商品' : '登记商品提醒' }}</button>
     </view>
     <view class="bottom-spacer" />
     </template>
