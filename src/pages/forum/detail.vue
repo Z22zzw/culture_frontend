@@ -6,7 +6,6 @@ import HeritageShell from "@/components/ui/HeritageShell.vue";
 import { cultureApi } from "@/api/culture";
 import type { PostSummary, Reply } from "@/types/domain";
 import { useAppStore } from "@/stores/app";
-import { uploadCommunityMedia, type SelectedMedia } from "@/utils/mediaUpload";
 import { formatDateTime } from "@/utils/format";
 import { openPage } from "@/utils/navigation";
 import { APP_SHARE_TITLE, SHARE_COVER_IMAGE } from "@/utils/share";
@@ -16,7 +15,6 @@ const id = ref(1001);
 const post = ref<PostSummary>();
 const replies = ref<Reply[]>([]);
 const comment = ref("");
-const commentMedia = ref<SelectedMedia[]>([]);
 const liked = ref(false);
 const favorited = ref(false);
 const replyTarget = ref<{ kind: "post" | "reply"; id: number; nickname: string; parentReplyId?: number } | null>(null);
@@ -119,29 +117,20 @@ const displayChildContent = (child: Reply, parent: Reply) => {
 const sendComment = async () => {
   if (!appStore.ensureLogin()) return;
   const value = comment.value.trim();
-  if (!value && !commentMedia.value.length) {
-    uni.showToast({ title: "请先写下回复内容或添加图片", icon: "none" });
+  if (!value) {
+    uni.showToast({ title: "请先写下回复内容", icon: "none" });
     return;
   }
-  const content = value || "分享图片记录";
   try {
-    uni.showLoading({ title: commentMedia.value.length ? "正在上传素材" : "正在发送" });
-    const mediaUrls = await uploadCommunityMedia(commentMedia.value, "reply");
-    const created = await cultureApi.createReply(id.value, { content, mediaUrls, parentReplyId: replyTarget.value?.kind === "reply" ? replyTarget.value.parentReplyId : undefined });
+    uni.showLoading({ title: "正在发送" });
+    const created = await cultureApi.createReply(id.value, { content: value, parentReplyId: replyTarget.value?.kind === "reply" ? replyTarget.value.parentReplyId : undefined });
     if (replyTarget.value?.kind === "reply" && replyTarget.value.parentReplyId) appendChildReply(replyTarget.value.parentReplyId, created); else replies.value = sortReplies([created, ...replies.value]);
     if (post.value) post.value.replyCount += 1;
-    comment.value = ""; commentMedia.value = []; clearReplyTarget();
+    comment.value = ""; clearReplyTarget();
     uni.showToast({ title: "回复已发布", icon: "success" });
   } catch (error) { uni.showToast({ title: error instanceof Error ? error.message : "回复失败", icon: "none" }); } finally { uni.hideLoading(); }
 };
 
-const addCommentImage = async () => {
-  uni.showToast({ title: "图片审核升级中，暂不支持回复图片", icon: "none" });
-};
-
-const removeCommentImage = (index: number) => {
-  commentMedia.value.splice(index, 1);
-};
 </script>
 
 <template>
@@ -192,11 +181,6 @@ const removeCommentImage = (index: number) => {
           <text class="more">•••</text>
         </view>
         <text class="content">{{ displayReplyContent(reply) }}</text>
-        <scroll-view v-if="reply.mediaUrls.length" class="reply-images" scroll-x :show-scrollbar="false">
-          <view class="reply-image-track">
-            <image v-for="(url, index) in reply.mediaUrls" :key="`${reply.id}-${url}-${index}`" :src="url" mode="aspectFill" class="reply-image" />
-          </view>
-        </scroll-view>
         <view class="reply-actions">
           <text @tap.stop="startReply(reply)">回复</text>
         </view>
@@ -205,11 +189,6 @@ const removeCommentImage = (index: number) => {
           <view class="child-main">
             <text class="name child-name">{{ child.user.nickname }}</text>
             <text class="content child-content">{{ displayChildContent(child, reply) }}</text>
-            <scroll-view v-if="child.mediaUrls.length" class="child-images" scroll-x :show-scrollbar="false">
-              <view class="child-image-track">
-                <image v-for="(url, index) in child.mediaUrls" :key="`${child.id}-${url}-${index}`" :src="url" mode="aspectFill" class="child-image" />
-              </view>
-            </scroll-view>
             <text class="child-reply" @tap.stop="startReply(child, reply)">回复</text>
           </view>
         </view>
@@ -224,22 +203,7 @@ const removeCommentImage = (index: number) => {
         <text>正在回复 @{{ replyTargetLabel }}</text>
         <text class="reply-target__cancel" @tap="clearReplyTarget">取消</text>
       </view>
-      <scroll-view v-if="commentMedia.length" class="comment-image-strip" scroll-x :show-scrollbar="false">
-        <view class="comment-image-track">
-          <view v-for="(item, index) in commentMedia" :key="`${item.preview}-${index}`" class="comment-image">
-            <video v-if="item.type === 'video'" :src="item.preview" muted />
-            <image v-else :src="item.preview" mode="aspectFill" />
-            <text @tap.stop="removeCommentImage(index)">×</text>
-          </view>
-        </view>
-      </scroll-view>
       <input v-model="comment" class="comment-input" :placeholder="commentPlaceholder" confirm-type="send" @confirm="sendComment" />
-      <button class="media-btn" @tap="addCommentImage">
-        <view class="image-icon">
-          <view class="image-icon__sun" />
-          <view class="image-icon__ridge" />
-        </view>
-      </button>
       <button class="send-btn" @tap="sendComment">{{ replyTarget ? '回复' : '发送' }}</button>
     </view>
   </HeritageShell>
@@ -376,26 +340,6 @@ const removeCommentImage = (index: number) => {
   padding-bottom: 250rpx;
 }
 
-.reply-images {
-  width: 100%;
-  margin-top: 16rpx;
-  overflow: hidden;
-  white-space: nowrap;
-}
-
-.reply-image-track {
-  display: inline-flex;
-  gap: 12rpx;
-  padding-right: 8rpx;
-}
-
-.reply-image {
-  width: 172rpx;
-  height: 124rpx;
-  border-radius: 6rpx;
-  background: #69170d;
-}
-
 .reply-actions {
   display: flex;
   justify-content: flex-end;
@@ -426,26 +370,6 @@ const removeCommentImage = (index: number) => {
   font-size: 24rpx;
 }
 
-.child-images {
-  width: 100%;
-  margin-top: 10rpx;
-  overflow: hidden;
-  white-space: nowrap;
-}
-
-.child-image-track {
-  display: inline-flex;
-  gap: 10rpx;
-  padding-right: 8rpx;
-}
-
-.child-image {
-  width: 132rpx;
-  height: 94rpx;
-  border-radius: 6rpx;
-  background: #69170d;
-}
-
 .child-reply {
   display: inline-block;
   margin-top: 8rpx;
@@ -471,52 +395,12 @@ const removeCommentImage = (index: number) => {
   bottom: calc(22rpx + env(safe-area-inset-bottom));
   z-index: 30;
   display: grid;
-  grid-template-columns: 1fr 74rpx 136rpx;
+  grid-template-columns: 1fr 136rpx;
   gap: 12rpx;
   padding: 14rpx;
   border-radius: 10rpx;
   background: rgba(255, 250, 242, 0.96);
   box-shadow: 0 8rpx 18rpx rgba(73, 42, 27, 0.08);
-}
-
-.comment-image-strip {
-  grid-column: 1 / -1;
-  width: 100%;
-  overflow: hidden;
-  white-space: nowrap;
-}
-
-.comment-image-track {
-  display: inline-flex;
-  gap: 10rpx;
-}
-
-.comment-image {
-  position: relative;
-  width: 104rpx;
-  height: 78rpx;
-  overflow: hidden;
-  border-radius: 6rpx;
-  background: #69170d;
-}
-
-.comment-image image {
-  width: 100%;
-  height: 100%;
-}
-
-.comment-image text {
-  position: absolute;
-  right: 4rpx;
-  top: 4rpx;
-  width: 28rpx;
-  height: 28rpx;
-  border-radius: 50%;
-  background: #fff8ef;
-  color: #4a231a;
-  text-align: center;
-  font-size: 22rpx;
-  line-height: 28rpx;
 }
 
 .reply-target {
@@ -536,7 +420,6 @@ const removeCommentImage = (index: number) => {
 }
 
 .comment-input,
-.media-btn,
 .send-btn {
   height: 64rpx;
   border-radius: 999rpx;
@@ -550,45 +433,8 @@ const removeCommentImage = (index: number) => {
   font-size: 26rpx;
 }
 
-.media-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #efe5db;
-}
-
-.media-btn::after,
 .send-btn::after {
   border: 0;
-}
-
-.image-icon {
-  position: relative;
-  width: 36rpx;
-  height: 30rpx;
-  border: 3rpx solid #8a3125;
-  border-radius: 6rpx;
-}
-
-.image-icon__sun {
-  position: absolute;
-  right: 5rpx;
-  top: 5rpx;
-  width: 7rpx;
-  height: 7rpx;
-  border-radius: 50%;
-  background: #8a3125;
-}
-
-.image-icon__ridge {
-  position: absolute;
-  left: 5rpx;
-  right: 5rpx;
-  bottom: 5rpx;
-  height: 10rpx;
-  border-radius: 2rpx;
-  background: linear-gradient(135deg, transparent 0 28%, #8a3125 29% 52%, transparent 53%),
-    linear-gradient(45deg, transparent 0 42%, #8a3125 43% 72%, transparent 73%);
 }
 
 .send-btn {

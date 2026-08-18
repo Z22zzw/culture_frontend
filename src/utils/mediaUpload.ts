@@ -9,9 +9,9 @@ export type SelectedMedia = {
   file?: Blob;
 };
 
-export async function chooseCommunityMedia(count: number): Promise<SelectedMedia[]> {
-  if (typeof document !== "undefined") return chooseH5Media(count);
-  const result = await (uni.chooseMedia({ count, mediaType: ["image", "video"] }) as unknown as Promise<{ tempFiles: Array<Record<string, unknown>> }>);
+export async function chooseCommunityMedia(count: number, allowedTypes: Array<"image" | "video"> = ["image", "video"]): Promise<SelectedMedia[]> {
+  if (typeof document !== "undefined") return chooseH5Media(count, allowedTypes);
+  const result = await (uni.chooseMedia({ count, mediaType: allowedTypes }) as unknown as Promise<{ tempFiles: Array<Record<string, unknown>> }>);
   return result.tempFiles.map((item, index) => {
     const path = String(item.tempFilePath || "");
     const type = item.fileType === "video" ? "video" : "image";
@@ -27,11 +27,13 @@ export async function chooseCommunityMedia(count: number): Promise<SelectedMedia
   });
 }
 
-function chooseH5Media(count: number): Promise<SelectedMedia[]> {
+function chooseH5Media(count: number, allowedTypes: Array<"image" | "video"> = ["image", "video"]): Promise<SelectedMedia[]> {
   return new Promise((resolve, reject) => {
     const input = document.createElement("input");
     input.type = "file";
-    input.accept = "image/jpeg,image/png,image/gif,image/webp,video/mp4,video/quicktime,video/webm";
+    input.accept = allowedTypes.includes("video")
+      ? "image/jpeg,image/png,image/gif,image/webp,video/mp4,video/quicktime,video/webm"
+      : "image/jpeg,image/png,image/gif,image/webp";
     input.multiple = count > 1;
     input.onchange = () => {
       const files = Array.from(input.files || []).slice(0, count);

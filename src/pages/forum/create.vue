@@ -6,7 +6,7 @@ import HeritageShell from "@/components/ui/HeritageShell.vue";
 import { cultureApi } from "@/api/culture";
 import type { BuildingSummary } from "@/types/domain";
 import { useAppStore } from "@/stores/app";
-import { uploadCommunityMedia, type SelectedMedia } from "@/utils/mediaUpload";
+import { chooseCommunityMedia, uploadCommunityMedia, type SelectedMedia } from "@/utils/mediaUpload";
 import { openPage } from "@/utils/navigation";
 
 const appStore = useAppStore();
@@ -53,7 +53,19 @@ const removeMedia = (index: number) => {
 };
 
 const addMedia = async () => {
-  uni.showToast({ title: "图片和视频审核升级中，暂不支持发布素材", icon: "none" });
+  const remainingCount = 9 - mediaItems.value.length;
+  if (remainingCount <= 0) {
+    uni.showToast({ title: "最多添加9张图片", icon: "none" });
+    return;
+  }
+  try {
+    const selected = await chooseCommunityMedia(remainingCount, ["image"]);
+    mediaItems.value.push(...selected.filter((item) => item.type === "image"));
+  } catch (error) {
+    if (error instanceof Error && error.message !== "未选择文件") {
+      uni.showToast({ title: error.message, icon: "none" });
+    }
+  }
 };
 
 const selectBuilding = (id: number) => {
@@ -77,7 +89,6 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 <template>
   <HeritageShell title="发布帖子" show-back no-tab-bar compact background-variant="plain">
     <template #hero-extra>
-      <button class="top-submit" :disabled="submitting" @tap="submit">发布</button>
     </template>
 
     <view class="publish-panel heritage-card">
@@ -116,16 +127,15 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
       </view>
 
       <view class="media-head">
-        <text class="media-title">图片 / 视频（{{ mediaItems.length }} / 9）</text>
-        <text class="media-hint">支持图片或视频，最多9个</text>
+        <text class="media-title">图片（{{ mediaItems.length }} / 9）</text>
+        <text class="media-hint">支持图片，最多9张</text>
       </view>
       <view class="media-grid">
         <view v-for="(item, index) in mediaItems" :key="`${item.preview}-${index}`" class="media-box">
-          <video v-if="item.type === 'video'" :src="item.preview" class="media-preview" muted />
-          <image v-else :src="item.preview" mode="aspectFill" class="media-preview" />
+          <image :src="item.preview" mode="aspectFill" class="media-preview" />
           <text @tap.stop="removeMedia(index)">×</text>
         </view>
-        <view class="media-add" @tap="addMedia"><text class="plus">＋</text><text>添加图片 / 视频</text></view>
+        <view class="media-add" @tap="addMedia"><text class="plus">＋</text><text>添加图片</text></view>
       </view>
 
       <view class="publish-rule">◷ 发布间隔超过60秒，内容提交后进入审核</view>
@@ -137,22 +147,6 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 </template>
 
 <style scoped lang="scss">
-.top-submit {
-  position: absolute;
-  right: 190rpx;
-  top: var(--shell-back-top, 44px);
-  z-index: 3;
-  width: 112rpx;
-  height: var(--shell-back-height, 32px);
-  min-height: 54rpx;
-  border-radius: 999rpx;
-  background: #bd3325;
-  color: #fff8ef;
-  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
-  font-size: 28rpx;
-  font-weight: 700;
-}
-
 .publish-panel {
   padding: 30rpx 34rpx;
 }

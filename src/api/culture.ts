@@ -65,6 +65,7 @@ type ProductApiPayload = {
   status: "on_sale" | "off_sale";
   purchasable?: boolean;
   description?: string;
+  images?: string[];
 };
 
 const normalizeProductSummary = (item: ProductApiPayload): ProductSummary => ({
@@ -83,7 +84,7 @@ const normalizeProductDetail = (item: ProductApiPayload): ProductDetail => {
   return {
     ...summary,
     description: item.description || "暂无商品介绍",
-    images: summary.coverImage ? [summary.coverImage] : [],
+    images: item.images?.length ? item.images : (summary.coverImage ? [summary.coverImage] : []),
   };
 };
 
@@ -221,7 +222,7 @@ export const cultureApi = {
   getPosts: (sort: "latest" | "hot", mine = false) => request<PageResult<PostSummary>>({ url: "/posts", method: "GET", data: { sort, ...(mine ? { mine: 1 } : {}) } }),
   createPost: (input: { title: string; content: string; buildingId: number; mediaUrls: string[] }) =>
     request<PostSummary>({ url: "/posts", method: "POST", data: input, header: { "X-Idempotency-Key": `${Date.now()}-${Math.random().toString(36).slice(2)}` } }),
-  createReply: (postId: number, input: { content: string; mediaUrls: string[]; parentReplyId?: number }) =>
+  createReply: (postId: number, input: { content: string; parentReplyId?: number }) =>
     request<Reply>({ url: `/posts/${postId}/replies`, method: "POST", data: input }),
   createFeedback: (input: { content: string; contact?: string; mediaUrls?: string[] }) =>
     request<{ id: number; content: string; status: string; createdAt: number }>({ url: "/feedback", method: "POST", data: input }),
