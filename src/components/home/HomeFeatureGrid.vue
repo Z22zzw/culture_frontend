@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import type { BuildingSection, HomeEntry } from "@/types/domain";
 import { openBuildingFeatureDetail, openPage } from "@/utils/navigation";
-import { ossAsset } from "@/utils/ossAssets";
+
+const localFeatureAsset = (name: string) => `/static/psd/home/features/normalized/${name}.png`;
 
 defineProps<{
   entries: HomeEntry[];
@@ -10,35 +11,35 @@ defineProps<{
 const featureMeta: Record<string, { subtitle: string; image: string }> = {
   display: {
     subtitle: "建筑数字展示",
-    image: ossAsset("psd/home/features/display.png"),
+    image: localFeatureAsset("display"),
   },
   archive: {
     subtitle: "档案资料查询",
-    image: ossAsset("psd/home/features/archive.png"),
+    image: localFeatureAsset("archive"),
   },
   restore: {
     subtitle: "修复记录追溯",
-    image: ossAsset("psd/home/features/restore.png"),
+    image: localFeatureAsset("restore"),
   },
   scene: {
     subtitle: "3D全景体验\n非遗灯会",
-    image: ossAsset("psd/home/features/scene.png"),
+    image: localFeatureAsset("scene"),
   },
   trade: {
     subtitle: "数据开放合作",
-    image: ossAsset("psd/home/features/trade.png"),
+    image: localFeatureAsset("trade"),
   },
   tourism: {
     subtitle: "文创周边\n研学服务",
-    image: ossAsset("psd/home/features/tourism.png"),
+    image: localFeatureAsset("tourism"),
   },
   feedback: {
     subtitle: "社区互动留言",
-    image: ossAsset("psd/home/features/feedback.png"),
+    image: localFeatureAsset("feedback"),
   },
   regulate: {
     subtitle: "合规说明与保障",
-    image: ossAsset("psd/home/features/regulate.png"),
+    image: localFeatureAsset("regulate"),
   },
 };
 
@@ -71,8 +72,8 @@ const openEntry = (entry: HomeEntry) => {
 
 <template>
   <view class="home-feature-grid heritage-card">
-    <view v-for="entry in entries" :key="entry.key" class="home-feature-grid__item" @tap="openEntry(entry)">
-      <image :src="featureMeta[entry.key]?.image" mode="aspectFit" class="home-feature-grid__icon" />
+    <view v-for="entry in entries" :key="entry.key" :class="['home-feature-grid__item', `is-${entry.key}`]" @tap="openEntry(entry)">
+      <image :id="`feature-icon-${entry.key}`" :src="featureMeta[entry.key]?.image" mode="aspectFit" class="home-feature-grid__icon" />
       <text class="home-feature-grid__title">{{ entry.title }}</text>
       <text class="home-feature-grid__hint">{{ featureMeta[entry.key]?.subtitle || '进入查看' }}</text>
     </view>
@@ -93,6 +94,7 @@ const openEntry = (entry: HomeEntry) => {
 }
 
 .home-feature-grid__item {
+  position: relative;
   min-width: 0;
   height: 256rpx;
   display: grid;
@@ -103,12 +105,28 @@ const openEntry = (entry: HomeEntry) => {
 }
 
 .home-feature-grid__icon {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 1;
   display: block;
-  width: 156rpx;
+  width: 136rpx;
   height: 138rpx;
+  transform: translateX(-50%);
 }
 
+// 八大入口独立尺寸：只调整对应 image，不影响 item、标题和副标题。
+#feature-icon-display { width: 136rpx; height: 138rpx;}
+#feature-icon-archive { width: 165rpx; height: 165rpx; top: -12rpx; }
+#feature-icon-restore { width: 150rpx; height: 144rpx; top:-2rpx}
+#feature-icon-scene { width: 150rpx; height: 144rpx; }
+#feature-icon-trade { width: 136rpx; height: 138rpx; }
+#feature-icon-tourism { width: 165rpx; height: 190rpx;top:-22rpx }
+#feature-icon-feedback { width: 150rpx; height: 144rpx; top:3rpx }
+#feature-icon-regulate { width: 135rpx; height: 144rpx; }
+
 .home-feature-grid__title {
+  grid-row: 2;
   align-self: start;
   margin-top: 10rpx;
   color: #5d160c;
@@ -121,6 +139,7 @@ const openEntry = (entry: HomeEntry) => {
 }
 
 .home-feature-grid__hint {
+  grid-row: 3;
   max-width: 158rpx;
   align-self: start;
   height: 56rpx;
