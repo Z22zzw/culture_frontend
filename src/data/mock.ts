@@ -35,7 +35,7 @@ export const mockAgreement: Agreement = {
   effectiveAt: "2026-04-29T00:00:00+08:00",
   summary: "本协议说明小程序的服务范围、用户内容规范、个人信息保护与数字资源合规边界。",
   content:
-    "欢迎使用文保建筑小程序。我们仅在提供服务所必需的范围内处理你的信息；用户发布内容需遵守法律法规并接受内容安全审核；BIM/CAD 等数字资源一期仅支持平台内预览，不提供下载或转售。",
+    "欢迎使用文保建筑小程序。我们仅在提供服务所必需的范围内处理你的信息；用户发布内容需遵守法律法规并接受内容安全审核；BIM/CAD 等数字资源当前支持在线预览，暂不提供下载或转售。",
 };
 
 export const mockFlags: FeatureFlags = {
@@ -304,7 +304,7 @@ export const products: ProductDetail[] = [
     price: 39,
     coverImage: wuhanImages.jianghanNight,
     images: gallery(wuhanImages.jianghanNight, wuhanImages.jianghan, wuhanImages.yellowCrane),
-    description: "以江汉关钟楼、沿江立面和汉口近代街区为主题的影像明信片。一期仅展示，暂不开放购买。",
+    description: "以江汉关钟楼、沿江立面和汉口近代街区为主题的影像明信片。目前暂未开放购买，欢迎先了解和收藏。",
     status: "on_sale",
     purchasable: false,
     purchasableHint: "可登记提醒",
@@ -428,7 +428,7 @@ export const homePayload: HomePayload = {
     { key: "scene", title: "场景活用", icon: "景", target: "/pages/panorama/index?id=1" },
     { key: "tourism", title: "文旅融合", icon: "旅", target: "/pages/mall/index" },
     { key: "feedback", title: "社区反馈", icon: "言", target: "/pages/forum/index" },
-    { key: "regulate", title: "数字监管", icon: "规", target: "/pages/info/regulation" },
+    { key: "regulate", title: "服务与安全", icon: "规", target: "/pages/info/regulation" },
   ],
   recommendBuildings: buildings,
   recommendProducts: products,

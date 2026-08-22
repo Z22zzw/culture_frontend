@@ -114,7 +114,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
     <view class="privacy-card heritage-card" @tap="openPage('/pages/privacy/index')">
       <text class="privacy-icon">盾</text>
       <view class="privacy-copy">
-        <text class="privacy-title">数字监管与隐私保护</text>
+        <text class="privacy-title">服务与隐私保护</text>
         <text class="privacy-text">合规说明与保障，守护文化遗产数字安全</text>
       </view>
       <text class="menu-arrow">协议版本 {{ agreementVersion }} ›</text>

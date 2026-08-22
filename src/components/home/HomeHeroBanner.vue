@@ -39,7 +39,7 @@ const openBanner = (banner: HomeBanner) => {
   if (target) {
     openPage(target);
   } else if (banner.linkType !== "none") {
-    uni.showToast({ title: "该 Banner 尚未配置跳转目标", icon: "none" });
+    uni.showToast({ title: "该内容暂时无法打开，敬请期待", icon: "none" });
   }
 };
 

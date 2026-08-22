@@ -31,9 +31,9 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 <template>
   <HeritageShell title="数据交易" show-back no-tab-bar compact>
     <view class="info-card heritage-card">
-      <text class="kicker">一期边界</text>
-      <text class="title">数字资源仅在线预览</text>
-      <text class="body">一期不开展数字资产在线交易。BIM/CAD、高清图等数字资源仅在建筑详情中按权限在线预览；付费、下载与授权通道需等待专项合规评审。</text>
+      <text class="kicker">服务范围</text>
+      <text class="title">数字资源在线预览</text>
+      <text class="body">当前支持在建筑详情中在线预览 BIM/CAD、高清图等数字资源，下载、付费和授权服务将在完善后开放。</text>
       <view class="grid">
         <view class="item">
           <text class="item-title">可做</text>

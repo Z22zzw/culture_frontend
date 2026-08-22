@@ -315,7 +315,7 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
         <text class="timeline-title">{{ item.title }}</text>
         <text class="body">{{ item.content }}</text>
       </view>
-      <view class="archive-file">CAD / BIM 资料一期仅在线预览，下载入口待合规评审后开放。</view>
+      <view class="archive-file">CAD / BIM 资料当前支持在线预览，下载服务暂未开放。</view>
     </view>
 
     <view v-if="activeTab === 'restoration'" class="content-card heritage-card">

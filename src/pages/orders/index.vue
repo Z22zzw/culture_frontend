@@ -46,7 +46,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   <HeritageShell title="我的订单" active-tab="mine" show-back compact>
     <view class="summary heritage-card">
       <text class="summary-title">订单与预约</text>
-      <text class="summary-body">一期不接入支付，商品购买、导览预约先以订单和提醒登记的方式闭环展示。</text>
+      <text class="summary-body">目前暂未开放在线支付，商品购买和导览预约可先登记，我们会在服务开放后及时通知你。</text>
     </view>
 
     <HeritageSegmented class="tabs" :items="tabs" :active="active" @change="switchTab" />

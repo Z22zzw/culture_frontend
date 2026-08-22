@@ -159,7 +159,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
         <view class="fallback-copy">
           <text class="title">{{ name || '全景资源' }}全景导览</text>
-          <text class="body">{{ activeScene?.subtitle }}。当前展示建筑图片、视角控制和热点说明；业务域名或真实全景素材配置完成后，会自动切换为 web-view。</text>
+          <text class="body">{{ activeScene?.subtitle }}。你可以浏览建筑图片、切换视角并查看热点说明，完整沉浸式体验即将开放。</text>
         </view>
       </view>
 

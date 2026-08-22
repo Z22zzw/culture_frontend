@@ -18,7 +18,7 @@ const sections = [
   { title: "服务说明", icon: "契", content: "本小程序为您提供文保建筑的数字展示、资料查询、场景体验、社区交流及周边产品服务等功能。" },
   { title: "隐私保护", icon: "盾", content: "我们仅在服务所需范围内处理个人信息，手机号等敏感信息会单独授权。" },
   { title: "内容安全", icon: "审", content: "用户发布内容需遵守法律法规，并进入内容安全审核流程。" },
-  { title: "数字资源合规", icon: "合", content: "BIM/CAD 等资源一期仅支持在线预览，不开放下载或转售。" },
+  { title: "数字资源使用", icon: "合", content: "BIM/CAD 等资源当前支持在线预览，暂不开放下载或转售。" },
 ];
 
 const documents = {

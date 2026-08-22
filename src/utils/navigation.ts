@@ -44,7 +44,7 @@ export const openPage = (url: string) => {
 
 export const openBuildingFeatureDetail = (buildingId: number | undefined, section: BuildingSection) => {
   if (!buildingId || !Number.isSafeInteger(buildingId) || buildingId < 1) {
-    uni.showToast({ title: "入口未配置建筑，请从建筑列表选择", icon: "none" });
+    uni.showToast({ title: "暂时没有可查看的建筑内容", icon: "none" });
     openPage(`/pages/building/list?section=${section}`);
     return;
   }

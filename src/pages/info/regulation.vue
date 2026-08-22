@@ -21,8 +21,8 @@ onShow(loadAudit);
 
 const items = computed(() => [
   { title: "协议版本治理", enabled: Boolean(appStore.agreement), desc: appStore.agreement?.version || "V1.0" },
-  { title: "功能开关控制", enabled: Boolean(appStore.features), desc: appStore.features?.shopPurchasable ? "商城购买已开" : "商城购买关闭" },
-  { title: "后台审计记录", enabled: auditRecords.value.length > 0, desc: `${auditRecords.value.length} 条留痕` },
+  { title: "平台服务状态", enabled: Boolean(appStore.features), desc: appStore.features?.shopPurchasable ? "商城服务可用" : "商城服务暂未开放" },
+  { title: "服务记录", enabled: auditRecords.value.length > 0, desc: `${auditRecords.value.length} 条记录` },
   { title: "内容安全审核", enabled: true, desc: "发布内容进入审核" },
 ]);
 
@@ -35,18 +35,18 @@ const metrics = computed(() => [
 const refresh = async () => {
   await appStore.bootstrap();
   loadAudit();
-  uni.showToast({ title: "监管配置已刷新", icon: "none" });
+  uni.showToast({ title: "服务状态已更新", icon: "none" });
 };
 onShareAppMessage(() => ({ title: APP_SHARE_TITLE, path: "/pages/home/index", imageUrl: SHARE_COVER_IMAGE }));
 onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVER_IMAGE }));
 </script>
 
 <template>
-  <HeritageShell title="数字监管" show-back no-tab-bar compact>
+  <HeritageShell title="服务与安全" show-back no-tab-bar compact>
     <view class="info-card heritage-card">
       <text class="kicker">合规能力</text>
       <text class="title">守住上线边界</text>
-      <text class="body">平台通过协议版本、功能开关、后台审计与内容安全审核控制上线边界。资源下载、BIM/CAD 预览和商城购买均以后端功能开关为准。</text>
+      <text class="body">我们通过隐私保护、内容审核和服务规范，保障你的使用安全。资源预览、下载和商城服务会根据实际开放情况逐步提供。</text>
 
       <view class="metric-grid">
         <view v-for="metric in metrics" :key="metric.label" class="metric">
@@ -64,7 +64,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
           </view>
         </view>
       </view>
-      <button class="heritage-primary-button refresh" @tap="refresh">刷新监管配置</button>
+      <button class="heritage-primary-button refresh" @tap="refresh">刷新服务状态</button>
     </view>
 
     <view class="audit-card heritage-card">
