@@ -10,6 +10,7 @@ import { openPage } from "@/utils/navigation";
 const appStore = useAppStore();
 const agreed = ref(false);
 const fromLaunch = ref(false);
+const from = ref("");
 const activeDocument = ref<"service" | "privacy" | "">("");
 const agreementVersion = computed(() => (appStore.agreement?.version || "1.0.0").replace(/^v/i, ""));
 const agreementDate = computed(() => appStore.agreement?.effectiveAt?.slice(0, 10) || "以当前生效日期为准");
@@ -32,7 +33,7 @@ const accept = () => {
     return;
   }
   appStore.acceptAgreement();
-  openPage("/pages/home/index");
+  openPage(from.value === "login" ? "/pages/mine/index" : "/pages/home/index");
 };
 
 const reject = () => {
@@ -41,6 +42,7 @@ const reject = () => {
 
 onLoad((query) => {
   fromLaunch.value = query?.from === "launch";
+  from.value = String(query?.from || "");
 });
 onShareAppMessage(() => ({ title: APP_SHARE_TITLE, path: "/pages/home/index", imageUrl: SHARE_COVER_IMAGE }));
 onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVER_IMAGE }));

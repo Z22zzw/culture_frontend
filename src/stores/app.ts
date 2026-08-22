@@ -1,6 +1,7 @@
 import { defineStore } from "pinia";
 import { cultureApi } from "@/api/culture";
 import type { Agreement, FeatureFlags, UserProfile } from "@/types/domain";
+import { openPage } from "@/utils/navigation";
 
 const USER_KEY = "userProfile";
 
@@ -64,12 +65,14 @@ export const useAppStore = defineStore("app", {
     },
     ensureLogin() {
       if (this.isLoggedIn) return true;
-      uni.showToast({ title: "请先在“我的”页面登录", icon: "none" });
+      uni.showToast({ title: "请先登录后再使用助手", icon: "none", duration: 900 });
+      setTimeout(() => openPage("/pages/mine/index?from=assistant"), 950);
       return false;
     },
     async loginWithWeChat() {
       if (this.agreementVisible) {
-        uni.showToast({ title: "请先阅读并同意用户协议和隐私政策", icon: "none" });
+        uni.showToast({ title: "请先阅读并同意用户协议和隐私政策", icon: "none", duration: 900 });
+        setTimeout(() => openPage("/pages/privacy/index?from=login"), 950);
         return false;
       }
       if (uni.getSystemInfoSync().uniPlatform !== "mp-weixin") {

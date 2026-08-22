@@ -106,7 +106,8 @@ const applyAvatar = async (data: ArrayBuffer | Blob, fileName: string, contentTy
 const handleChooseAvatar = async (event: { detail?: { avatarUrl?: string } }) => {
   const path = event.detail?.avatarUrl;
   if (!path) return;
-  const fs = (uni as unknown as { getFileSystemManager?: () => { readFile: (options: Record<string, unknown>) => void } }).getFileSystemManager?.();
+  const runtime = globalThis as unknown as { wx?: { getFileSystemManager?: () => { readFile: (options: Record<string, unknown>) => void } }; getFileSystemManager?: () => { readFile: (options: Record<string, unknown>) => void } };
+  const fs = runtime.wx?.getFileSystemManager?.() || runtime.getFileSystemManager?.();
   if (!fs) return uni.showToast({ title: "当前环境不支持头像选择", icon: "none" });
   fs.readFile({ filePath: path, success: (res: { data: ArrayBuffer }) => void applyAvatar(res.data, `avatar-${Date.now()}.jpg`, "image/jpeg"), fail: () => uni.showToast({ title: "读取头像失败，请重试", icon: "none" }) });
 };
@@ -121,7 +122,7 @@ const handlePhoneAuth = () => {
 };
 
 const handlePhoneNumber = async (event: { detail?: { code?: string; errMsg?: string } }) => {
-  const code = event.detail?.code;
+  const code = String(event.detail?.code || "").trim();
   if (!code) {
     uni.showToast({ title: event.detail?.errMsg?.includes("deny") ? "你已取消手机号授权" : "未获取到手机号授权凭证", icon: "none" });
     return;

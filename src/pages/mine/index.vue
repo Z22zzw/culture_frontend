@@ -8,8 +8,11 @@ import HeritageShell from "@/components/ui/HeritageShell.vue";
 import { cultureApi } from "@/api/culture";
 import { useAppStore } from "@/stores/app";
 import { openPage } from "@/utils/navigation";
+import { onLoad } from "@dcloudio/uni-app";
 
 const appStore = useAppStore();
+const from = ref("");
+onLoad((query) => { from.value = String(query?.from || ""); });
 const agreementVersion = computed(() => (appStore.agreement?.version || "1.0.0").replace(/^v/i, ""));
 const isH5Development = import.meta.env.DEV && uni.getSystemInfoSync().uniPlatform !== "mp-weixin";
 const loginStateText = computed(() => {
