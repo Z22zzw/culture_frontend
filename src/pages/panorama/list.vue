@@ -3,7 +3,6 @@ import { onShareAppMessage, onShareTimeline } from "@dcloudio/uni-app";
 import { APP_SHARE_TITLE, SHARE_COVER_IMAGE } from "@/utils/share";
 import { onMounted, ref } from "vue";
 import HeritageShell from "@/components/ui/HeritageShell.vue";
-import HeritageState from "@/components/ui/HeritageState.vue";
 import { request } from "@/api/request";
 import { openPage } from "@/utils/navigation";
 
@@ -11,6 +10,10 @@ interface PanoramaBuilding { id: number; name: string; address: string; coverIma
 const loading = ref(true);
 const list = ref<PanoramaBuilding[]>([]);
 const load = async () => { try { list.value = await request<PanoramaBuilding[]>({ url: "/panoramas", method: "GET" }); } finally { loading.value = false; } };
+const openPanorama = () => {
+  if (list.value[0]) return openPage(`/pages/panorama/index?id=${list.value[0].id}`);
+  openPage("/pages/building/list");
+};
 onMounted(load);
 onShareAppMessage(() => ({ title: APP_SHARE_TITLE, path: "/pages/home/index", imageUrl: SHARE_COVER_IMAGE }));
 onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVER_IMAGE }));
@@ -19,15 +22,14 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 <template>
   <HeritageShell title="3D全景和非遗灯会" active-tab="home" show-back compact>
     <view class="panorama-list-page">
-      <view class="intro heritage-card"><text class="eyebrow">PANORAMA &amp; LANTERN</text><text class="title">3D全景和非遗灯会</text><text class="desc">探索建筑空间，也可以阅读灯彩技艺与传统灯会的文化故事。</text></view>
-      <HeritageState v-if="loading" type="loading" title="正在加载全景建筑" description="请稍候" />
-      <view v-else class="list"><button v-for="item in list" :key="item.id" class="card heritage-card" @tap="openPage(`/pages/panorama/index?id=${item.id}`)"><image :src="item.thumbnail || item.coverImage" mode="aspectFill" /><view class="shade"/><view class="copy"><text class="play">360°</text><text class="name">{{ item.name }}</text><text class="address">{{ item.address }}</text></view></button></view>
-      <button class="lantern-entry heritage-card" @tap="openPage('/pages/lantern-festival/index')"><view class="lantern-entry-mark">灯</view><view><text class="lantern-entry-title">非遗灯会</text><text class="lantern-entry-desc">赏灯彩、读故事，了解传统灯会的技艺与习俗</text></view><text class="lantern-entry-arrow">›</text></button>
+      <view class="entry-grid">
+        <button class="entry-card panorama-entry" @tap="openPanorama"><view class="entry-icon">360°</view><view class="entry-copy"><text class="entry-title">3D全景</text><text class="entry-desc">进入建筑空间导览</text></view><text class="entry-arrow">›</text></button>
+        <button class="entry-card lantern-entry" @tap="openPage('/pages/lantern-festival/index')"><view class="entry-icon">灯</view><view class="entry-copy"><text class="entry-title">非遗灯会</text><text class="entry-desc">阅读灯彩技艺与文化故事</text></view><text class="entry-arrow">›</text></button>
+      </view>
     </view>
   </HeritageShell>
 </template>
 
 <style scoped lang="scss">
-.panorama-list-page{display:grid;gap:20rpx}.intro{display:grid;gap:10rpx}.eyebrow{color:#967341;font-size:21rpx;font-weight:700;letter-spacing:.12em}.title{color:#5d160c;font-family:FengYaSong,"KaiTi",serif;font-size:44rpx;font-weight:700}.desc{color:#6e6259;font-size:25rpx;line-height:1.65}.list{display:grid;gap:18rpx}.card{position:relative;width:100%;height:360rpx;overflow:hidden;padding:0;border:0;text-align:left;background:#2b211d}.card image,.shade{position:absolute;inset:0;width:100%;height:100%}.shade{background:linear-gradient(0deg,rgba(0,0,0,.72),rgba(0,0,0,.04) 65%)}.copy{position:absolute;right:24rpx;bottom:22rpx;left:24rpx;display:grid;gap:8rpx;color:#fff}.play{justify-self:start;padding:5rpx 12rpx;border:1rpx solid rgba(255,255,255,.7);border-radius:99rpx;font-size:21rpx}.name{font-size:34rpx;font-weight:700}.address{overflow:hidden;color:rgba(255,255,255,.8);font-size:22rpx;text-overflow:ellipsis;white-space:nowrap}
-.lantern-entry{display:flex;width:100%;align-items:center;gap:18rpx;padding:24rpx;border:0;border-radius:16rpx;background:linear-gradient(120deg,#701f16,#b94728);color:#fff8e8;text-align:left}.lantern-entry-mark{display:grid;width:76rpx;height:76rpx;flex:0 0 auto;place-items:center;border:1rpx solid rgba(255,255,255,.55);border-radius:50%;font-family:FengYaSong,"KaiTi",serif;font-size:38rpx}.lantern-entry-title,.lantern-entry-desc{display:block}.lantern-entry-title{font-family:FengYaSong,"KaiTi",serif;font-size:31rpx;font-weight:700}.lantern-entry-desc{margin-top:5rpx;font-size:21rpx;opacity:.84}.lantern-entry-arrow{margin-left:auto;font-size:52rpx;font-weight:200}
+.panorama-list-page{display:grid;gap:24rpx}.entry-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18rpx}.entry-card{display:flex;min-height:300rpx;flex-direction:column;align-items:flex-start;justify-content:flex-end;position:relative;width:100%;padding:28rpx;border:0;border-radius:18rpx;overflow:hidden;color:#fff8e8;text-align:left;box-shadow:0 12rpx 24rpx rgba(67,30,20,.14)}.panorama-entry{background:linear-gradient(145deg,#214f50,#152e38 72%,#0f2029)}.lantern-entry{background:linear-gradient(145deg,#9a3422,#641916 72%,#43110e)}.entry-icon{display:grid;width:84rpx;height:84rpx;place-items:center;margin-bottom:auto;border:1rpx solid rgba(255,255,255,.58);border-radius:50%;font-family:FengYaSong,"KaiTi",serif;font-size:30rpx;font-weight:700}.entry-copy{display:grid;gap:8rpx}.entry-title{font-family:FengYaSong,"KaiTi",serif;font-size:38rpx;font-weight:700}.entry-desc{font-size:22rpx;opacity:.84}.entry-arrow{position:absolute;right:24rpx;bottom:22rpx;font-size:52rpx;font-weight:200;opacity:.82}
 </style>
