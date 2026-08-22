@@ -1,22 +1,21 @@
 <script setup lang="ts">
 import { computed, nextTick, ref } from "vue";
-import { onUnload } from "@dcloudio/uni-app";
+import { onBackPress, onUnload } from "@dcloudio/uni-app";
 import HeritageShell from "@/components/ui/HeritageShell.vue";
 import { cultureApi } from "@/api/culture";
 import { useAppStore } from "@/stores/app";
-import { goBackOrHome } from "@/utils/navigation";
 import { aiAssets } from "@/utils/aiAssets";
+import { openPage } from "@/utils/navigation";
 
 type Message = { role: "user" | "assistant"; content: string };
 const appStore = useAppStore();
 const messages = ref<Message[]>([]);
-const showWelcome = ref(true);
 const input = ref("");
 const sending = ref(false);
 const scrollInto = ref("");
 const suggestions = computed(() => messages.value.length ? ["推荐附近建筑", "最近有什么活动？"] : ["推荐附近建筑", "平台有哪些功能？", "最近有什么活动？"]);
 
-const beginChat = () => { showWelcome.value = false; };
+const goHome = () => openPage("/pages/home/index");
 
 const scrollToBottom = async () => { await nextTick(); scrollInto.value = `message-${messages.value.length - 1}`; };
 const send = async (text = input.value) => {
@@ -41,15 +40,14 @@ const send = async (text = input.value) => {
   } finally { sending.value = false; await scrollToBottom(); }
 };
 onUnload(() => { messages.value = []; input.value = ""; });
+onBackPress(() => {
+  goHome();
+  return true;
+});
 </script>
 
 <template>
-  <view v-if="showWelcome" class="welcome-page" @tap="beginChat">
-    <image class="welcome-page__image" :src="aiAssets.welcome" mode="aspectFill" />
-    <button class="welcome-page__back" @tap.stop="goBackOrHome">‹ 返回</button>
-    <text class="welcome-page__hint">任意点击即可与 AI 助手对话</text>
-  </view>
-  <HeritageShell v-else title="有点意思助手" active-tab="mine" show-back compact no-tab-bar background-variant="plain">
+  <HeritageShell title="有点意思助手" active-tab="assistant" show-back compact no-tab-bar background-variant="plain" @back="goHome">
     <view class="assistant-page">
       <scroll-view class="chat-list" scroll-y :scroll-into-view="scrollInto">
         <view v-if="!messages.length && !sending" class="empty-dialog"><image class="empty-dialog__image" :src="aiAssets.illustration" mode="aspectFit" /><text>想了解什么？</text></view>
@@ -63,11 +61,17 @@ onUnload(() => { messages.value = []; input.value = ""; });
       </scroll-view>
       <scroll-view class="suggestions" scroll-x :show-scrollbar="false"><view class="suggestion-track"><button v-for="item in suggestions" :key="item" class="suggestion" @tap="send(item)">{{ item }}</button></view></scroll-view>
       <view class="composer"><input v-model="input" class="input" maxlength="1000" confirm-type="send" placeholder="问问建筑、活动或平台功能" @confirm="send()" /><button class="send" :disabled="!input.trim() || sending" @tap="send()">发送</button></view>
-      <text class="notice">离开本页后，本次对话将自动清空。</text>
+      <text class="notice">离开本页后，本次对话将自动清空</text>
     </view>
   </HeritageShell>
 </template>
 
 <style scoped lang="scss">
 .welcome-page{position:relative;width:100vw;height:100vh;overflow:hidden;background:#ead9c5}.welcome-page__image{width:100%;height:100%;display:block}.welcome-page__back{position:absolute;top:calc(env(safe-area-inset-top) + 20rpx);left:28rpx;z-index:2;height:58rpx;padding:0 20rpx;border:0;border-radius:999rpx;background:rgba(232,217,197,.72);color:rgba(79,43,29,.72);font-size:24rpx;line-height:58rpx;box-shadow:0 4rpx 14rpx rgba(79,43,29,.08)}.welcome-page__hint{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 46rpx);left:0;right:0;z-index:2;text-align:center;color:#fff;font-family:"Microsoft YaHei","PingFang SC",sans-serif;font-size:27rpx;font-weight:700;letter-spacing:3rpx;text-shadow:0 2rpx 5rpx rgba(79,43,29,.42)}.assistant-page{display:flex;min-height:calc(100vh - 250rpx);flex-direction:column;gap:18rpx}.chat-list{flex:1;height:660rpx}.empty-dialog{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18rpx;color:#927d70;font-size:25rpx}.empty-dialog__image{width:270rpx;height:270rpx;opacity:.33;filter:sepia(.4) saturate(.48) hue-rotate(-12deg);mix-blend-mode:multiply}.message{display:flex;align-items:flex-start;gap:14rpx;margin:16rpx 0}.message.user{justify-content:flex-end}.avatar{display:flex;overflow:hidden;width:58rpx;height:58rpx;align-items:center;justify-content:center;border:1rpx solid rgba(122,65,44,.2);border-radius:50%;background:#ead9c5}.avatar image{width:160%;height:160%;flex:0 0 auto}.bubble{max-width:76%;padding:18rpx 20rpx;border-radius:16rpx;background:rgba(255,248,239,.94);color:#4a231a;font-size:27rpx;line-height:1.65;box-shadow:0 4rpx 12rpx rgba(79,43,29,.08)}.user .bubble{background:#8f2e20;color:#fff8ef}.typing-bubble{display:flex;align-items:center;gap:8rpx}.typing-bubble i{width:9rpx;height:9rpx;border-radius:50%;background:#bd8069;animation:typing-dot 1.2s infinite ease-in-out}.typing-bubble i:nth-of-type(2){animation-delay:.16s}.typing-bubble i:nth-of-type(3){animation-delay:.32s}@keyframes typing-dot{0%,60%,100%{opacity:.3;transform:translateY(0)}30%{opacity:1;transform:translateY(-4rpx)}}.suggestions{white-space:nowrap}.suggestion-track{display:inline-flex;gap:12rpx}.suggestion{padding:10rpx 18rpx;border:1rpx solid rgba(143,46,32,.24);border-radius:999rpx;background:#fff8ef;color:#7d271d;font-size:23rpx;line-height:1.4}.composer{display:flex;gap:14rpx;align-items:center}.input{flex:1;height:74rpx;padding:0 20rpx;border:1rpx solid rgba(122,65,44,.24);border-radius:12rpx;background:rgba(255,248,239,.94);font-size:26rpx}.send{height:74rpx;padding:0 25rpx;border-radius:12rpx;background:#8f2e20;color:#fff8ef;font-size:25rpx;line-height:74rpx}.send[disabled]{opacity:.45}.notice{text-align:center;color:#8a8178;font-size:21rpx}
+.welcome-page{position:relative;width:100vw;height:100vh;overflow:hidden;background:#ead9c5}.welcome-page__image{width:100%;height:100%;display:block}.welcome-page__back{position:absolute;top:calc(env(safe-area-inset-top) + 20rpx);left:28rpx;z-index:2;height:58rpx;padding:0 20rpx;border:0;border-radius:999rpx;background:rgba(232,217,197,.72);color:rgba(79,43,29,.72);font-size:24rpx;line-height:58rpx;box-shadow:0 4rpx 14rpx rgba(79,43,29,.08)}.welcome-page__hint{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 46rpx);left:0;right:0;z-index:2;text-align:center;color:#fff;font-family:"Microsoft YaHei","PingFang SC",sans-serif;font-size:27rpx;font-weight:700;letter-spacing:3rpx;text-shadow:0 2rpx 5rpx rgba(79,43,29,.42)}.assistant-page{display:flex;min-height:calc(100vh - 250rpx);flex-direction:column;gap:18rpx}.chat-list{flex:1;height:660rpx}.empty-dialog{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18rpx;color:#927d70;font-size:25rpx}.empty-dialog__image{width:270rpx;height:270rpx;opacity:.33;filter:sepia(.4) saturate(.48) hue-rotate(-12deg);mix-blend-mode:multiply}.message{display:flex;align-items:flex-start;gap:14rpx;margin:16rpx 0}.message.user{justify-content:flex-end}.avatar{width:58rpx;height:58rpx;border:1rpx solid rgba(122,65,44,.2);border-radius:50%;object-fit:cover}.bubble{max-width:76%;padding:18rpx 20rpx;border-radius:16rpx;background:rgba(255,248,239,.94);color:#4a231a;font-size:27rpx;line-height:1.65;box-shadow:0 4rpx 12rpx rgba(79,43,29,.08)}.user .bubble{background:#8f2e20;color:#fff8ef}.suggestions{white-space:nowrap}.suggestion-track{display:inline-flex;gap:12rpx}.suggestion{padding:10rpx 18rpx;border:1rpx solid rgba(143,46,32,.24);border-radius:999rpx;background:#fff8ef;color:#7d271d;font-size:23rpx;line-height:1.4}.composer{display:flex;gap:14rpx;align-items:center}.input{flex:1;height:74rpx;padding:0 20rpx;border:1rpx solid rgba(122,65,44,.24);border-radius:12rpx;background:rgba(255,248,239,.94);font-size:26rpx}.send{height:74rpx;padding:0 25rpx;border-radius:12rpx;background:#8f2e20;color:#fff8ef;font-size:25rpx;line-height:74rpx}.send[disabled]{opacity:.45}.notice{text-align:center;color:#8a8178;font-size:21rpx}
+/* Keep the page fixed; only the conversation area should scroll. */
+.assistant-page { height: calc(100vh - 250rpx); min-height: 0; overflow: hidden; }
+.chat-list { min-height: 0; height: auto; overflow: hidden; }
+.suggestions, .composer, .notice { flex: none; }
+.notice { margin-top: -2rpx; padding-bottom: env(safe-area-inset-bottom); line-height: 28rpx; }
 </style>

@@ -64,7 +64,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
     <template v-else>
     <swiper class="media-swiper" circular indicator-dots :current="activeImageIndex" @change="handleImageChange">
       <swiper-item v-for="(image, index) in product?.images" :key="`${image}-${index}`">
-        <image :src="image" class="media" mode="aspectFill" />
+        <image :src="image" class="media" mode="aspectFit" />
       </swiper-item>
     </swiper>
     <scroll-view class="thumb-scroll" scroll-x :show-scrollbar="false">
@@ -111,9 +111,11 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
 <style scoped lang="scss">
 .media-swiper {
-  height: 520rpx;
+  // 内容区宽 690rpx（屏宽 750rpx - 两侧各 30rpx），按原图 8:5 比例展示。
+  height: 431rpx;
   overflow: hidden;
   border-radius: 10rpx;
+  background: #f3e7d2;
 }
 
 .media {

@@ -54,7 +54,7 @@ const shellStyle = computed(() => ({
 
 const backgroundSrc = computed(() => {
   const variant = props.backgroundVariant === "auto"
-    ? props.activeTab === "building" || props.activeTab === "forum" || props.activeTab === "mall"
+    ? props.activeTab === "building" || props.activeTab === "assistant" || props.activeTab === "forum" || props.activeTab === "mall"
       ? "sun"
       : "home"
     : props.backgroundVariant;

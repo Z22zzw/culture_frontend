@@ -11,7 +11,7 @@ const appStore = useAppStore();
 const agreed = ref(false);
 const fromLaunch = ref(false);
 const activeDocument = ref<"service" | "privacy" | "">("");
-const agreementVersion = computed(() => appStore.agreement?.version || "1.0.0");
+const agreementVersion = computed(() => (appStore.agreement?.version || "1.0.0").replace(/^v/i, ""));
 const agreementDate = computed(() => appStore.agreement?.effectiveAt?.slice(0, 10) || "2026-04-29");
 
 const sections = [
@@ -53,11 +53,11 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 </script>
 
 <template>
-  <HeritageShell title="用户协议" active-tab="mine" show-back compact>
+  <HeritageShell title="用户协议与隐私保护" active-tab="mine" show-back compact>
     <view class="modal-card">
       <text class="seal">契约</text>
       <text class="title">用户协议与隐私保护</text>
-      <text class="version">V{{ agreementVersion }} · {{ agreementDate }}</text>
+      <text class="version">版本 {{ agreementVersion }} · {{ agreementDate }}</text>
       <text class="intro">感谢您信任并使用文保建筑小程序。我们将通过《用户协议》《隐私政策》帮助您了解服务及个人信息处理方式。</text>
 
       <view class="section-list">

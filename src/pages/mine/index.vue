@@ -10,7 +10,7 @@ import { useAppStore } from "@/stores/app";
 import { openPage } from "@/utils/navigation";
 
 const appStore = useAppStore();
-const agreementVersion = computed(() => appStore.agreement?.version || "1.0.0");
+const agreementVersion = computed(() => (appStore.agreement?.version || "1.0.0").replace(/^v/i, ""));
 const isH5Development = import.meta.env.DEV && uni.getSystemInfoSync().uniPlatform !== "mp-weixin";
 const loginStateText = computed(() => {
   if (appStore.isLoggedIn) return isH5Development ? "已登录（H5 测试环境）" : "已登录";
@@ -117,7 +117,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
         <text class="privacy-title">数字监管与隐私保护</text>
         <text class="privacy-text">合规说明与保障，守护文化遗产数字安全</text>
       </view>
-      <text class="menu-arrow">协议版本 V{{ agreementVersion }} ›</text>
+      <text class="menu-arrow">协议版本 {{ agreementVersion }} ›</text>
     </view>
   </HeritageShell>
 </template>

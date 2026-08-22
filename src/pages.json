@@ -142,6 +142,13 @@
 			"style": {"navigationStyle": "custom", "navigationBarTitleText": "灯会文章"}
 		},
 		{
+			"path": "pages/assistant/index",
+			"style": {
+				"navigationStyle": "custom",
+				"navigationBarTitleText": "有点意思助手"
+			}
+		},
+		{
 			"path": "pages/privacy/index",
 			"style": {
 				"navigationStyle": "custom",

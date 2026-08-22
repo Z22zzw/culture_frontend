@@ -73,7 +73,7 @@ const openEntry = (entry: HomeEntry) => {
 <template>
   <view class="home-feature-grid heritage-card">
     <view v-for="entry in entries" :key="entry.key" :class="['home-feature-grid__item', `is-${entry.key}`]" @tap="openEntry(entry)">
-      <image :id="`feature-icon-${entry.key}`" :src="featureMeta[entry.key]?.image" mode="aspectFit" class="home-feature-grid__icon" />
+      <image :src="featureMeta[entry.key]?.image" mode="aspectFit" class="home-feature-grid__icon" />
       <text class="home-feature-grid__title">{{ entry.title }}</text>
       <text class="home-feature-grid__hint">{{ featureMeta[entry.key]?.subtitle || '进入查看' }}</text>
     </view>
@@ -115,15 +115,17 @@ const openEntry = (entry: HomeEntry) => {
   transform: translateX(-50%);
 }
 
-// 八大入口独立尺寸：只调整对应 image，不影响 item、标题和副标题。
-#feature-icon-display { width: 136rpx; height: 138rpx;}
-#feature-icon-archive { width: 165rpx; height: 165rpx; top: -12rpx; }
-#feature-icon-restore { width: 150rpx; height: 144rpx; top:-2rpx}
-#feature-icon-scene { width: 150rpx; height: 144rpx; }
-#feature-icon-trade { width: 136rpx; height: 138rpx; }
-#feature-icon-tourism { width: 165rpx; height: 190rpx;top:-22rpx }
-#feature-icon-feedback { width: 150rpx; height: 144rpx; top:3rpx }
-#feature-icon-regulate { width: 135rpx; height: 144rpx; }
+// 图标位置调整区：统一尺寸和上下位置，只改 left 的偏移量。
+// 例如 left: calc(50% + 6rpx) 向右移动 6rpx，calc(50% - 6rpx) 向左移动 6rpx。
+// 注意：小程序自定义组件 wxss 禁用 ID 选择器，必须用 class（.is-xxx）定位。
+.home-feature-grid__item.is-display .home-feature-grid__icon { left: calc(50% + 0rpx); }
+.home-feature-grid__item.is-archive .home-feature-grid__icon { left: calc(50% + 0rpx);width: 167rpx; height: 167rpx;top: -14rpx; }
+.home-feature-grid__item.is-restore .home-feature-grid__icon { left: calc(50% + 0rpx); }
+.home-feature-grid__item.is-scene .home-feature-grid__icon { left: calc(50% + 0rpx); }
+.home-feature-grid__item.is-trade .home-feature-grid__icon { left: calc(50% + 0rpx); }
+.home-feature-grid__item.is-tourism .home-feature-grid__icon { left: calc(50% + 0rpx); width: 180rpx; height: 180rpx;top: -21rpx;}
+.home-feature-grid__item.is-feedback .home-feature-grid__icon { left: calc(50% + 0rpx); }
+.home-feature-grid__item.is-regulate .home-feature-grid__icon { left: calc(50% + 0rpx); }
 
 .home-feature-grid__title {
   grid-row: 2;

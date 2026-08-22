@@ -77,7 +77,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 </script>
 
 <template>
-  <HeritageShell title="社区" subtitle="分享建筑见闻" active-tab="forum">
+  <HeritageShell title="社区" subtitle="分享建筑见闻" active-tab="assistant">
     <view class="forum-tools">
       <HeritageSearchBar v-model="keyword" placeholder="搜索帖子、建筑或话题" :button-text="topicButtonText" @search="load" @action="topicOpen = !topicOpen" />
       <scroll-view v-if="topicOpen" class="topic-scroll" scroll-x :show-scrollbar="false">

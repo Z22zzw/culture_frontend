@@ -10,6 +10,7 @@ import { cultureApi } from "@/api/culture";
 import { homePayload } from "@/data/mock";
 import type { HomePayload } from "@/types/domain";
 import { preloadImages } from "@/utils/imagePreload";
+import { homeFeatureImageSources } from "@/utils/homeAssets";
 import { ossAsset } from "@/utils/ossAssets";
 import { APP_SHARE_TITLE, SHARE_COVER_IMAGE } from "@/utils/share";
 
@@ -21,6 +22,7 @@ let preloadToken = 0;
 const homeCriticalImages = (data: HomePayload) => [
   ossAsset("psd/home/page-bg-home.jpg"),
   data.banners[0]?.image,
+  ...homeFeatureImageSources,
 ];
 
 const loadHome = async () => {
