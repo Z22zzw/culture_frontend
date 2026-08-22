@@ -97,6 +97,11 @@ export const useAppStore = defineStore("app", {
       await cultureApi.updateMe({ nickname: input.nickname.trim(), avatar: input.avatar });
       await this.refreshMe();
     },
+    async bindPhone(code: string) {
+      if (!this.user) return;
+      await cultureApi.bindPhone(code);
+      await this.refreshMe();
+    },
     logout() {
       if (uni.getStorageSync("token")) void cultureApi.logout().catch(() => undefined);
       uni.removeStorageSync("token");

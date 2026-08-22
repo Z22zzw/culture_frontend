@@ -7,6 +7,7 @@ import HeritageAvatar from "@/components/ui/HeritageAvatar.vue";
 import HeritageShell from "@/components/ui/HeritageShell.vue";
 import { useAppStore } from "@/stores/app";
 import { goBackOrHome, openPage } from "@/utils/navigation";
+import { cultureApi } from "@/api/culture";
 
 const appStore = useAppStore();
 
@@ -14,6 +15,8 @@ const nickname = ref(appStore.user?.nickname || "");
 const avatar = ref(appStore.user?.avatar || "");
 const phone = ref(appStore.user?.phone || "");
 const phoneAuthorized = ref(Boolean(appStore.user?.phoneAuthorized));
+const uploadingAvatar = ref(false);
+const isMiniProgram = computed(() => uni.getSystemInfoSync().uniPlatform === "mp-weixin");
 
 const profileState = () => ({
   nickname: nickname.value,
@@ -72,12 +75,66 @@ const save = async () => {
   }
 };
 
-const changeAvatar = () => {
-  uni.showToast({ title: "头像上传将在接入微信头像授权后开放", icon: "none" });
+const uploadAvatarBytes = async (data: ArrayBuffer | Blob, fileName: string, contentType = "image/jpeg") => {
+  const signature = await cultureApi.getAvatarUploadSignature(fileName);
+  if (typeof Blob !== "undefined" && data instanceof Blob && typeof fetch === "function") {
+    const response = await fetch(signature.presignedUrl, { method: "PUT", headers: { "Content-Type": contentType }, body: data });
+    if (!response.ok) throw new Error(`头像上传失败（${response.status}）`);
+  } else {
+    await new Promise<void>((resolve, reject) => uni.request({ url: signature.presignedUrl, method: "PUT", data, header: { "Content-Type": contentType }, success: (res) => res.statusCode >= 200 && res.statusCode < 300 ? resolve() : reject(new Error(`头像上传失败（${res.statusCode}）`)), fail: reject }));
+  }
+  const objectURL = new URL(signature.presignedUrl);
+  objectURL.search = "";
+  const url = objectURL.toString();
+  await cultureApi.finishAvatarUpload(url);
+  return url;
+};
+
+const applyAvatar = async (data: ArrayBuffer | Blob, fileName: string, contentType?: string) => {
+  if (uploadingAvatar.value) return;
+  uploadingAvatar.value = true;
+  try {
+    avatar.value = await uploadAvatarBytes(data, fileName, contentType);
+    uni.showToast({ title: "头像已上传，请保存资料", icon: "success" });
+  } catch (error) {
+    uni.showToast({ title: error instanceof Error ? error.message : "头像上传失败，请重试", icon: "none" });
+  } finally {
+    uploadingAvatar.value = false;
+  }
+};
+
+const handleChooseAvatar = async (event: { detail?: { avatarUrl?: string } }) => {
+  const path = event.detail?.avatarUrl;
+  if (!path) return;
+  const fs = (uni as unknown as { getFileSystemManager?: () => { readFile: (options: Record<string, unknown>) => void } }).getFileSystemManager?.();
+  if (!fs) return uni.showToast({ title: "当前环境不支持头像选择", icon: "none" });
+  fs.readFile({ filePath: path, success: (res: { data: ArrayBuffer }) => void applyAvatar(res.data, `avatar-${Date.now()}.jpg`, "image/jpeg"), fail: () => uni.showToast({ title: "读取头像失败，请重试", icon: "none" }) });
+};
+
+const handleH5Avatar = (event: Event) => {
+  const file = (event.target as HTMLInputElement).files?.[0];
+  if (file) void applyAvatar(file, file.name, file.type || "image/jpeg");
 };
 
 const handlePhoneAuth = () => {
-  uni.showToast({ title: "请使用微信授权手机号", icon: "none" });
+  if (!isMiniProgram.value) uni.showToast({ title: "手机号授权请在微信小程序中操作", icon: "none" });
+};
+
+const handlePhoneNumber = async (event: { detail?: { code?: string; errMsg?: string } }) => {
+  const code = event.detail?.code;
+  if (!code) {
+    uni.showToast({ title: event.detail?.errMsg?.includes("deny") ? "你已取消手机号授权" : "未获取到手机号授权凭证", icon: "none" });
+    return;
+  }
+  try {
+    await appStore.bindPhone(code);
+    phone.value = appStore.user?.phone || "";
+    phoneAuthorized.value = Boolean(appStore.user?.phoneAuthorized);
+    refreshSnapshot();
+    uni.showToast({ title: "手机号已授权", icon: "success" });
+  } catch (error) {
+    uni.showToast({ title: error instanceof Error ? error.message : "手机号授权失败，请重试", icon: "none" });
+  }
 };
 
 const logout = () => {
@@ -96,9 +153,10 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
     <view class="avatar-card heritage-card">
       <view class="avatar-wrap">
         <HeritageAvatar :src="avatar" :name="nickname || appStore.user?.nickname || '用户'" size="large" />
-        <button class="camera" @tap="changeAvatar">▣</button>
+        <button v-if="isMiniProgram" class="camera" open-type="chooseAvatar" :disabled="uploadingAvatar" @chooseavatar="handleChooseAvatar">▣</button>
+        <label v-else class="camera" :class="uploadingAvatar && 'is-uploading'">▣<input type="file" accept="image/jpeg,image/png,image/webp" @change="handleH5Avatar" /></label>
       </view>
-      <text class="change-avatar" @tap="changeAvatar">更换头像</text>
+      <text class="change-avatar">{{ uploadingAvatar ? '头像上传中…' : '更换头像' }}</text>
     </view>
 
     <view class="form-card heritage-card">
@@ -108,13 +166,13 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
         <input v-model="nickname" class="nickname-input" />
         <button class="clear" @tap="nickname = ''">×</button>
       </view>
-      <view class="form-row" @tap="handlePhoneAuth">
+      <button class="form-row phone-row" :open-type="isMiniProgram ? 'getPhoneNumber' : undefined" @tap="handlePhoneAuth" @getphonenumber="handlePhoneNumber">
         <text class="row-icon">▯</text>
         <text class="row-label">手机号</text>
         <text class="row-value">{{ phoneAuthorized ? phone : '未授权' }}</text>
         <text :class="['heritage-tag', phoneAuthorized && 'auth-tag']">{{ phoneAuthorized ? '已授权' : '去授权' }}</text>
         <text class="arrow">›</text>
-      </view>
+      </button>
       <view class="form-row">
         <text class="row-icon">盾</text>
         <text class="row-label">账号状态</text>
@@ -161,6 +219,10 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   color: #bd3325;
   font-size: 34rpx;
 }
+
+.camera input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+.camera.is-uploading { opacity: .55; }
+.phone-row { width: 100%; padding: 0; border-radius: 0; background: transparent; text-align: left; }
 
 .change-avatar {
   display: block;
