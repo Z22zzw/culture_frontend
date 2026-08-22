@@ -14,13 +14,6 @@ const activeDocument = ref<"service" | "privacy" | "">("");
 const agreementVersion = computed(() => (appStore.agreement?.version || "1.0.0").replace(/^v/i, ""));
 const agreementDate = computed(() => appStore.agreement?.effectiveAt?.slice(0, 10) || "以当前生效日期为准");
 
-const sections = [
-  { title: "服务说明", icon: "契", content: "本小程序为您提供文保建筑的数字展示、资料查询、场景体验、社区交流及周边产品服务等功能。" },
-  { title: "隐私保护", icon: "盾", content: "我们仅在服务所需范围内处理个人信息，手机号等敏感信息会单独授权。" },
-  { title: "内容安全", icon: "审", content: "用户发布内容需遵守法律法规，并进入内容安全审核流程。" },
-  { title: "数字资源使用", icon: "合", content: "BIM/CAD 等资源当前支持在线预览，暂不开放下载或转售。" },
-];
-
 const documents = computed(() => ({
   service: { title: "用户服务协议", content: appStore.agreement?.content || "暂未加载用户服务协议。" },
   privacy: { title: "隐私政策", content: appStore.agreement?.privacyPolicy?.content || "暂未加载隐私政策。" },
@@ -52,17 +45,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
       <text class="seal">契约</text>
       <text class="title">用户协议与隐私保护</text>
       <text class="version">版本 {{ agreementVersion }} · {{ agreementDate }}</text>
-      <text class="intro">感谢您信任并使用文保建筑小程序。我们将通过《用户协议》《隐私政策》帮助您了解服务及个人信息处理方式。</text>
-
-      <view class="section-list">
-        <view v-for="item in sections" :key="item.title" class="section-item">
-          <view class="section-icon">{{ item.icon }}</view>
-          <view>
-            <text class="section-title">{{ item.title }}</text>
-            <text class="section-content">{{ item.content }}</text>
-          </view>
-        </view>
-      </view>
+      <text class="intro">以下内容为当前生效版本，用户服务协议与隐私政策分别展示，避免重复阅读。</text>
 
       <view class="document-actions">
         <button class="document-link" @tap.stop="activeDocument = 'service'">查看用户服务协议</button>
@@ -71,7 +54,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
       <view v-if="activeDocument" class="document-card">
         <text class="document-card__title">{{ documents[activeDocument].title }}</text>
-        <text class="document-card__content">{{ documents[activeDocument].content }}</text>
+        <rich-text class="document-card__content" :nodes="documents[activeDocument].content" />
         <text class="document-card__close" @tap="activeDocument = ''">收起</text>
       </view>
 
