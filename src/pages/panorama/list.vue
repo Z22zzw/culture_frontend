@@ -11,8 +11,7 @@ const loading = ref(true);
 const list = ref<PanoramaBuilding[]>([]);
 const load = async () => { try { list.value = await request<PanoramaBuilding[]>({ url: "/panoramas", method: "GET" }); } finally { loading.value = false; } };
 const openPanorama = () => {
-  if (list.value[0]) return openPage(`/pages/panorama/index?id=${list.value[0].id}`);
-  openPage("/pages/building/list");
+  openPage("/pages/panorama/buildings");
 };
 onMounted(load);
 onShareAppMessage(() => ({ title: APP_SHARE_TITLE, path: "/pages/home/index", imageUrl: SHARE_COVER_IMAGE }));

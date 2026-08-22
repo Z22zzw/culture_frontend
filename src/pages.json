@@ -127,6 +127,10 @@
 			}
 		},
 		{
+			"path": "pages/panorama/buildings",
+			"style": { "navigationBarTitleText": "3D全景" }
+		},
+		{
 			"path": "pages/panorama/index",
 			"style": {
 				"navigationStyle": "custom",
