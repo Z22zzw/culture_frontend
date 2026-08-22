@@ -23,7 +23,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
       <HeritageState v-if="loading" type="loading" title="正在加载全景建筑" description="请稍候" />
       <HeritageState v-else-if="!list.length" type="empty" title="暂未发布 3D 全景" description="运营人员上传全景图并启用后，会在这里展示。" />
       <view v-else class="list"><button v-for="item in list" :key="item.id" class="card heritage-card" @tap="openPage(`/pages/panorama/index?id=${item.id}`)"><image :src="item.thumbnail || item.coverImage" mode="aspectFill" /><view class="shade"/><view class="copy"><text class="play">360°</text><text class="name">{{ item.name }}</text><text class="address">{{ item.address }}</text></view></button></view>
-      <button class="lantern-entry heritage-card" @tap="openPage('/pages/lantern-festival/index')"><view class="lantern-entry-mark">灯</view><view><text class="lantern-entry-title">非遗灯会</text><text class="lantern-entry-desc">独立的图文专题，不依赖建筑全景配置</text></view><text class="lantern-entry-arrow">›</text></button>
+      <button class="lantern-entry heritage-card" @tap="openPage('/pages/lantern-festival/index')"><view class="lantern-entry-mark">灯</view><view><text class="lantern-entry-title">非遗灯会</text><text class="lantern-entry-desc">赏灯彩、读故事，了解传统灯会的技艺与习俗</text></view><text class="lantern-entry-arrow">›</text></button>
     </view>
   </HeritageShell>
 </template>

@@ -173,7 +173,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
       <view class="lantern-card heritage-card" @tap="openLanternFestival">
         <view class="lantern-mark">灯</view>
-        <view class="lantern-copy"><text class="lantern-kicker">INTANGIBLE CULTURAL HERITAGE</text><text class="lantern-title">非遗灯会</text><text class="lantern-desc">从灯彩技艺到城市夜游，查看持续更新的图文故事。</text></view>
+        <view class="lantern-copy"><text class="lantern-kicker">INTANGIBLE CULTURAL HERITAGE</text><text class="lantern-title">非遗灯会</text><text class="lantern-desc">探索灯彩技艺，读懂灯会背后的文化故事。</text></view>
         <text class="lantern-arrow">›</text>
       </view>
       <button v-if="url" class="enter-panorama" @tap="enterExternalPanorama">进入 3D 全景体验</button>
