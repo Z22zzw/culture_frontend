@@ -50,7 +50,6 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   <HeritageShell title="用户协议与隐私保护" active-tab="mine" show-back compact>
     <view class="modal-card">
       <text class="seal">契约</text>
-      <text class="title">用户协议与隐私保护</text>
       <text class="version">版本 {{ agreementVersion }} · {{ agreementDate }}</text>
       <text class="intro">感谢您信任并使用文保建筑小程序。我们将通过《用户协议》《隐私政策》帮助您了解服务及个人信息处理方式。</text>
 
