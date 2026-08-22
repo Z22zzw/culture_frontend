@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onShareAppMessage, onShareTimeline } from "@dcloudio/uni-app";
 import { APP_SHARE_TITLE, SHARE_COVER_IMAGE } from "@/utils/share";
-import { onMounted, ref } from "vue";
+import { computed, onMounted, ref } from "vue";
 import { onLoad } from "@dcloudio/uni-app";
 import HeritageShell from "@/components/ui/HeritageShell.vue";
 import HeritageState from "@/components/ui/HeritageState.vue";
@@ -18,6 +18,9 @@ const selectedSlot = ref<number>();
 const favorited = ref(false);
 const loading = ref(false);
 const activeImageIndex = ref(0);
+const previewImageIndex = ref(-1);
+const previewImageScale = ref(1);
+const galleryImages = computed(() => product.value?.images || []);
 
 onLoad((query) => {
   id.value = Number(query?.id || 1);
@@ -46,6 +49,20 @@ const handleImageChange = (event: { detail?: { current?: number } }) => {
   activeImageIndex.value = event.detail?.current || 0;
 };
 
+const previewImage = (index: number) => {
+  previewImageIndex.value = index;
+  previewImageScale.value = 1;
+};
+
+const closeImagePreview = () => {
+  previewImageIndex.value = -1;
+  previewImageScale.value = 1;
+};
+
+const togglePreviewImageScale = () => {
+  previewImageScale.value = previewImageScale.value === 1 ? 2 : 1;
+};
+
 const submit = () => {
   if (!product.value) return;
   const sku = product.value.skus?.find((item) => item.id === selectedSku.value);
@@ -58,13 +75,13 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 </script>
 
 <template>
-  <HeritageShell title="商品详情" show-back no-tab-bar compact>
+  <HeritageShell title="商品详情" show-back no-tab-bar compact :overlay-active="previewImageIndex >= 0">
     <HeritageState v-if="loading" type="loading" title="正在读取商品详情" description="正在加载商品图片、规格和服务时段。" />
 
     <template v-else>
     <swiper class="media-swiper" circular indicator-dots :current="activeImageIndex" @change="handleImageChange">
       <swiper-item v-for="(image, index) in product?.images" :key="`${image}-${index}`">
-        <image :src="image" class="media" mode="aspectFit" />
+        <image :src="image" class="media" mode="aspectFit" @tap="previewImage(index)" />
       </swiper-item>
     </swiper>
     <scroll-view class="thumb-scroll" scroll-x :show-scrollbar="false">
@@ -106,6 +123,18 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
     </view>
     <view class="bottom-spacer" />
     </template>
+    <view v-if="previewImageIndex >= 0" class="image-preview-modal">
+      <view class="image-preview-modal__backdrop" @tap="closeImagePreview" @click="closeImagePreview" />
+      <view class="image-preview-modal__content" @tap.stop @click.stop>
+        <movable-area class="image-preview-modal__zoom-area">
+          <movable-view class="image-preview-modal__zoom-view" direction="all" scale :scale-min="1" :scale-max="4" :scale-value="previewImageScale">
+            <image :src="galleryImages[previewImageIndex]" mode="aspectFit" class="image-preview-modal__image" @dbltap.stop="togglePreviewImageScale" @dblclick.stop="togglePreviewImageScale" />
+          </movable-view>
+        </movable-area>
+      </view>
+      <view class="image-preview-modal__close" role="button" aria-label="关闭图片预览" @tap.stop="closeImagePreview" @click.stop="closeImagePreview">×</view>
+      <text class="image-preview-modal__count">{{ previewImageIndex + 1 }} / {{ galleryImages.length }}</text>
+    </view>
   </HeritageShell>
 </template>
 
@@ -121,6 +150,70 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 .media {
   width: 100%;
   height: 100%;
+}
+
+.image-preview-modal {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+}
+
+.image-preview-modal__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(5, 10, 8, 0.78);
+  backdrop-filter: blur(8px);
+}
+
+.image-preview-modal__content {
+  position: absolute;
+  inset: 90rpx 0 120rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.image-preview-modal__zoom-area,
+.image-preview-modal__zoom-view,
+.image-preview-modal__image {
+  width: 100%;
+  height: 100%;
+}
+
+.image-preview-modal__zoom-area,
+.image-preview-modal__zoom-view {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.image-preview-modal__image {
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.image-preview-modal__close {
+  position: absolute;
+  top: 36rpx;
+  right: 30rpx;
+  width: 64rpx;
+  height: 64rpx;
+  border: 1rpx solid rgba(255, 255, 255, 0.55);
+  border-radius: 50%;
+  color: #fff;
+  font-size: 48rpx;
+  line-height: 58rpx;
+  text-align: center;
+}
+
+.image-preview-modal__count {
+  position: absolute;
+  bottom: 52rpx;
+  left: 0;
+  width: 100%;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 24rpx;
+  text-align: center;
 }
 
 .thumb-scroll {
