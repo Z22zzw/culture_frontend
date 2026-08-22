@@ -148,6 +148,7 @@ export const cultureApi = {
     const reader = response.body.getReader();
     const decoder = new TextDecoder();
     let buffer = "";
+    let streamedAnswer = "";
     while (true) {
       const chunk = await reader.read();
       if (chunk.done) break;
@@ -162,7 +163,7 @@ export const cultureApi = {
         try {
           const parsed = JSON.parse(payload) as { delta?: string; error?: string };
           if (parsed.error) throw new Error(parsed.error);
-          if (parsed.delta) onDelta(parsed.delta);
+          if (parsed.delta) { streamedAnswer += parsed.delta; onDelta(parsed.delta); }
         } catch (error) {
           if (error instanceof Error && error.message !== "Unexpected end of JSON input") throw error;
         }
@@ -177,10 +178,16 @@ export const cultureApi = {
       if (payload !== "[DONE]") {
         const parsed = JSON.parse(payload) as { delta?: string; error?: string };
         if (parsed.error) throw new Error(parsed.error);
-        if (parsed.delta) onDelta(parsed.delta);
+        if (parsed.delta) { streamedAnswer += parsed.delta; onDelta(parsed.delta); }
       }
     }
-    return { answer: "" };
+    if (streamedAnswer.trim()) return { answer: streamedAnswer };
+    // Some WebViews/proxies expose the response as a completed fetch without
+    // delivering individual SSE frames. Retry through the JSON endpoint so
+    // the user still gets the answer instead of a misleading empty fallback.
+    const fallback = await cultureApi.chatWithAssistant(input);
+    if (fallback.answer) onDelta(fallback.answer);
+    return fallback;
   },
 
   getLanternFestivalArticles: async (page = 1, pageSize = 10) => {

@@ -42,11 +42,12 @@ const send = async (text = input.value) => {
   await scrollToBottom();
   try {
     const history = messages.value.slice(-7, -1).map(({ role, content }) => ({ role, content }));
-    await cultureApi.streamChatWithAssistant({ message, messages: history }, (delta) => {
+    const result = await cultureApi.streamChatWithAssistant({ message, messages: history }, (delta) => {
       if (messages.value[assistantIndex]) messages.value[assistantIndex].content += delta;
       void scrollToBottom();
     });
-    if (!messages.value[assistantIndex]?.content) messages.value[assistantIndex].content = "暂时没有生成内容，请稍后重试。";
+    if (!messages.value[assistantIndex]?.content && result.answer) messages.value[assistantIndex].content = result.answer;
+    if (!messages.value[assistantIndex]?.content) messages.value[assistantIndex].content = "暂时无法获取回答，请稍后重试。";
   } catch (error) {
     messages.value[assistantIndex].content = error instanceof Error ? error.message : "暂时无法回答，请稍后重试。";
   } finally { sending.value = false; await scrollToBottom(); }
