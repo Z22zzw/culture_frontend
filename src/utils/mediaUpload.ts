@@ -60,8 +60,40 @@ async function putFile(url: string, item: SelectedMedia) {
   await uni.request({ url, method: "PUT", data, header: { "Content-Type": `${item.type}/*` } });
 }
 
+async function optimizeH5Image(item: SelectedMedia): Promise<SelectedMedia> {
+  if (typeof document === "undefined" || item.type !== "image" || !(item.file instanceof Blob)) return item;
+  const source = URL.createObjectURL(item.file);
+  try {
+    const image = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const element = new Image();
+      element.onload = () => resolve(element);
+      element.onerror = () => reject(new Error("无法读取图片，请更换图片后重试"));
+      element.src = source;
+    });
+    const maxSide = 1600;
+    const scale = Math.min(1, maxSide / Math.max(image.naturalWidth, image.naturalHeight));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+    canvas.getContext("2d")?.drawImage(image, 0, 0, canvas.width, canvas.height);
+    let quality = 0.82;
+    let blob: Blob | null = null;
+    for (let i = 0; i < 6; i += 1) {
+      blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/webp", quality));
+      if (!blob || blob.size <= 200 * 1024) break;
+      quality -= 0.1;
+    }
+    if (!blob || blob.size >= item.size) return item;
+    const name = `${item.name.replace(/\.[^.]+$/, "") || "image"}-optimized.webp`;
+    return { ...item, name, size: blob.size, file: blob, path: URL.createObjectURL(blob), preview: URL.createObjectURL(blob) };
+  } finally {
+    URL.revokeObjectURL(source);
+  }
+}
+
 export async function uploadCommunityMedia(items: SelectedMedia[], scene: "post" | "reply") {
-  return Promise.all(items.map(async (item) => {
+  return Promise.all(items.map(async (original) => {
+    const item = await optimizeH5Image(original);
     const maxSize = item.type === "video" ? 100 * 1024 * 1024 : 10 * 1024 * 1024;
     if (item.size > maxSize) throw new Error(item.type === "video" ? "视频不能超过 100MB" : "图片不能超过 10MB");
     const signature = await cultureApi.getUploadSignature(scene, item.type, item.name);
