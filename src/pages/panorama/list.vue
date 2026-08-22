@@ -11,7 +11,7 @@ const loading = ref(true);
 const list = ref<PanoramaBuilding[]>([]);
 const load = async () => { try { list.value = await request<PanoramaBuilding[]>({ url: "/panoramas", method: "GET" }); } finally { loading.value = false; } };
 const openPanorama = () => {
-  openPage("/pages/panorama/buildings");
+  openPage(`/pages/panorama/index?id=${list.value[0]?.id || 1}`);
 };
 onMounted(load);
 onShareAppMessage(() => ({ title: APP_SHARE_TITLE, path: "/pages/home/index", imageUrl: SHARE_COVER_IMAGE }));
@@ -32,4 +32,4 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 <style scoped lang="scss">
 .panorama-list-page{display:grid;gap:24rpx}.entry-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18rpx}.entry-card{display:flex;min-height:300rpx;flex-direction:column;align-items:flex-start;justify-content:flex-end;position:relative;width:100%;padding:28rpx;border:0;border-radius:18rpx;overflow:hidden;color:#fff8e8;text-align:left;box-shadow:0 12rpx 24rpx rgba(67,30,20,.14)}.panorama-entry{background:linear-gradient(145deg,#214f50,#152e38 72%,#0f2029)}.lantern-entry{background:linear-gradient(145deg,#9a3422,#641916 72%,#43110e)}.entry-icon{display:grid;width:84rpx;height:84rpx;place-items:center;margin-bottom:auto;border:1rpx solid rgba(255,255,255,.58);border-radius:50%;font-family:FengYaSong,"KaiTi",serif;font-size:30rpx;font-weight:700}.entry-copy{display:grid;gap:8rpx}.entry-title{font-family:FengYaSong,"KaiTi",serif;font-size:38rpx;font-weight:700}.entry-desc{font-size:22rpx;opacity:.84}.entry-arrow{position:absolute;right:24rpx;bottom:22rpx;font-size:52rpx;font-weight:200;opacity:.82}
 </style>
-<style scoped lang="scss">.entry-grid{grid-template-columns:1fr}.entry-card{width:100%;min-height:300rpx}</style>
+<style scoped lang="scss">.panorama-list-page{min-height:calc(100vh - 170rpx)}.entry-grid{grid-template-columns:1fr;grid-template-rows:repeat(2,minmax(0,1fr));min-height:calc(100vh - 170rpx);gap:20rpx}.entry-card{width:100%;min-height:0;padding:40rpx}</style>

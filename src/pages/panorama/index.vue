@@ -100,7 +100,6 @@ const showHotspot = (hotspot: PanoramaHotspot) => {
   });
 };
 
-const openLanternFestival = () => uni.navigateTo({ url: "/pages/lantern-festival/index" });
 const enterExternalPanorama = () => { viewingExternalPanorama.value = true; };
 
 onMounted(async () => {
@@ -117,7 +116,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 <template>
   <view class="panorama-page">
     <web-view v-if="url && viewingExternalPanorama" :src="url" />
-    <HeritageShell v-else title="3D全景和非遗灯会" show-back no-tab-bar compact>
+    <HeritageShell v-else title="3D全景" show-back no-tab-bar compact>
       <view class="viewer heritage-card">
         <view class="viewer-frame">
           <image :src="activeScene?.image || thumbnail" mode="aspectFill" class="viewer-image" :style="viewerImageStyle" />
@@ -171,11 +170,6 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
         </view>
       </view>
 
-      <view class="lantern-card heritage-card" @tap="openLanternFestival">
-        <view class="lantern-mark">灯</view>
-        <view class="lantern-copy"><text class="lantern-kicker">INTANGIBLE CULTURAL HERITAGE</text><text class="lantern-title">非遗灯会</text><text class="lantern-desc">探索灯彩技艺，读懂灯会背后的文化故事。</text></view>
-        <text class="lantern-arrow">›</text>
-      </view>
       <button v-if="url" class="enter-panorama" @tap="enterExternalPanorama">进入 3D 全景体验</button>
     </HeritageShell>
   </view>
