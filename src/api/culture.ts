@@ -136,6 +136,40 @@ export const cultureApi = {
 
   chatWithAssistant: (input: { message: string; messages?: Array<{ role: "user" | "assistant"; content: string }> }) =>
     request<{ answer: string; suggestions?: string[] }>({ url: "/ai/chat", method: "POST", data: input }),
+  streamChatWithAssistant: async (input: { message: string; messages?: Array<{ role: "user" | "assistant"; content: string }> }, onDelta: (delta: string) => void) => {
+    if (typeof fetch !== "function") return cultureApi.chatWithAssistant(input).then((result) => { onDelta(result.answer); return result; });
+    const token = uni.getStorageSync("token");
+    const response = await fetch(`${import.meta.env.VITE_API_BASE_URL || "https://www.hanjiakeji.cn/api/v1"}/ai/chat/stream`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Client": "miniapp", "X-Client-Version": "1.0.4", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      body: JSON.stringify(input),
+    });
+    if (!response.ok || !response.body) throw new Error("AI 服务暂时不可用，请稍后重试。");
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    while (true) {
+      const chunk = await reader.read();
+      if (chunk.done) break;
+      buffer += decoder.decode(chunk.value, { stream: true });
+      const events = buffer.split("\n\n");
+      buffer = events.pop() || "";
+      for (const event of events) {
+        const line = event.split("\n").find((item) => item.startsWith("data:"));
+        if (!line) continue;
+        const payload = line.slice(5).trim();
+        if (payload === "[DONE]") continue;
+        try {
+          const parsed = JSON.parse(payload) as { delta?: string; error?: string };
+          if (parsed.error) throw new Error(parsed.error);
+          if (parsed.delta) onDelta(parsed.delta);
+        } catch (error) {
+          if (error instanceof Error && error.message !== "Unexpected end of JSON input") throw error;
+        }
+      }
+    }
+    return { answer: "" };
+  },
 
   getLanternFestivalArticles: async (page = 1, pageSize = 10) => {
     const result = await request<PageResult<LanternFestivalArticle>>({ url: "/lantern-festival/articles", method: "GET", data: { page, pageSize } });
