@@ -15,6 +15,18 @@ const sending = ref(false);
 const scrollInto = ref("");
 const suggestions = computed(() => messages.value.length ? ["推荐附近建筑", "最近有什么活动？"] : ["推荐附近建筑", "平台有哪些功能？", "最近有什么活动？"]);
 
+const renderAssistant = (value: string) => {
+  const escaped = value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\"/g, "&quot;");
+  return escaped
+    .replace(/^### (.+)$/gm, "<h4>$1</h4>")
+    .replace(/^## (.+)$/gm, "<h3>$1</h3>")
+    .replace(/^# (.+)$/gm, "<h2>$1</h2>")
+    .replace(/^[-*] (.+)$/gm, "• $1")
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/\n/g, "<br/>");
+};
+
 const goHome = () => openPage("/pages/home/index");
 
 const scrollToBottom = async () => { await nextTick(); scrollInto.value = `message-${messages.value.length - 1}`; };
@@ -54,7 +66,8 @@ onBackPress(() => {
         <template v-for="(item, index) in messages" :key="index">
         <view v-if="item.content || item.role === 'user'" :id="`message-${index}`" :class="['message', item.role]">
           <view v-if="item.role === 'assistant'" class="avatar"><image :src="aiAssets.avatar" mode="aspectFill" /></view>
-          <text class="bubble">{{ item.content }}</text>
+          <rich-text v-if="item.role === 'assistant'" class="bubble rich-bubble" :nodes="renderAssistant(item.content)" />
+          <text v-else class="bubble">{{ item.content }}</text>
         </view>
         </template>
         <view v-if="sending && !messages[messages.length - 1]?.content" id="typing" class="message assistant"><view class="avatar"><image :src="aiAssets.avatar" mode="aspectFill" /></view><text class="bubble typing-bubble"><text>正在生成</text><i></i><i></i><i></i></text></view>
@@ -74,4 +87,5 @@ onBackPress(() => {
 .chat-list { min-height: 0; height: auto; overflow: hidden; }
 .suggestions, .composer, .notice { flex: none; }
 .notice { margin-top: -2rpx; padding-bottom: env(safe-area-inset-bottom); line-height: 28rpx; }
+.rich-bubble { white-space: normal; }
 </style>

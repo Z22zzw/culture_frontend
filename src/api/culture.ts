@@ -152,7 +152,7 @@ export const cultureApi = {
       const chunk = await reader.read();
       if (chunk.done) break;
       buffer += decoder.decode(chunk.value, { stream: true });
-      const events = buffer.split("\n\n");
+      const events = buffer.replace(/\r\n/g, "\n").split("\n\n");
       buffer = events.pop() || "";
       for (const event of events) {
         const line = event.split("\n").find((item) => item.startsWith("data:"));
@@ -166,6 +166,18 @@ export const cultureApi = {
         } catch (error) {
           if (error instanceof Error && error.message !== "Unexpected end of JSON input") throw error;
         }
+      }
+    }
+    // A proxy may close the stream immediately after the last event without
+    // leaving the usual double newline. Consume that final SSE frame too.
+    const lastEvent = buffer.trim();
+    const lastLine = lastEvent.split("\n").find((item) => item.startsWith("data:"));
+    if (lastLine) {
+      const payload = lastLine.slice(5).trim();
+      if (payload !== "[DONE]") {
+        const parsed = JSON.parse(payload) as { delta?: string; error?: string };
+        if (parsed.error) throw new Error(parsed.error);
+        if (parsed.delta) onDelta(parsed.delta);
       }
     }
     return { answer: "" };
