@@ -117,7 +117,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 <template>
   <view class="panorama-page">
     <web-view v-if="url && viewingExternalPanorama" :src="url" />
-    <HeritageShell v-else title="3D 全景" show-back no-tab-bar compact>
+    <HeritageShell v-else title="3D全景和非遗灯会" show-back no-tab-bar compact>
       <view class="viewer heritage-card">
         <view class="viewer-frame">
           <image :src="activeScene?.image || thumbnail" mode="aspectFill" class="viewer-image" :style="viewerImageStyle" />
