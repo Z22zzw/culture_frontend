@@ -12,7 +12,7 @@ const agreed = ref(false);
 const fromLaunch = ref(false);
 const activeDocument = ref<"service" | "privacy" | "">("");
 const agreementVersion = computed(() => (appStore.agreement?.version || "1.0.0").replace(/^v/i, ""));
-const agreementDate = computed(() => appStore.agreement?.effectiveAt?.slice(0, 10) || "2026-04-29");
+const agreementDate = computed(() => appStore.agreement?.effectiveAt?.slice(0, 10) || "以当前生效日期为准");
 
 const sections = [
   { title: "服务说明", icon: "契", content: "本小程序为您提供文保建筑的数字展示、资料查询、场景体验、社区交流及周边产品服务等功能。" },
@@ -21,16 +21,10 @@ const sections = [
   { title: "数字资源使用", icon: "合", content: "BIM/CAD 等资源当前支持在线预览，暂不开放下载或转售。" },
 ];
 
-const documents = {
-  service: {
-    title: "用户服务协议",
-    content: "本小程序提供文保建筑展示、资料查询、社区互动等服务。使用社区发布、收藏、订单等功能前，您需要完成微信登录。我们会在实现服务所必需的范围内处理您的账号信息，并在法律法规要求的期限内保存相关记录。",
-  },
-  privacy: {
-    title: "隐私政策",
-    content: "为提供账号与资料编辑服务，我们会处理：微信登录凭证（用于完成登录并换取账号身份）、昵称与头像（用于账号展示和社区互动）、您主动提交的反馈和社区内容（用于回应、审核与展示）。昵称和头像仅在您登录并主动保存资料时提交；我们不会在未取得您同意前收集或更新这些信息。您可以在“我的—编辑资料”中更正昵称，或通过退出登录停止后续账号服务。",
-  },
-} as const;
+const documents = computed(() => ({
+  service: { title: "用户服务协议", content: appStore.agreement?.content || "暂未加载用户服务协议。" },
+  privacy: { title: "隐私政策", content: appStore.agreement?.privacyPolicy?.content || "暂未加载隐私政策。" },
+}));
 
 const accept = () => {
   if (!agreed.value) {

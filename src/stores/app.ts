@@ -33,7 +33,8 @@ export const useAppStore = defineStore("app", {
       this.agreement = agreement;
       this.features = features;
       const acceptedVersion = uni.getStorageSync("acceptedAgreementVersion");
-      this.agreementVisible = acceptedVersion !== agreement.version;
+      const privacyVersion = agreement.privacyPolicy?.version || "missing";
+      this.agreementVisible = acceptedVersion !== `${agreement.version}|${privacyVersion}`;
 
       const token = uni.getStorageSync("token");
       if (token === "mock-token") {
@@ -48,7 +49,7 @@ export const useAppStore = defineStore("app", {
     },
     acceptAgreement() {
       if (!this.agreement) return;
-      uni.setStorageSync("acceptedAgreementVersion", this.agreement.version);
+      uni.setStorageSync("acceptedAgreementVersion", `${this.agreement.version}|${this.agreement.privacyPolicy?.version || "missing"}`);
       this.agreementVisible = false;
     },
     rejectAgreement() {

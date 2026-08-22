@@ -34,6 +34,11 @@ export interface Agreement {
   effectiveAt: string;
   content: string;
   summary: string;
+  privacyPolicy?: {
+    version: string;
+    content: string;
+    createdAt?: number;
+  } | null;
 }
 
 export interface FeatureFlags {
