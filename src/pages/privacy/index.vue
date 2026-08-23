@@ -22,9 +22,41 @@ const sections = [
   { title: "数字资源使用", icon: "合", content: "BIM/CAD 等资源当前支持在线预览，暂不开放下载或转售。" },
 ];
 
+type AgreementParagraph = { heading: boolean; text: string };
+
+const stripTags = (value: string) => value
+  .replace(/<[^>]+>/g, "")
+  .replace(/&nbsp;/g, " ")
+  .replace(/&amp;/g, "&")
+  .replace(/&lt;/g, "<")
+  .replace(/&gt;/g, ">")
+  .trim();
+
+// 后台协议内容是 HTML（h1/h2/p 等标签）。小程序 text 会把标签原样显示，
+// 这里解析成「标题/段落」结构后用受控样式渲染，不依赖 rich-text 的端内差异。
+const parseAgreementHtml = (html: string, title: string): AgreementParagraph[] => {
+  const paragraphs: AgreementParagraph[] = [];
+  const re = /<(h[1-6])[^>]*>([\s\S]*?)<\/\1>|<p[^>]*>([\s\S]*?)<\/p>/gi;
+  let match: RegExpExecArray | null;
+  while ((match = re.exec(html)) !== null) {
+    const heading = Boolean(match[1]);
+    const text = stripTags(match[2] || match[3] || "");
+    if (!text) continue;
+    if (heading && text === title && !paragraphs.length) continue;
+    paragraphs.push({ heading, text });
+  }
+  if (!paragraphs.length) {
+    for (const line of html.split(/<br\s*\/?>|\n/i)) {
+      const text = stripTags(line);
+      if (text) paragraphs.push({ heading: false, text });
+    }
+  }
+  return paragraphs;
+};
+
 const documents = computed(() => ({
-  service: { title: "用户服务协议", content: appStore.agreement?.content || "暂未加载用户服务协议。" },
-  privacy: { title: "隐私政策", content: appStore.agreement?.privacyPolicy?.content || "暂未加载隐私政策。" },
+  service: { title: "用户服务协议", paragraphs: parseAgreementHtml(appStore.agreement?.content || "", "用户服务协议") },
+  privacy: { title: "隐私政策", paragraphs: parseAgreementHtml(appStore.agreement?.privacyPolicy?.content || "", "隐私政策") },
 }));
 
 const accept = () => {
@@ -72,7 +104,13 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
       <view v-if="activeDocument" class="document-card">
         <text class="document-card__title">{{ documents[activeDocument].title }}</text>
-        <text class="document-card__content">{{ documents[activeDocument].content }}</text>
+        <template v-if="documents[activeDocument].paragraphs.length">
+          <view v-for="(para, index) in documents[activeDocument].paragraphs" :key="index" class="document-paragraph">
+            <text v-if="para.heading" class="document-heading">{{ para.text }}</text>
+            <text v-else class="document-card__content">{{ para.text }}</text>
+          </view>
+        </template>
+        <text v-else class="document-card__content">暂未加载文档内容，请稍后重试。</text>
         <text class="document-card__close" @tap="activeDocument = ''">收起</text>
       </view>
 
@@ -234,8 +272,22 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   font-weight: 800;
 }
 
+.document-paragraph {
+  display: block;
+  margin-top: 4rpx;
+}
+
+.document-heading {
+  display: block;
+  margin-top: 14rpx;
+  color: #5d160c;
+  font-size: 27rpx;
+  font-weight: 800;
+}
+
 .document-card__content {
-  margin-top: 12rpx;
+  display: block;
+  margin-top: 10rpx;
   color: #4e4038;
   font-size: 24rpx;
   line-height: 1.65;
