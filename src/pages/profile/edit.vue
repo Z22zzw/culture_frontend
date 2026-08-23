@@ -107,13 +107,41 @@ const applyAvatar = async (data: ArrayBuffer | Blob, fileName: string, contentTy
   }
 };
 
+// 小程序端 PUT 直传 OSS 需要微信后台 request 域名白名单（OSS 域名
+// 通常只配在 downloadFile 列表），真机会被拦；改走后端中转上传，
+// 客户端只需要 api 域名。
+const uploadAvatarViaBackend = (filePath: string) => new Promise<string>((resolve, reject) => {
+  const token = uni.getStorageSync("token");
+  uni.uploadFile({
+    url: `${import.meta.env.VITE_API_BASE_URL || "https://www.hanjiakeji.cn/api/v1"}/user/avatar`,
+    filePath,
+    name: "file",
+    header: { Authorization: `Bearer ${token}`, "X-Client": "miniapp" },
+    success: (res) => {
+      try {
+        const body = JSON.parse(String(res.data)) as { code: number; msg?: string; data?: { url?: string } };
+        if (res.statusCode >= 200 && res.statusCode < 300 && body.code === 0 && body.data?.url) resolve(body.data.url);
+        else reject(new Error(body.msg || `头像上传失败（${res.statusCode}）`));
+      } catch {
+        reject(new Error("头像上传失败，请重试"));
+      }
+    },
+    fail: () => reject(new Error("头像上传失败，请检查网络后重试")),
+  });
+});
+
 const handleChooseAvatar = async (event: { detail?: { avatarUrl?: string } }) => {
   const path = event.detail?.avatarUrl;
-  if (!path) return;
-  const runtime = globalThis as unknown as { wx?: { getFileSystemManager?: () => { readFile: (options: Record<string, unknown>) => void } }; getFileSystemManager?: () => { readFile: (options: Record<string, unknown>) => void } };
-  const fs = runtime.wx?.getFileSystemManager?.() || runtime.getFileSystemManager?.();
-  if (!fs) return uni.showToast({ title: "当前环境不支持头像选择", icon: "none" });
-  fs.readFile({ filePath: path, success: (res: { data: ArrayBuffer }) => void applyAvatar(res.data, `avatar-${Date.now()}.jpg`, "image/jpeg"), fail: () => uni.showToast({ title: "读取头像失败，请重试", icon: "none" }) });
+  if (!path || uploadingAvatar.value) return;
+  uploadingAvatar.value = true;
+  try {
+    avatar.value = await uploadAvatarViaBackend(path);
+    uni.showToast({ title: "头像已上传，请保存资料", icon: "success" });
+  } catch (error) {
+    uni.showToast({ title: error instanceof Error ? error.message : "头像上传失败，请重试", icon: "none" });
+  } finally {
+    uploadingAvatar.value = false;
+  }
 };
 
 const handleH5Avatar = (event: Event) => {
