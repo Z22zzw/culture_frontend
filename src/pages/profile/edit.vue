@@ -87,9 +87,9 @@ const uploadAvatarBytes = async (data: ArrayBuffer | Blob, fileName: string, con
   } else {
     await new Promise<void>((resolve, reject) => uni.request({ url: signature.presignedUrl, method: "PUT", data, header: { "Content-Type": contentType }, success: (res) => res.statusCode >= 200 && res.statusCode < 300 ? resolve() : reject(new Error(`头像上传失败（${res.statusCode}）`)), fail: reject }));
   }
-  const objectURL = new URL(signature.presignedUrl);
-  objectURL.search = "";
-  const url = objectURL.toString();
+  // 小程序运行时不保证提供浏览器 URL 构造器；签名地址去掉查询串即可
+  // 得到上传完成后的对象地址。
+  const url = signature.presignedUrl.split("?", 1)[0];
   await cultureApi.finishAvatarUpload(url);
   return url;
 };
@@ -144,6 +144,31 @@ const handleChooseAvatar = async (event: { detail?: { avatarUrl?: string } }) =>
   }
 };
 
+// 微信开发者工具偶发返回不存在的模拟器临时头像路径（ENOENT）。
+// 失败时降级到系统选图，避免用户卡在无法编辑头像的状态；真机正常
+// chooseAvatar 流程不受影响。
+const handleChooseAvatarError = () => {
+  if (uploadingAvatar.value) return;
+  uni.chooseImage({
+    count: 1,
+    sizeType: ["compressed"],
+    sourceType: ["album", "camera"],
+    success: async (result) => {
+      const path = result.tempFilePaths?.[0];
+      if (!path) return;
+      uploadingAvatar.value = true;
+      try {
+        avatar.value = await uploadAvatarViaBackend(path);
+        uni.showToast({ title: "头像已上传，请保存资料", icon: "success" });
+      } catch (error) {
+        uni.showToast({ title: error instanceof Error ? error.message : "头像上传失败，请重试", icon: "none" });
+      } finally {
+        uploadingAvatar.value = false;
+      }
+    },
+  });
+};
+
 const handleH5Avatar = (event: Event) => {
   const file = (event.target as HTMLInputElement).files?.[0];
   if (file) void applyAvatar(file, file.name, file.type || "image/jpeg");
@@ -186,7 +211,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
     <view class="avatar-card heritage-card">
       <view class="avatar-wrap">
         <HeritageAvatar :src="avatar" :name="nickname || appStore.user?.nickname || '用户'" size="large" />
-        <button v-if="isMiniProgram" class="camera" open-type="chooseAvatar" :disabled="uploadingAvatar" @chooseavatar="handleChooseAvatar">▣</button>
+        <button v-if="isMiniProgram" class="camera" open-type="chooseAvatar" :disabled="uploadingAvatar" @chooseavatar="handleChooseAvatar" @error="handleChooseAvatarError">▣</button>
         <label v-else class="camera" :class="uploadingAvatar && 'is-uploading'">▣<input type="file" accept="image/jpeg,image/png,image/webp" @change="handleH5Avatar" /></label>
       </view>
       <text class="change-avatar">{{ uploadingAvatar ? '头像上传中…' : '更换头像' }}</text>
