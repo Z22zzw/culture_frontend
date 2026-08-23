@@ -130,24 +130,9 @@ const uploadAvatarViaBackend = (filePath: string) => new Promise<string>((resolv
   });
 });
 
-const handleChooseAvatar = async (event: { detail?: { avatarUrl?: string } }) => {
-  const path = event.detail?.avatarUrl;
-  if (!path || uploadingAvatar.value) return;
-  uploadingAvatar.value = true;
-  try {
-    avatar.value = await uploadAvatarViaBackend(path);
-    uni.showToast({ title: "头像已上传，请保存资料", icon: "success" });
-  } catch (error) {
-    uni.showToast({ title: error instanceof Error ? error.message : "头像上传失败，请重试", icon: "none" });
-  } finally {
-    uploadingAvatar.value = false;
-  }
-};
-
-// 微信开发者工具偶发返回不存在的模拟器临时头像路径（ENOENT）。
-// 失败时降级到系统选图，避免用户卡在无法编辑头像的状态；真机正常
-// chooseAvatar 流程不受影响。
-const handleChooseAvatarError = () => {
+// 直接使用系统选图，避开微信开发者工具 chooseAvatar 临时文件模拟
+// 偶发 ENOENT/upload error 的问题；头像仍通过后端统一上传和保存。
+const handleSelectAvatar = () => {
   if (uploadingAvatar.value) return;
   uni.chooseImage({
     count: 1,
@@ -211,7 +196,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
     <view class="avatar-card heritage-card">
       <view class="avatar-wrap">
         <HeritageAvatar :src="avatar" :name="nickname || appStore.user?.nickname || '用户'" size="large" />
-        <button v-if="isMiniProgram" class="camera" open-type="chooseAvatar" :disabled="uploadingAvatar" @chooseavatar="handleChooseAvatar" @error="handleChooseAvatarError">▣</button>
+        <button v-if="isMiniProgram" class="camera" :disabled="uploadingAvatar" @tap="handleSelectAvatar">▣</button>
         <label v-else class="camera" :class="uploadingAvatar && 'is-uploading'">▣<input type="file" accept="image/jpeg,image/png,image/webp" @change="handleH5Avatar" /></label>
       </view>
       <text class="change-avatar">{{ uploadingAvatar ? '头像上传中…' : '更换头像' }}</text>
