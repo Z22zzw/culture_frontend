@@ -17,6 +17,10 @@ const phone = ref(appStore.user?.phone || "");
 const phoneAuthorized = ref(Boolean(appStore.user?.phoneAuthorized));
 const uploadingAvatar = ref(false);
 const isMiniProgram = computed(() => uni.getSystemInfoSync().uniPlatform === "mp-weixin");
+const phoneTagText = computed(() => {
+  if (phoneAuthorized.value) return "已授权";
+  return isMiniProgram.value ? "去授权" : "小程序内授权";
+});
 
 const profileState = () => ({
   nickname: nickname.value,
@@ -171,25 +175,23 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
         <text class="row-icon">▯</text>
         <text class="row-label">手机号</text>
         <text class="row-value">{{ phoneAuthorized ? phone : '未授权' }}</text>
-        <text :class="['heritage-tag', phoneAuthorized && 'auth-tag']">{{ phoneAuthorized ? '已授权' : '去授权' }}</text>
-        <text class="arrow">›</text>
+        <text :class="['heritage-tag', phoneAuthorized && 'auth-tag']">{{ phoneTagText }}</text>
+        <text v-if="isMiniProgram" class="arrow">›</text>
       </button>
       <view class="form-row">
-        <text class="row-icon">盾</text>
+        <text class="row-icon">⛨</text>
         <text class="row-label">账号状态</text>
         <text class="row-value">正常</text>
-        <text class="arrow">›</text>
       </view>
       <view class="form-row">
-        <text class="row-icon">☵</text>
-        <text class="row-label">登陆方式</text>
+        <text class="row-icon">⚑</text>
+        <text class="row-label">登录方式</text>
         <text class="row-value">{{ appStore.isLoggedIn ? '微信账号' : '未登录' }}</text>
-        <text class="arrow">›</text>
       </view>
     </view>
 
-    <button class="logout" @tap="logout">⏻ 退出登录</button>
     <button class="save heritage-primary-button" @tap="save">保存资料</button>
+    <button class="logout" @tap="logout">⏻ 退出登录</button>
 
     <view v-if="hasUnsavedChanges" class="unsaved-tip heritage-card">资料已修改，离开前请保存或确认不保存退出</view>
     <view class="tip-card heritage-card">个人信息仅用于账号识别与服务通知</view>
