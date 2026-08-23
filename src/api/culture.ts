@@ -132,6 +132,28 @@ async function withMock<T>(apiCall: () => Promise<T>, fallback: T): Promise<T> {
   return apiCall();
 }
 
+const formatMessageTime = (value: unknown): string => {
+  const ts = typeof value === "number" ? value : Date.parse(String(value));
+  if (!ts || Number.isNaN(ts)) return "";
+  const d = new Date(ts);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+};
+
+const mapServerMessage = (item: Record<string, unknown>): MessageItem => {
+  const params = (item.params || {}) as Record<string, unknown>;
+  const postId = Number(params.postId) || 0;
+  return {
+    id: Number(item.id) || 0,
+    type: (item.type as MessageItem["type"]) || "system",
+    title: String(item.title || ""),
+    content: String(item.content || ""),
+    isRead: Boolean(item.isRead),
+    createdAt: formatMessageTime(item.createdAt),
+    source: postId ? { type: "post", id: postId, replyId: Number(params.replyId) || undefined } : { type: "consult", id: 0 },
+  };
+};
+
 export const cultureApi = {
 
   chatWithAssistant: (input: { message: string; messages?: Array<{ role: "user" | "assistant"; content: string }> }) =>
@@ -204,6 +226,7 @@ export const cultureApi = {
   logout: () => request<void>({ url: "/auth/logout", method: "POST" }),
   getFavorites: (targetType: "building" | "post" | "product") => request<PageResult<{ targetId: number; targetType: string }>>({ url: "/favorites", method: "GET", data: { targetType, page: 1, pageSize: 50 } }),
   getUnreadCount: () => request<{ unread: number }>({ url: "/messages/unread-count", method: "GET" }),
+  markMessagesRead: (input: { ids?: number[]; all?: boolean }) => request<void>({ url: "/messages/read", method: "POST", data: input }),
   getHome: () => withMock<HomePayload>(() => request({ url: "/home", method: "GET" }), homeWithRuntimeState()),
   getAgreement: () => withMock<Agreement>(() => request({ url: "/agreement/current", method: "GET" }), mockAgreement),
   getFeatures: () => withMock<FeatureFlags>(() => request({ url: "/config/features", method: "GET" }), mockFlags),
@@ -294,7 +317,10 @@ export const cultureApi = {
   getReplies: (postId: number) => request<PageResult<Reply>>({ url: `/posts/${postId}/replies`, method: "GET" }),
   getMessages: () =>
     withMock<PageResult<MessageItem>>(
-      () => request({ url: "/messages", method: "GET" }),
+      // 后端返回 params 扩展字段与毫秒时间戳，页面消费的是 source 结构
+      // 与可读时间；不映射的话真实消息 source 为 undefined，点击跳转
+      // 读取 source.type 时会抛错。
+      () => request<PageResult<Record<string, unknown>>>({ url: "/messages", method: "GET" }).then((result) => ({ ...result, list: result.list.map(mapServerMessage) })),
       pageOf([...readMockMessages(), ...messages].map(withMockMessageReadState)),
     ),
 };

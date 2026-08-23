@@ -20,7 +20,14 @@ onMounted(async () => {
 
 const markRead = (item: MessageItem) => {
   markMockMessageRead(item.id);
-  item.isRead = true;
+  // 后端消息的已读状态存数据库，必须同步服务端；mock 消息 id
+  // （毫秒时间戳）不命中任何数据库行，一并发送也无副作用。
+  if (!item.isRead) {
+    item.isRead = true;
+    void cultureApi.markMessagesRead({ ids: [item.id] }).catch(() => undefined);
+  }
+  // 无业务指向的系统通知（如审核通知）没有可跳转的目标，只标记已读。
+  if (!item.source || !item.source.id) return;
   if (item.source.type === "post") {
     openPage(`/pages/forum/detail?id=${item.source.id}`);
   } else if (item.source.type === "building") {
@@ -34,10 +41,15 @@ const markRead = (item: MessageItem) => {
   }
 };
 
-const markAllRead = () => {
+const markAllRead = async () => {
   markAllMockMessagesRead(list.value.map((item) => item.id));
   list.value = list.value.map((item) => ({ ...item, isRead: true }));
-  uni.showToast({ title: "已全部标记为已读", icon: "none" });
+  try {
+    await cultureApi.markMessagesRead({ all: true });
+    uni.showToast({ title: "已全部标记为已读", icon: "none" });
+  } catch {
+    uni.showToast({ title: "操作失败，请重试", icon: "none" });
+  }
 };
 onShareAppMessage(() => ({ title: APP_SHARE_TITLE, path: "/pages/home/index", imageUrl: SHARE_COVER_IMAGE }));
 onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVER_IMAGE }));
