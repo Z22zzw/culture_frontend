@@ -60,7 +60,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
     <view v-if="active === 'building'" class="favorite-list">
       <view v-for="item in favoriteBuildings" :key="item.id" class="favorite-item">
         <HeritageBuildingCard :item="item" compact />
-        <button class="remove" @tap.stop="removeFavorite('building', item.id)">取消</button>
+        <button class="remove" @tap.stop="removeFavorite('building', item.id)">取消收藏</button>
       </view>
       <text class="total">共 {{ favoriteBuildings.length }} 条收藏</text>
       <HeritageState v-if="!favoriteBuildings.length" type="empty" title="暂无建筑收藏" description="在建筑详情页点亮收藏后会出现在这里。" />
@@ -69,7 +69,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
     <view v-if="active === 'product'" class="product-list">
       <view v-for="item in favoriteProducts" :key="item.id" class="favorite-item">
         <HeritageProductCard :item="item" />
-        <button class="remove" @tap.stop="removeFavorite('product', item.id)">取消</button>
+        <button class="remove" @tap.stop="removeFavorite('product', item.id)">取消收藏</button>
       </view>
       <text class="total">共 {{ favoriteProducts.length }} 条收藏</text>
       <HeritageState v-if="!favoriteProducts.length" type="empty" title="暂无商品收藏" description="收藏文创商品或导览服务后会出现在这里。" />
@@ -78,7 +78,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
     <view v-if="active === 'post'" class="favorite-list">
       <view v-for="item in favoritePosts" :key="item.id" class="favorite-item">
         <HeritagePostCard :item="item" compact />
-        <button class="remove" @tap.stop="removeFavorite('post', item.id)">取消</button>
+        <button class="remove" @tap.stop="removeFavorite('post', item.id)">取消收藏</button>
       </view>
       <text class="total">共 {{ favoritePosts.length }} 条收藏</text>
       <HeritageState v-if="!favoritePosts.length" type="empty" title="暂无留言收藏" description="收藏社区内容后会出现在这里。" />
@@ -108,21 +108,21 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 }
 
 .favorite-item {
-  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
 }
 
 .remove {
-  position: absolute;
-  right: 22rpx;
-  bottom: 18rpx;
-  z-index: 2;
-  width: 86rpx;
-  height: 42rpx;
+  align-self: flex-end;
+  height: 46rpx;
+  padding: 0 26rpx;
   border-radius: 999rpx;
   background: rgba(189, 51, 37, 0.1);
   color: #bd3325;
   font-size: 22rpx;
   font-weight: 800;
+  line-height: 46rpx;
 }
 
 .remove::after {
