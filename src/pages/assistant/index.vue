@@ -88,6 +88,6 @@ onBackPress(() => {
 .chat-list { min-height: 0; height: auto; overflow: hidden; }
 .suggestions, .composer, .notice { flex: none; }
 .notice { margin-top: -2rpx; padding-bottom: env(safe-area-inset-bottom); line-height: 28rpx; }
-.rich-bubble { white-space: normal; }
+.rich-bubble { max-width: 92%; white-space: normal; }
 .empty-dialog__welcome { width: 78%; border-radius: 16rpx; }
 </style>

@@ -98,8 +98,9 @@ export async function uploadCommunityMedia(items: SelectedMedia[], scene: "post"
     if (item.size > maxSize) throw new Error(item.type === "video" ? "视频不能超过 100MB" : "图片不能超过 10MB");
     const signature = await cultureApi.getUploadSignature(scene, item.type, item.name);
     await putFile(signature.presignedUrl, item);
-    // 兼容微信小程序：不依赖浏览器 URL 构造器。
-    const url = signature.presignedUrl.split("?", 1)[0];
+    // Keep this compatible with the mini-program runtime, where URL may not
+    // be a constructible browser URL class.
+    const url = signature.presignedUrl.split(/[?#]/, 1)[0];
     await cultureApi.finishUpload(scene, item.type, url);
     return url;
   }));

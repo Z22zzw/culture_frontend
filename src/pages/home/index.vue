@@ -25,9 +25,20 @@ const homeCriticalImages = (data: HomePayload) => [
   ...homeFeatureImageSources,
 ];
 
+const ensureCoreEntries = (data: HomePayload): HomePayload => {
+  if (data.entries.some((entry) => entry.key === "trade")) return data;
+  return {
+    ...data,
+    entries: [
+      ...data.entries,
+      { key: "trade", title: "数据交易", icon: "数", target: "/pages/info/data-trade" },
+    ],
+  };
+};
+
 const loadHome = async () => {
   const token = ++preloadToken;
-  const data = await cultureApi.getHome();
+  const data = ensureCoreEntries(await cultureApi.getHome());
   const criticalImages = homeCriticalImages(data);
   const nextKey = criticalImages.join("|");
   if (criticalImageKey.value !== nextKey) criticalReady.value = false;

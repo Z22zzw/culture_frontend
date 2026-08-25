@@ -4,7 +4,6 @@ import { APP_SHARE_TITLE, SHARE_COVER_IMAGE } from "@/utils/share";
 import { ref } from "vue";
 import { onShow } from "@dcloudio/uni-app";
 import HeritageShell from "@/components/ui/HeritageShell.vue";
-import HeritageState from "@/components/ui/HeritageState.vue";
 import type { AuthorizationConsultation, ResourceAccessRequest } from "@/types/domain";
 import { addMockDataConsultation, readMockDataConsultations, readMockResourceAccessRequests } from "@/utils/mockRuntime";
 import { openPage } from "@/utils/navigation";
@@ -55,7 +54,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
         <text class="record-title">授权咨询记录</text>
         <text class="record-count">{{ consultations.length }} 条</text>
       </view>
-      <HeritageState v-if="!consultations.length" type="empty" title="暂无授权咨询" description="点击授权咨询后，会在这里看到处理记录。" />
+      <text v-if="!consultations.length" class="empty-record">点击授权咨询后，会在这里看到处理记录。</text>
       <view v-else class="record-list">
         <view v-for="item in consultations" :key="item.id" class="record-item">
           <view class="record-top">
@@ -73,7 +72,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
         <text class="record-title">资源授权申请</text>
         <text class="record-count">{{ resourceRequests.length }} 条</text>
       </view>
-      <HeritageState v-if="!resourceRequests.length" type="empty" title="暂无资源授权申请" description="在建筑详情的数字档案中申请授权后会出现在这里。" />
+      <text v-if="!resourceRequests.length" class="empty-record">在建筑详情的数字档案中申请授权后会出现在这里。</text>
       <view v-else class="record-list">
         <view v-for="item in resourceRequests" :key="item.id" class="record-item" @tap="openPage(`/pages/building/detail?id=${item.buildingId}&tab=archive`)">
           <view class="record-top">
@@ -186,6 +185,14 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   display: grid;
   gap: 16rpx;
   margin-top: 20rpx;
+}
+
+.empty-record {
+  display: block;
+  padding: 32rpx 0 10rpx;
+  color: #6d5c51;
+  font-size: 25rpx;
+  line-height: 1.5;
 }
 
 .record-item {

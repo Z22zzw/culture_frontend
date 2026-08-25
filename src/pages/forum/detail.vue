@@ -151,7 +151,8 @@ const sendComment = async () => {
           <image v-for="(url, index) in post.mediaUrls" :key="`${url}-${index}`" :src="url" mode="aspectFill" class="post-image" />
         </view>
       </scroll-view>
-      <view class="location" @tap="openPage(`/pages/building/detail?id=${post?.building?.id || 1}`)">⌖ {{ post?.building?.name || '未关联建筑' }} ›</view>
+      <view v-if="post?.building?.id" class="location" @tap="openPage(`/pages/building/detail?id=${post.building.id}`)">⌖ {{ post.building.name }} ›</view>
+      <view v-else class="location is-muted">⌖ 社区主题分享</view>
       <view class="actions">
         <text :class="liked && 'is-on'" @tap.stop="toggleLike">{{ liked ? '♥' : '♡' }} {{ (post?.likeCount || 0) + (liked ? 1 : 0) }}</text>
         <text :class="favorited && 'is-on'" @tap.stop="toggleFavorite">{{ favorited ? '★' : '☆' }} 收藏</text>
@@ -288,6 +289,10 @@ const sendComment = async () => {
   border-bottom: 1rpx solid rgba(189, 51, 37, 0.45);
   color: #76695f;
   font-size: 24rpx;
+}
+
+.location.is-muted {
+  color: #8a8178;
 }
 
 .actions {

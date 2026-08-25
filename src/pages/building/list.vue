@@ -74,7 +74,8 @@ const applySort = (items: BuildingSummary[]) => {
   return [...items].sort((a, b) => {
     if (sort.value === "yearDesc") return (b.year || 0) - (a.year || 0);
     if (sort.value === "hot") return (b.sortWeight || 0) - (a.sortWeight || 0);
-    return (b.sortWeight || 0) - (a.sortWeight || 0);
+    // 默认排序保持接口返回顺序（按 id 升序），与热度排序区分，确保不同入口看到不同建筑顺序。
+    return (a.id || 0) - (b.id || 0);
   });
 };
 
@@ -172,6 +173,9 @@ const reset = async () => {
 
 onLoad((query) => {
   activeSection.value = normalizeBuildingSection(query?.section);
+  const sortParam = query?.sort;
+  const requestedSort = Array.isArray(sortParam) ? sortParam[0] : sortParam;
+  if (requestedSort === "default" || requestedSort === "yearDesc" || requestedSort === "hot") sort.value = requestedSort;
 });
 
 onShow(() => {

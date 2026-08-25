@@ -3,6 +3,7 @@ import { onShareAppMessage, onShareTimeline } from "@dcloudio/uni-app";
 import { APP_SHARE_TITLE, SHARE_COVER_IMAGE } from "@/utils/share";
 import { computed } from "vue";
 import { onMounted, ref } from "vue";
+import { onPullDownRefresh } from "@dcloudio/uni-app";
 import HeritagePostCard from "@/components/ui/HeritagePostCard.vue";
 import HeritageSearchBar from "@/components/ui/HeritageSearchBar.vue";
 import HeritageSegmented from "@/components/ui/HeritageSegmented.vue";
@@ -18,7 +19,12 @@ const topic = ref<"all" | "visit" | "restore" | "archive">("all");
 const topicOpen = ref(false);
 const posts = ref<PostSummary[]>([]);
 const loading = ref(false);
+const loadingMore = ref(false);
 const error = ref("");
+const page = ref(1);
+const pageSize = 20;
+const total = ref(0);
+const hasMore = computed(() => posts.value.length < total.value);
 
 const tabs = [
   { key: "latest", label: "最新" },
@@ -42,32 +48,50 @@ const matchesTopic = (item: PostSummary) => {
   return current.words.some((word) => target.includes(word));
 };
 
-const load = async () => {
-  loading.value = true;
+const load = async (options: { append?: boolean; refresh?: boolean } = {}) => {
+  const append = Boolean(options.append);
+  if (append) loadingMore.value = true;
+  else loading.value = true;
   error.value = "";
   try {
+    const nextPage = append ? page.value + 1 : 1;
     // 公开列表只返回已发布内容；待审核标签只显示当前用户自己的内容。
-    const data = await cultureApi.getPosts(sort.value === "hot" ? "hot" : "latest", sort.value === "pending");
-    const statusFiltered = sort.value === "pending" ? data.list.filter((item) => item.status === "pending") : data.list.filter((item) => item.status === "published");
-    const value = keyword.value.trim();
-    posts.value = statusFiltered.filter((item) => {
-      const keywordOk = !value || item.title.includes(value) || item.content.includes(value) || item.building?.name?.includes(value);
-      return keywordOk && matchesTopic(item);
+    const data = await cultureApi.getPosts({
+      sort: sort.value === "hot" ? "hot" : "latest",
+      mine: sort.value === "pending",
+      keyword: keyword.value.trim() || undefined,
+      page: nextPage,
+      pageSize,
     });
+    const statusFiltered = sort.value === "pending" ? data.list.filter((item) => item.status === "pending") : data.list.filter((item) => item.status === "published");
+    const filtered = statusFiltered.filter(matchesTopic);
+    posts.value = append ? [...posts.value, ...filtered] : filtered;
+    page.value = nextPage;
+    total.value = data.total;
   } catch {
     error.value = "社区内容暂时无法加载";
   } finally {
     loading.value = false;
+    loadingMore.value = false;
+    if (options.refresh) uni.stopPullDownRefresh();
   }
 };
 
+const loadMore = () => {
+  if (!loading.value && !loadingMore.value && hasMore.value) void load({ append: true });
+};
+
+onPullDownRefresh(() => { void load({ refresh: true }); });
+
 const switchSort = async (key: string) => {
   sort.value = key as typeof sort.value;
+  page.value = 1;
   await load();
 };
 
 const switchTopic = async (key: (typeof topics)[number]["key"]) => {
   topic.value = key;
+  page.value = 1;
   await load();
 };
 
@@ -77,7 +101,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 </script>
 
 <template>
-  <HeritageShell title="社区" subtitle="分享建筑见闻" active-tab="assistant">
+  <HeritageShell title="社区" subtitle="分享建筑见闻，认识同好" active-tab="forum">
     <view class="forum-tools">
       <HeritageSearchBar v-model="keyword" placeholder="搜索帖子、建筑或话题" :button-text="topicButtonText" @search="load" @action="topicOpen = !topicOpen" />
       <scroll-view v-if="topicOpen" class="topic-scroll" scroll-x :show-scrollbar="false">
@@ -95,12 +119,14 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
       <HeritageSegmented :items="tabs" :active="sort" @change="switchSort" />
     </view>
 
-    <HeritageState v-if="loading" type="loading" title="正在读取社区内容" description="帖子和本地发布记录正在合并。" />
+    <HeritageState v-if="loading" type="loading" title="正在读取社区内容" description="正在同步帖子、话题和审核状态。" />
     <HeritageState v-else-if="error" type="error" title="加载失败" :description="error" action-text="重试" @action="load" />
     <HeritageState v-else-if="!posts.length" type="empty" title="暂无相关帖子" description="可以换个关键词，或发布第一条建筑见闻。" action-text="去发布" @action="openPage('/pages/forum/create')" />
 
     <view v-else class="post-list">
       <HeritagePostCard v-for="(item, index) in posts" :key="item.id" :item="item" :compact="index > 0" />
+      <button v-if="hasMore" class="load-more" :disabled="loadingMore" @tap="loadMore">{{ loadingMore ? '正在加载…' : '加载更多' }}</button>
+      <text v-else class="list-end">已展示全部社区内容</text>
     </view>
 
     <button class="publish-button" @tap="openPage('/pages/forum/create')">
@@ -161,6 +187,26 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   display: grid;
   gap: 18rpx;
   margin-top: 24rpx;
+}
+
+.load-more {
+  width: 260rpx;
+  height: 68rpx;
+  margin: 6rpx auto 0;
+  border: 1rpx solid rgba(189, 51, 37, 0.32);
+  border-radius: 999rpx;
+  background: rgba(255, 250, 242, 0.74);
+  color: #8a3125;
+  font-size: 25rpx;
+  line-height: 68rpx;
+}
+
+.list-end {
+  display: block;
+  padding: 4rpx 0 20rpx;
+  color: #8a8178;
+  font-size: 23rpx;
+  text-align: center;
 }
 
 .publish-button {

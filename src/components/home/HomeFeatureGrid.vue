@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { BuildingSection, HomeEntry } from "@/types/domain";
-import { openBuildingFeatureDetail, openPage } from "@/utils/navigation";
+import { openPage } from "@/utils/navigation";
 
 const localFeatureAsset = (name: string) => `/static/psd/home/features/normalized/${name}.png`;
 
@@ -49,10 +49,10 @@ const featureSections: Partial<Record<string, BuildingSection>> = {
   restore: "restoration",
 };
 
-const buildingIdOf = (target: string) => {
-  const raw = target.match(/[?&]id=(\d+)/)?.[1];
-  const id = raw ? Number(raw) : Number.NaN;
-  return Number.isSafeInteger(id) && id > 0 ? id : undefined;
+const featureSorts: Partial<Record<string, "default" | "yearDesc" | "hot">> = {
+  display: "default",
+  archive: "yearDesc",
+  restore: "hot",
 };
 
 const openEntry = (entry: HomeEntry) => {
@@ -62,7 +62,7 @@ const openEntry = (entry: HomeEntry) => {
 	  }
   const section = featureSections[entry.key];
   if (section) {
-    openBuildingFeatureDetail(buildingIdOf(entry.target), section);
+    openPage(`/pages/building/list?section=${section}&sort=${featureSorts[entry.key] || "default"}`);
     return;
   }
 
@@ -126,6 +126,7 @@ const openEntry = (entry: HomeEntry) => {
 .home-feature-grid__item.is-tourism .home-feature-grid__icon { left: calc(50% + 0rpx); width: 180rpx; height: 180rpx;top: -21rpx;}
 .home-feature-grid__item.is-feedback .home-feature-grid__icon { left: calc(50% + 0rpx); }
 .home-feature-grid__item.is-regulate .home-feature-grid__icon { left: calc(50% + 0rpx); }
+
 
 .home-feature-grid__title {
   grid-row: 2;

@@ -46,7 +46,7 @@
 			"path": "pages/forum/index",
 			"style": {
 				"navigationStyle": "custom",
-				"navigationBarTitleText": "留言板"
+				"navigationBarTitleText": "社区"
 			}
 		},
 		{

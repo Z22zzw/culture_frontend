@@ -63,6 +63,11 @@ const togglePreviewImageScale = () => {
   previewImageScale.value = previewImageScale.value === 1 ? 2 : 1;
 };
 
+const handlePreviewChange = (event: { detail?: { current?: number } }) => {
+  previewImageIndex.value = event.detail?.current || 0;
+  previewImageScale.value = 1;
+};
+
 const submit = () => {
   if (!product.value) return;
   const sku = product.value.skus?.find((item) => item.id === selectedSku.value);
@@ -126,11 +131,15 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
     <view v-if="previewImageIndex >= 0" class="image-preview-modal">
       <view class="image-preview-modal__backdrop" @tap="closeImagePreview" @click="closeImagePreview" />
       <view class="image-preview-modal__content" @tap.stop @click.stop>
-        <movable-area class="image-preview-modal__zoom-area">
-          <movable-view class="image-preview-modal__zoom-view" direction="all" scale :scale-min="1" :scale-max="4" :scale-value="previewImageScale">
-            <image :src="galleryImages[previewImageIndex]" mode="aspectFit" class="image-preview-modal__image" @dbltap.stop="togglePreviewImageScale" @dblclick.stop="togglePreviewImageScale" />
-          </movable-view>
-        </movable-area>
+        <swiper class="image-preview-modal__swiper" :current="previewImageIndex" :duration="240" :disable-touch="previewImageScale > 1" @change="handlePreviewChange">
+          <swiper-item v-for="(image, index) in galleryImages" :key="`preview-${image}-${index}`">
+            <movable-area class="image-preview-modal__zoom-area">
+              <movable-view class="image-preview-modal__zoom-view" direction="all" scale :scale-min="1" :scale-max="4" :scale-value="previewImageScale">
+                <image :src="image" mode="aspectFit" class="image-preview-modal__image" @dbltap.stop="togglePreviewImageScale" @dblclick.stop="togglePreviewImageScale" />
+              </movable-view>
+            </movable-area>
+          </swiper-item>
+        </swiper>
       </view>
       <view class="image-preview-modal__close" role="button" aria-label="关闭图片预览" @tap.stop="closeImagePreview" @click.stop="closeImagePreview">×</view>
       <text class="image-preview-modal__count">{{ previewImageIndex + 1 }} / {{ galleryImages.length }}</text>
@@ -141,7 +150,8 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 <style scoped lang="scss">
 .media-swiper {
   // 内容区宽 690rpx（屏宽 750rpx - 两侧各 30rpx），按原图 8:5 比例展示。
-  height: 431rpx;
+  height: min(72vh, 680rpx);
+  min-height: 431rpx;
   overflow: hidden;
   border-radius: 10rpx;
   background: #f3e7d2;
@@ -173,6 +183,12 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   justify-content: center;
 }
 
+.image-preview-modal__swiper,
+.image-preview-modal__swiper swiper-item {
+  width: 100%;
+  height: 100%;
+}
+
 .image-preview-modal__zoom-area,
 .image-preview-modal__zoom-view,
 .image-preview-modal__image {
@@ -194,7 +210,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
 .image-preview-modal__close {
   position: absolute;
-  top: 36rpx;
+  top: calc(env(safe-area-inset-top) + 112rpx);
   right: 30rpx;
   width: 64rpx;
   height: 64rpx;

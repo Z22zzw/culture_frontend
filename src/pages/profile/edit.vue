@@ -87,9 +87,9 @@ const uploadAvatarBytes = async (data: ArrayBuffer | Blob, fileName: string, con
   } else {
     await new Promise<void>((resolve, reject) => uni.request({ url: signature.presignedUrl, method: "PUT", data, header: { "Content-Type": contentType }, success: (res) => res.statusCode >= 200 && res.statusCode < 300 ? resolve() : reject(new Error(`头像上传失败（${res.statusCode}）`)), fail: reject }));
   }
-  // 小程序运行时不保证提供浏览器 URL 构造器；签名地址去掉查询串即可
-  // 得到上传完成后的对象地址。
-  const url = signature.presignedUrl.split("?", 1)[0];
+  // WeChat mini-program runtime does not consistently expose the browser URL
+  // constructor. Strip the temporary signature query without relying on it.
+  const url = signature.presignedUrl.split(/[?#]/, 1)[0];
   await cultureApi.finishAvatarUpload(url);
   return url;
 };
@@ -107,51 +107,53 @@ const applyAvatar = async (data: ArrayBuffer | Blob, fileName: string, contentTy
   }
 };
 
-// 小程序端 PUT 直传 OSS 需要微信后台 request 域名白名单（OSS 域名
-// 通常只配在 downloadFile 列表），真机会被拦；改走后端中转上传，
-// 客户端只需要 api 域名。
-const uploadAvatarViaBackend = (filePath: string) => new Promise<string>((resolve, reject) => {
-  const token = uni.getStorageSync("token");
-  uni.uploadFile({
-    url: `${import.meta.env.VITE_API_BASE_URL || "https://www.hanjiakeji.cn/api/v1"}/user/avatar`,
-    filePath,
-    name: "file",
-    header: { Authorization: `Bearer ${token}`, "X-Client": "miniapp" },
-    success: (res) => {
-      try {
-        const body = JSON.parse(String(res.data)) as { code: number; msg?: string; data?: { url?: string } };
-        if (res.statusCode >= 200 && res.statusCode < 300 && body.code === 0 && body.data?.url) resolve(body.data.url);
-        else reject(new Error(body.msg || `头像上传失败（${res.statusCode}）`));
-      } catch {
-        reject(new Error("头像上传失败，请重试"));
-      }
-    },
-    fail: () => reject(new Error("头像上传失败，请检查网络后重试")),
-  });
-});
+const uploadMiniProgramAvatar = async (path: string) => {
+  uploadingAvatar.value = true;
+  try {
+    await new Promise<void>((resolve, reject) => {
+      uni.uploadFile({
+        url: `${import.meta.env.VITE_API_BASE_URL || "https://www.hanjiakeji.cn/api/v1"}/user/avatar`,
+        filePath: path,
+        name: "file",
+        header: {
+          "X-Client": "miniapp",
+          "X-Client-Version": "1.0.4",
+          ...(uni.getStorageSync("token") ? { Authorization: `Bearer ${uni.getStorageSync("token")}` } : {}),
+        },
+        success: async (res) => {
+          try {
+            const body = JSON.parse(String(res.data || "")) as { code?: number; msg?: string; data?: { url?: string } };
+            if (res.statusCode < 200 || res.statusCode >= 300 || body.code !== 0 || !body.data?.url) throw new Error(body.msg || `avatar upload failed (${res.statusCode})`);
+            avatar.value = body.data.url;
+            await appStore.updateProfile({ nickname: nickname.value.trim(), avatar: avatar.value });
+            avatar.value = appStore.user?.avatar || avatar.value;
+            resolve();
+          } catch (error) {
+            reject(error);
+          }
+        },
+        fail: reject,
+      });
+    });
+    uni.showToast({ title: "澶村儚宸蹭笂浼狅紝璇蜂繚瀛樿祫鏂?", icon: "success" });
+  } catch (error) {
+    uni.showToast({ title: error instanceof Error ? error.message : "澶村儚涓婁紶澶辫触锛岃閲嶈瘯", icon: "none" });
+  } finally {
+    uploadingAvatar.value = false;
+  }
+};
 
-// 直接使用系统选图，避开微信开发者工具 chooseAvatar 临时文件模拟
-// 偶发 ENOENT/upload error 的问题；头像仍通过后端统一上传和保存。
-const handleSelectAvatar = () => {
-  if (uploadingAvatar.value) return;
-  uni.chooseImage({
-    count: 1,
-    sizeType: ["compressed"],
-    sourceType: ["album", "camera"],
-    success: async (result) => {
-      const path = result.tempFilePaths?.[0];
-      if (!path) return;
-      uploadingAvatar.value = true;
-      try {
-        avatar.value = await uploadAvatarViaBackend(path);
-        uni.showToast({ title: "头像已上传，请保存资料", icon: "success" });
-      } catch (error) {
-        uni.showToast({ title: error instanceof Error ? error.message : "头像上传失败，请重试", icon: "none" });
-      } finally {
-        uploadingAvatar.value = false;
-      }
-    },
-  });
+const handleChooseAvatar = async (event: { detail?: { avatarUrl?: string } }) => {
+  const path = event.detail?.avatarUrl;
+  if (!path) return;
+  if (isMiniProgram.value) {
+    await uploadMiniProgramAvatar(path);
+    return;
+  }
+  const runtime = globalThis as unknown as { wx?: { getFileSystemManager?: () => { readFile: (options: Record<string, unknown>) => void } }; getFileSystemManager?: () => { readFile: (options: Record<string, unknown>) => void } };
+  const fs = runtime.wx?.getFileSystemManager?.() || runtime.getFileSystemManager?.();
+  if (!fs) return uni.showToast({ title: "当前环境不支持头像选择", icon: "none" });
+  fs.readFile({ filePath: path, success: (res: { data: ArrayBuffer }) => void applyAvatar(res.data, `avatar-${Date.now()}.jpg`, "image/jpeg"), fail: () => uni.showToast({ title: "读取头像失败，请重试", icon: "none" }) });
 };
 
 const handleH5Avatar = (event: Event) => {
@@ -196,7 +198,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
     <view class="avatar-card heritage-card">
       <view class="avatar-wrap">
         <HeritageAvatar :src="avatar" :name="nickname || appStore.user?.nickname || '用户'" size="large" />
-        <button v-if="isMiniProgram" class="camera" :disabled="uploadingAvatar" @tap="handleSelectAvatar">▣</button>
+        <button v-if="isMiniProgram" class="camera" open-type="chooseAvatar" :disabled="uploadingAvatar" @chooseavatar="handleChooseAvatar">▣</button>
         <label v-else class="camera" :class="uploadingAvatar && 'is-uploading'">▣<input type="file" accept="image/jpeg,image/png,image/webp" @change="handleH5Avatar" /></label>
       </view>
       <text class="change-avatar">{{ uploadingAvatar ? '头像上传中…' : '更换头像' }}</text>

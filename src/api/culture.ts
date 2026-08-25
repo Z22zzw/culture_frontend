@@ -298,7 +298,18 @@ export const cultureApi = {
     const filtered = status && status !== "all" ? list.filter((item) => item.status === status) : list;
     return withMock<PageResult<OrderItem>>(() => request({ url: "/orders", method: "GET", data: { status } }), pageOf(filtered));
   },
-  getPosts: (sort: "latest" | "hot", mine = false) => request<PageResult<PostSummary>>({ url: "/posts", method: "GET", data: { sort, ...(mine ? { mine: 1 } : {}) } }),
+  getPosts: (options: { sort: "latest" | "hot"; mine?: boolean; keyword?: string; buildingId?: number; page?: number; pageSize?: number }) => request<PageResult<PostSummary>>({
+    url: "/posts",
+    method: "GET",
+    data: {
+      sort: options.sort,
+      ...(options.mine ? { mine: 1 } : {}),
+      ...(options.keyword ? { keyword: options.keyword } : {}),
+      ...(options.buildingId ? { buildingId: options.buildingId } : {}),
+      page: options.page || 1,
+      pageSize: options.pageSize || 20,
+    },
+  }),
   createPost: (input: { title: string; content: string; buildingId: number; mediaUrls: string[] }) =>
     request<PostSummary>({ url: "/posts", method: "POST", data: input, header: { "X-Idempotency-Key": `${Date.now()}-${Math.random().toString(36).slice(2)}` } }),
   createReply: (postId: number, input: { content: string; parentReplyId?: number }) =>

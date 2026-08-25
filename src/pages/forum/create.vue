@@ -33,7 +33,7 @@ const submit = async () => {
     uni.showToast({ title: "请填写标题和正文", icon: "none" });
     return;
   }
-  if (!selectedBuildingId.value) return uni.showToast({ title: "请选择关联建筑", icon: "none" });
+  if (!selectedBuildingId.value) return uni.showToast({ title: "请选择一个关联建筑后发布", icon: "none" });
   try {
     submitting.value = true;
     uni.showLoading({ title: mediaItems.value.length ? "正在上传素材" : "正在提交" });
@@ -100,7 +100,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
       <view class="building-link" @tap="openPage('/pages/building/list')">
         <text>关联建筑：</text>
-        <text class="accent">{{ buildings.find((item) => item.id === selectedBuildingId)?.name || '选择建筑' }}</text>
+        <text class="accent">{{ buildings.find((item) => item.id === selectedBuildingId)?.name || '选择建筑（发布必选）' }}</text>
         <text class="arrow">›</text>
       </view>
       <scroll-view class="building-selector" scroll-x :show-scrollbar="false">
@@ -138,7 +138,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
         <view class="media-add" @tap="addMedia"><text class="plus">＋</text><text>添加图片</text></view>
       </view>
 
-      <view class="publish-rule">◷ 发布间隔超过60秒，内容提交后进入审核</view>
+      <view class="publish-rule">◷ 每次发布间隔60秒；内容提交后进入审核，审核通过后公开展示</view>
       <button :class="[remaining() > 0 ? 'heritage-ghost-button' : 'heritage-primary-button', 'bottom-submit']" :disabled="submitting" @tap="submit">
         {{ submitting ? '正在提交…' : remaining() > 0 ? `${remaining()}S 后可再次发布` : '发布' }}
       </button>
