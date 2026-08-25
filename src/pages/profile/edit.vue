@@ -16,10 +16,12 @@ const avatar = ref(appStore.user?.avatar || "");
 const phone = ref(appStore.user?.phone || "");
 const phoneAuthorized = ref(Boolean(appStore.user?.phoneAuthorized));
 const uploadingAvatar = ref(false);
+const authorizingPhone = ref(false);
 const isMiniProgram = computed(() => uni.getSystemInfoSync().uniPlatform === "mp-weixin");
 const phoneTagText = computed(() => {
+  if (authorizingPhone.value) return "授权中…";
   if (phoneAuthorized.value) return "已授权";
-  return isMiniProgram.value ? "去授权" : "小程序内授权";
+  return isMiniProgram.value ? "微信授权" : "小程序内授权";
 });
 
 const profileState = () => ({
@@ -137,9 +139,10 @@ const uploadMiniProgramAvatar = async (path: string) => {
         fail: reject,
       });
     });
-    uni.showToast({ title: "澶村儚宸蹭笂浼狅紝璇蜂繚瀛樿祫鏂?", icon: "success" });
+    refreshSnapshot();
+    uni.showToast({ title: "微信头像已更新", icon: "success" });
   } catch (error) {
-    uni.showToast({ title: error instanceof Error ? error.message : "澶村儚涓婁紶澶辫触锛岃閲嶈瘯", icon: "none" });
+    uni.showToast({ title: error instanceof Error ? error.message : "头像上传失败，请重试", icon: "none" });
   } finally {
     uploadingAvatar.value = false;
   }
@@ -167,12 +170,20 @@ const handlePhoneAuth = () => {
   if (!isMiniProgram.value) uni.showToast({ title: "手机号授权请在微信小程序中操作", icon: "none" });
 };
 
-const handlePhoneNumber = async (event: { detail?: { code?: string; errMsg?: string } }) => {
+const handlePhoneNumber = async (event: { detail?: { code?: string; errMsg?: string; errno?: number } }) => {
+  if (authorizingPhone.value) return;
   const code = String(event.detail?.code || "").trim();
   if (!code) {
-    uni.showToast({ title: event.detail?.errMsg?.includes("deny") ? "你已取消手机号授权" : "未获取到手机号授权凭证", icon: "none" });
+    const errno = Number(event.detail?.errno || 0);
+    const title = event.detail?.errMsg?.includes("deny")
+      ? "你已取消手机号授权"
+      : errno === 1400001
+        ? "手机号授权额度不足，请联系管理员充值"
+        : `微信未返回手机号授权凭证${errno ? `（${errno}）` : ""}`;
+    uni.showToast({ title, icon: "none", duration: 3500 });
     return;
   }
+  authorizingPhone.value = true;
   try {
     await appStore.bindPhone(code);
     phone.value = appStore.user?.phone || "";
@@ -180,7 +191,9 @@ const handlePhoneNumber = async (event: { detail?: { code?: string; errMsg?: str
     refreshSnapshot();
     uni.showToast({ title: "手机号已授权", icon: "success" });
   } catch (error) {
-    uni.showToast({ title: error instanceof Error ? error.message : "手机号授权失败，请重试", icon: "none" });
+    uni.showToast({ title: error instanceof Error ? error.message : "手机号授权失败，请重试", icon: "none", duration: 3500 });
+  } finally {
+    authorizingPhone.value = false;
   }
 };
 
@@ -200,8 +213,8 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
     <view class="avatar-card heritage-card">
       <view class="avatar-wrap">
         <HeritageAvatar :src="avatar" :name="nickname || appStore.user?.nickname || '用户'" size="large" />
-        <button v-if="isMiniProgram" class="camera" open-type="chooseAvatar" :disabled="uploadingAvatar" @chooseavatar="handleChooseAvatar">▣</button>
-        <label v-else class="camera" :class="uploadingAvatar && 'is-uploading'">▣<input type="file" accept="image/jpeg,image/png,image/webp" @change="handleH5Avatar" /></label>
+        <button v-if="isMiniProgram" class="camera" open-type="chooseAvatar" :disabled="uploadingAvatar" @chooseavatar="handleChooseAvatar">头像</button>
+        <label v-else class="camera" :class="uploadingAvatar && 'is-uploading'">头像<input type="file" accept="image/jpeg,image/png,image/webp" @change="handleH5Avatar" /></label>
       </view>
       <text class="change-avatar">{{ uploadingAvatar ? '头像上传中…' : '更换头像' }}</text>
     </view>
@@ -213,7 +226,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
         <input v-model="nickname" class="nickname-input" />
         <button class="clear" @tap="nickname = ''">×</button>
       </view>
-      <button class="form-row phone-row" :open-type="isMiniProgram ? 'getPhoneNumber' : undefined" @tap="handlePhoneAuth" @getphonenumber="handlePhoneNumber">
+      <button class="form-row phone-row" :open-type="isMiniProgram ? 'getPhoneNumber' : undefined" :disabled="authorizingPhone" @tap="handlePhoneAuth" @getphonenumber="handlePhoneNumber">
         <text class="row-icon">▯</text>
         <text class="row-label">手机号</text>
         <text class="row-value">{{ phoneAuthorized ? phone : '未授权' }}</text>
@@ -257,12 +270,15 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   position: absolute;
   right: -10rpx;
   bottom: 20rpx;
-  width: 66rpx;
-  height: 66rpx;
+  width: 76rpx;
+  height: 76rpx;
+  padding: 0;
   border-radius: 50%;
   background: #fff8ef;
   color: #bd3325;
-  font-size: 34rpx;
+  font-size: 22rpx;
+  font-weight: 800;
+  line-height: 76rpx;
 }
 
 .camera input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }

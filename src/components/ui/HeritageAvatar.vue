@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, ref, watch } from "vue";
 
 const props = withDefaults(
   defineProps<{
@@ -15,11 +15,13 @@ const props = withDefaults(
 );
 
 const initial = computed(() => props.name.trim().slice(0, 1) || "文");
+const imageFailed = ref(false);
+watch(() => props.src, () => { imageFailed.value = false; });
 </script>
 
 <template>
   <view :class="['heritage-avatar', `is-${size}`]">
-    <image v-if="src" :src="src" class="heritage-avatar__image" mode="aspectFill" />
+    <image v-if="src && !imageFailed" :src="src" class="heritage-avatar__image" mode="aspectFill" @error="imageFailed = true" />
     <text v-else class="heritage-avatar__initial">{{ initial }}</text>
   </view>
 </template>
