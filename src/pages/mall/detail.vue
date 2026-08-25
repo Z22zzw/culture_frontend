@@ -21,6 +21,41 @@ const activeImageIndex = ref(0);
 const previewImageIndex = ref(-1);
 const previewImageScale = ref(1);
 const galleryImages = computed(() => product.value?.images || []);
+const imageMetrics = ref<Record<number, { width: number; height: number }>>({});
+const viewport = (() => {
+  try {
+    const info = uni.getSystemInfoSync();
+    return { width: info.windowWidth || 375, height: info.windowHeight || 667 };
+  } catch (_) {
+    return { width: 375, height: 667 };
+  }
+})();
+const activeImageMetric = computed(() => imageMetrics.value[activeImageIndex.value]);
+const galleryFrameStyle = computed(() => {
+  const metric = activeImageMetric.value;
+  const contentWidth = Math.max(280, viewport.width - 32);
+  const ratio = metric?.width && metric.height ? metric.width / metric.height : 1.45;
+  const height = Math.max(220, Math.min(viewport.height * 0.55, contentWidth / ratio));
+  return { height: `${Math.round(height)}px` };
+});
+const previewImageStyle = computed(() => {
+  const metric = imageMetrics.value[previewImageIndex.value];
+  const ratio = metric?.width && metric.height ? metric.width / metric.height : 1.45;
+  const availableWidth = viewport.width;
+  const availableHeight = Math.max(200, viewport.height - (viewport.width * 210) / 750);
+  let width = availableWidth;
+  let height = width / ratio;
+
+  if (height > availableHeight) {
+    height = availableHeight;
+    width = height * ratio;
+  }
+
+  return {
+    width: `${Math.round(width)}px`,
+    height: `${Math.round(height)}px`,
+  };
+});
 
 onLoad((query) => {
   id.value = Number(query?.id || 1);
@@ -47,6 +82,12 @@ const setActiveImage = (index: number) => {
 
 const handleImageChange = (event: { detail?: { current?: number } }) => {
   activeImageIndex.value = event.detail?.current || 0;
+};
+
+const handleImageLoad = (index: number, event: any) => {
+  const width = Number(event.detail?.width || 0);
+  const height = Number(event.detail?.height || 0);
+  if (width > 0 && height > 0) imageMetrics.value[index] = { width, height };
 };
 
 const previewImage = (index: number) => {
@@ -84,9 +125,12 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
     <HeritageState v-if="loading" type="loading" title="正在读取商品详情" description="正在加载商品图片、规格和服务时段。" />
 
     <template v-else>
-    <swiper class="media-swiper" circular indicator-dots :current="activeImageIndex" @change="handleImageChange">
+    <swiper class="media-swiper" :style="galleryFrameStyle" circular indicator-dots :current="activeImageIndex" @change="handleImageChange">
       <swiper-item v-for="(image, index) in product?.images" :key="`${image}-${index}`">
-        <image :src="image" class="media" mode="aspectFit" @tap="previewImage(index)" />
+        <view class="media-frame" @tap="previewImage(index)">
+          <image :src="image" class="media-frame__blur" mode="aspectFill" aria-hidden="true" />
+          <image :src="image" class="media" mode="aspectFit" @load="handleImageLoad(index, $event)" />
+        </view>
       </swiper-item>
     </swiper>
     <scroll-view class="thumb-scroll" scroll-x :show-scrollbar="false">
@@ -128,14 +172,14 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
     </view>
     <view class="bottom-spacer" />
     </template>
-    <view v-if="previewImageIndex >= 0" class="image-preview-modal">
-      <view class="image-preview-modal__backdrop" @tap="closeImagePreview" @click="closeImagePreview" />
-      <view class="image-preview-modal__content" @tap.stop @click.stop>
+    <view v-if="previewImageIndex >= 0" class="image-preview-modal" @tap="closeImagePreview" @click="closeImagePreview">
+      <view class="image-preview-modal__backdrop" />
+      <view class="image-preview-modal__content">
         <swiper class="image-preview-modal__swiper" :current="previewImageIndex" :duration="240" :disable-touch="previewImageScale > 1" @change="handlePreviewChange">
           <swiper-item v-for="(image, index) in galleryImages" :key="`preview-${image}-${index}`">
             <movable-area class="image-preview-modal__zoom-area">
               <movable-view class="image-preview-modal__zoom-view" direction="all" scale :scale-min="1" :scale-max="4" :scale-value="previewImageScale">
-                <image :src="image" mode="aspectFit" class="image-preview-modal__image" @dbltap.stop="togglePreviewImageScale" @dblclick.stop="togglePreviewImageScale" />
+                <image :src="image" mode="aspectFit" class="image-preview-modal__image" :style="previewImageStyle" @tap.stop @click.stop @dbltap.stop="togglePreviewImageScale" @dblclick.stop="togglePreviewImageScale" />
               </movable-view>
             </movable-area>
           </swiper-item>
@@ -150,11 +194,29 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 <style scoped lang="scss">
 .media-swiper {
   // 内容区宽 690rpx（屏宽 750rpx - 两侧各 30rpx），按原图 8:5 比例展示。
-  height: min(72vh, 680rpx);
-  min-height: 431rpx;
+  width: 100%;
+  min-height: 220px;
   overflow: hidden;
   border-radius: 10rpx;
   background: #f3e7d2;
+}
+
+.media-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #f3e7d2;
+}
+
+.media-frame__blur {
+  position: absolute;
+  inset: -8%;
+  width: 116%;
+  height: 116%;
+  opacity: 0.3;
+  filter: blur(22px);
+  transform: scale(1.08);
 }
 
 .media {
@@ -190,20 +252,16 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 }
 
 .image-preview-modal__zoom-area,
-.image-preview-modal__zoom-view,
-.image-preview-modal__image {
+.image-preview-modal__zoom-view {
   width: 100%;
   height: 100%;
-}
-
-.image-preview-modal__zoom-area,
-.image-preview-modal__zoom-view {
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .image-preview-modal__image {
+  flex: none;
   max-width: 100%;
   max-height: 100%;
 }

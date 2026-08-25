@@ -6,7 +6,7 @@ import { onBackPress } from "@dcloudio/uni-app";
 import HeritageAvatar from "@/components/ui/HeritageAvatar.vue";
 import HeritageShell from "@/components/ui/HeritageShell.vue";
 import { useAppStore } from "@/stores/app";
-import { goBackOrHome, openPage } from "@/utils/navigation";
+import { openPage } from "@/utils/navigation";
 import { cultureApi } from "@/api/culture";
 
 const appStore = useAppStore();
@@ -53,7 +53,9 @@ const confirmDiscardIfNeeded = (onConfirm: () => void) => {
 };
 
 const handleBack = () => {
-  confirmDiscardIfNeeded(goBackOrHome);
+  // 编辑资料的唯一上级入口是“我的”。H5 的 navigateBack 会触发
+  // onBackPress；在该回调中再次调用 navigateBack 会导致递归拦截。
+  confirmDiscardIfNeeded(() => openPage("/pages/mine/index"));
 };
 
 onBackPress(() => {

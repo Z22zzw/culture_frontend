@@ -6,7 +6,7 @@ export type MainTabKey = "home" | "building" | "assistant" | "forum" | "mall" | 
 export const mainTabs: Array<{ key: MainTabKey; label: string; icon: string; iconImage: string; activeIconImage: string; url: string }> = [
   { key: "home", label: "首页", icon: "⌂", iconImage: ossAsset("psd/home/tabbar/home.png"), activeIconImage: ossAsset("psd/home/tabbar/home-active.png"), url: "/pages/home/index" },
   { key: "building", label: "建筑", icon: "亭", iconImage: ossAsset("psd/home/tabbar/building.png"), activeIconImage: ossAsset("psd/home/tabbar/building-active.png"), url: "/pages/building/list" },
-  { key: "forum", label: "社区", icon: "言", iconImage: ossAsset("psd/home/tabbar/forum.png"), activeIconImage: ossAsset("psd/home/tabbar/forum-active.png"), url: "/pages/forum/index" },
+  { key: "assistant", label: "助手", icon: "问", iconImage: ossAsset("psd/home/tabbar/forum.png"), activeIconImage: ossAsset("psd/home/tabbar/forum-active.png"), url: "/pages/assistant/index" },
   { key: "mall", label: "商城", icon: "品", iconImage: ossAsset("psd/home/tabbar/mall.png"), activeIconImage: ossAsset("psd/home/tabbar/mall-active.png"), url: "/pages/mall/index" },
   { key: "mine", label: "我的", icon: "人", iconImage: ossAsset("psd/home/tabbar/mine.png"), activeIconImage: ossAsset("psd/home/tabbar/mine-active.png"), url: "/pages/mine/index" },
 ];

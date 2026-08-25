@@ -7,6 +7,7 @@
 - Reference-only materials moved outside repository to `../_reference_materials/frontend`.
 - Implemented routes in `src/pages.json` for P0/P1 shell: home, building list/detail, mall display/detail, forum list/detail/create, mine, profile edit, favorites, feedback, messages, info pages, panorama.
 - API wrapper follows `backend/agent/contracts/api-v1.md`; mock fallback is in `src/data/mock.ts`.
+- 生产发布事故（2026-08-25）：见 [2026-08-25-production-deployment-incident.md](2026-08-25-production-deployment-incident.md)。后续接手者在执行构建、发布、迁移或服务重启前必须先阅读该记录。
 
 ## Contract Decisions
 
