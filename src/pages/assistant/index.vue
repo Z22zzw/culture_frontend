@@ -63,7 +63,13 @@ onBackPress(() => {
   <HeritageShell title="有点意思助手" active-tab="assistant" show-back compact no-tab-bar background-variant="plain" @back="goHome">
     <view class="assistant-page">
       <scroll-view class="chat-list" scroll-y :scroll-into-view="scrollInto">
-        <view v-if="!messages.length && !sending" class="empty-dialog"><image class="empty-dialog__welcome" :src="aiAssets.welcome" mode="aspectFit" /></view>
+        <view v-if="!messages.length && !sending" class="empty-dialog">
+          <image class="empty-dialog__welcome" :src="aiAssets.welcome" mode="aspectFit" />
+          <view class="empty-dialog__copy">
+            <text class="empty-dialog__paragraph">哈喽大家好～我是文保与优秀历史建筑的AI助手「有点意市」！</text>
+            <text class="empty-dialog__paragraph">欢迎随时和我交流探讨，有关文保、历史建筑相关的各类问题，都可以尽管提出来，我随时为您解答哦😊。</text>
+          </view>
+        </view>
         <template v-for="(item, index) in messages" :key="index">
         <view v-if="item.content || item.role === 'user'" :id="`message-${index}`" :class="['message', item.role]">
           <view v-if="item.role === 'assistant'" class="avatar"><image :src="aiAssets.avatar" mode="aspectFill" /></view>
@@ -89,5 +95,8 @@ onBackPress(() => {
 .suggestions, .composer, .notice { flex: none; }
 .notice { margin-top: -2rpx; padding-bottom: env(safe-area-inset-bottom); line-height: 28rpx; }
 .rich-bubble { max-width: 92%; white-space: normal; }
-.empty-dialog__welcome { width: 78%; border-radius: 16rpx; }
+.empty-dialog__welcome { width: 48%; height: 300rpx; flex: none; }
+.empty-dialog__copy { width: 88%; max-width: 680rpx; color: #4a231a; font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif; font-size: 27rpx; line-height: 1.65; text-align: left; }
+.empty-dialog__paragraph { display: block; word-break: normal; overflow-wrap: break-word; }
+.empty-dialog__paragraph + .empty-dialog__paragraph { margin-top: 10rpx; }
 </style>
