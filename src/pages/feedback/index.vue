@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { onShareAppMessage, onShareTimeline } from "@dcloudio/uni-app";
 import { APP_SHARE_TITLE, SHARE_COVER_IMAGE } from "@/utils/share";
-import { ref } from "vue";
-import { onShow } from "@dcloudio/uni-app";
+import { computed, ref } from "vue";
+import { onLoad, onShow } from "@dcloudio/uni-app";
 import HeritageShell from "@/components/ui/HeritageShell.vue";
 import HeritageState from "@/components/ui/HeritageState.vue";
 import { useAppStore } from "@/stores/app";
@@ -16,6 +16,20 @@ const category = ref("体验问题");
 const images = ref<string[]>([]);
 const records = ref<FeedbackItem[]>([]);
 const categories = ["体验问题", "资料纠错", "建筑线索", "合作咨询"];
+const aiFeedback = ref(false);
+const aiTraceId = ref("");
+// Keep the trace outside the editable text so a user's edits cannot lose it.
+const feedbackPrefix = computed(() => aiFeedback.value
+  ? `[AI反馈]\n${aiTraceId.value ? `关联编号：${aiTraceId.value}\n` : ""}`
+  : "");
+const contentLimit = computed(() => 500 - feedbackPrefix.value.length);
+
+onLoad((query) => {
+  aiFeedback.value = query?.source === "ai";
+  const traceId = String(query?.traceId || "");
+  aiTraceId.value = aiFeedback.value && /^[A-Za-z0-9_-]{1,64}$/.test(traceId) ? traceId : "";
+  if (aiFeedback.value) category.value = "资料纠错";
+});
 
 const loadRecords = () => {
   records.value = readMockFeedbacks();
@@ -25,6 +39,7 @@ onShow(loadRecords);
 
 const submitting = ref(false);
 const submit = async () => {
+  if (submitting.value) return;
   if (!appStore.ensureLogin()) return;
   if (!content.value.trim()) {
     uni.showToast({ title: "请填写反馈内容", icon: "none" });
@@ -34,9 +49,14 @@ const submit = async () => {
     uni.showToast({ title: "图片审核功能升级中，请先提交文字反馈", icon: "none" });
     return;
   }
+  const feedbackContent = feedbackPrefix.value + content.value.trim();
+  if (feedbackContent.length > 500) {
+    uni.showToast({ title: `反馈内容最多${contentLimit.value}字`, icon: "none" });
+    return;
+  }
   try {
     submitting.value = true;
-    await cultureApi.createFeedback({ content: content.value.trim(), contact: category.value });
+    await cultureApi.createFeedback({ content: feedbackContent, contact: category.value });
     uni.showToast({ title: "已收到，我们会尽快处理", icon: "none" });
     content.value = "";
     images.value = [];
@@ -59,11 +79,16 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 <template>
   <HeritageShell title="意见反馈" show-back no-tab-bar compact>
     <view class="form heritage-card">
+      <view v-if="aiFeedback" class="ai-context">
+        <text>AI回答反馈</text>
+        <text v-if="aiTraceId" class="ai-context__trace" selectable>关联编号：{{ aiTraceId }}</text>
+        <text>请描述需要核实的问题，避免填写敏感个人信息。</text>
+      </view>
       <view class="category-row">
         <text v-for="item in categories" :key="item" :class="['category-chip', category === item && 'is-active']" @tap="category = item">{{ item }}</text>
       </view>
-      <textarea v-model="content" class="textarea" placeholder="请描述你遇到的问题或建议" maxlength="500" />
-      <text class="count">{{ content.length }}/500</text>
+      <textarea v-model="content" class="textarea" placeholder="请描述你遇到的问题或建议" :maxlength="contentLimit" />
+      <text class="count">{{ content.length }}/{{ contentLimit }}</text>
       <view class="upload-grid">
         <view v-for="(image, index) in images" :key="`${image}-${index}`" class="upload-thumb">
           <image :src="image" mode="aspectFill" />
@@ -106,6 +131,20 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
 .records {
   margin-top: 18rpx;
+}
+
+.ai-context {
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+  margin-bottom: 20rpx;
+  color: #7c695f;
+  font-size: 24rpx;
+  line-height: 1.5;
+}
+
+.ai-context__trace {
+  overflow-wrap: anywhere;
 }
 
 .category-row {

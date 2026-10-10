@@ -49,7 +49,9 @@ const send = async (text = input.value) => {
   sending.value = true;
   await scrollToBottom();
   try {
-    const history = messages.value.slice(-7, -1).map(({ role, content }) => ({ role, content }));
+    const history = messages.value.slice(-7, -1)
+      .map(({ role, content }) => ({ role, content: Array.from(content.trim()).slice(0, 2000).join("") }))
+      .filter(({ content }) => content.length > 0);
     const result = await cultureApi.chatWithAssistant({ message, messages: history });
     const item = messages.value[assistantIndex];
     if (item) {
