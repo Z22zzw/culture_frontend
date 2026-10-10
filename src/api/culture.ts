@@ -157,59 +157,19 @@ const mapServerMessage = (item: Record<string, unknown>): MessageItem => {
 export const cultureApi = {
 
   chatWithAssistant: (input: { message: string; messages?: Array<{ role: "user" | "assistant"; content: string }> }) =>
-    request<{ answer: string; suggestions?: string[] }>({ url: "/ai/chat", method: "POST", data: input }),
+    request<{
+      answer: string;
+      suggestions?: string[];
+      traceId?: string;
+      outputStatus?: "pass" | "block" | "manual_review" | "failed";
+      generatedLabel?: string;
+    }>({ url: "/ai/chat", method: "POST", data: input }),
+  // Compatibility name for internal callers. Production clients always wait
+  // for the reviewed JSON response before rendering any answer text.
   streamChatWithAssistant: async (input: { message: string; messages?: Array<{ role: "user" | "assistant"; content: string }> }, onDelta: (delta: string) => void) => {
-    if (typeof fetch !== "function") return cultureApi.chatWithAssistant(input).then((result) => { onDelta(result.answer); return result; });
-    const token = uni.getStorageSync("token");
-    const response = await fetch(`${import.meta.env.VITE_API_BASE_URL || "https://www.hanjiakeji.cn/api/v1"}/ai/chat/stream`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "X-Client": "miniapp", "X-Client-Version": "1.0.4", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-      body: JSON.stringify(input),
-    });
-    if (!response.ok || !response.body) throw new Error("AI 服务暂时不可用，请稍后重试。");
-    const reader = response.body.getReader();
-    const decoder = new TextDecoder();
-    let buffer = "";
-    let streamedAnswer = "";
-    while (true) {
-      const chunk = await reader.read();
-      if (chunk.done) break;
-      buffer += decoder.decode(chunk.value, { stream: true });
-      const events = buffer.replace(/\r\n/g, "\n").split("\n\n");
-      buffer = events.pop() || "";
-      for (const event of events) {
-        const line = event.split("\n").find((item) => item.startsWith("data:"));
-        if (!line) continue;
-        const payload = line.slice(5).trim();
-        if (payload === "[DONE]") continue;
-        try {
-          const parsed = JSON.parse(payload) as { delta?: string; error?: string };
-          if (parsed.error) throw new Error(parsed.error);
-          if (parsed.delta) { streamedAnswer += parsed.delta; onDelta(parsed.delta); }
-        } catch (error) {
-          if (error instanceof Error && error.message !== "Unexpected end of JSON input") throw error;
-        }
-      }
-    }
-    // A proxy may close the stream immediately after the last event without
-    // leaving the usual double newline. Consume that final SSE frame too.
-    const lastEvent = buffer.trim();
-    const lastLine = lastEvent.split("\n").find((item) => item.startsWith("data:"));
-    if (lastLine) {
-      const payload = lastLine.slice(5).trim();
-      if (payload !== "[DONE]") {
-        const parsed = JSON.parse(payload) as { delta?: string; error?: string };
-        if (parsed.error) throw new Error(parsed.error);
-        if (parsed.delta) { streamedAnswer += parsed.delta; onDelta(parsed.delta); }
-      }
-    }
-    if (streamedAnswer.trim()) return { answer: streamedAnswer };
-    // Some WebViews/proxies expose the response as a completed fetch without
-    // delivering individual SSE frames. Retry through the JSON endpoint so
-    // the user still gets the answer instead of a misleading empty fallback.
-    const fallback = await cultureApi.chatWithAssistant(input);
-    if (fallback.answer) onDelta(fallback.answer);
-    return fallback;
+    const result = await cultureApi.chatWithAssistant(input);
+    if (result.outputStatus === "pass" && result.answer) onDelta(result.answer);
+    return result;
   },
 
   getLanternFestivalArticles: async (page = 1, pageSize = 10) => {

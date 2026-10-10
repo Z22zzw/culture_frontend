@@ -33,6 +33,7 @@ const loadingMore = ref(false);
 const error = ref("");
 const activeSection = ref<BuildingSection>("display");
 let hasLoadedOnce = false;
+let listVersion = 0;
 
 const typeOptions = [
   { label: "全部", value: "" },
@@ -92,11 +93,12 @@ const setSection = (key: string) => {
 const PAGE_SIZE = 20;
 
 const load = async (reset = true) => {
-  if (reset && loading.value) return;
   if (!reset && (loading.value || loadingMore.value || !hasMore.value)) return;
+  const requestVersion = reset ? ++listVersion : listVersion;
   const targetPage = reset ? 1 : page.value + 1;
   if (reset) {
     loading.value = true;
+    loadingMore.value = false;
     error.value = "";
     list.value = [];
     total.value = 0;
@@ -117,18 +119,29 @@ const load = async (reset = true) => {
       pageSize: PAGE_SIZE,
     };
     const data = await cultureApi.getBuildings(params);
+    // 筛选或重置后，旧请求不能再修改当前列表和页码。
+    if (requestVersion !== listVersion) return;
     const existing = new Set(list.value.map((item) => item.id));
-    const next = reset ? data.list : data.list.filter((item) => !existing.has(item.id));
-    list.value = applySort(reset ? next : [...list.value, ...next]);
+    const next = data.list.filter((item) => {
+      if (existing.has(item.id)) return false;
+      existing.add(item.id);
+      return true;
+    });
+    // 首屏排序，触底加载只在末尾追加，避免新内容挤到已浏览内容上方。
+    if (reset) list.value = applySort(next);
+    else list.value.push(...next);
     total.value = data.total;
     page.value = targetPage;
-    hasMore.value = next.length > 0 && list.value.length < total.value;
+    hasMore.value = data.list.length > 0 && list.value.length < total.value;
   } catch (err) {
+    if (requestVersion !== listVersion) return;
     if (reset) error.value = "建筑数据暂时无法加载";
     else uni.showToast({ title: err instanceof Error ? err.message : "加载更多失败", icon: "none" });
   } finally {
-    if (reset) loading.value = false;
-    else loadingMore.value = false;
+    if (requestVersion === listVersion) {
+      if (reset) loading.value = false;
+      else loadingMore.value = false;
+    }
   }
 };
 

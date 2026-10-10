@@ -7,7 +7,8 @@ import { useAppStore } from "@/stores/app";
 import { aiAssets } from "@/utils/aiAssets";
 import { openPage } from "@/utils/navigation";
 
-type Message = { role: "user" | "assistant"; content: string };
+type AIStatus = "pass" | "block" | "manual_review" | "failed";
+type Message = { role: "user" | "assistant"; content: string; status?: AIStatus; generatedLabel?: string; traceId?: string };
 const appStore = useAppStore();
 const messages = ref<Message[]>([]);
 const input = ref("");
@@ -28,6 +29,13 @@ const renderAssistant = (value: string) => {
 };
 
 const goHome = () => openPage("/pages/home/index");
+const goFeedback = (message: Message) => openPage(`/pages/feedback/index?source=ai&traceId=${encodeURIComponent(message.traceId || "")}`);
+const statusMessage = (status?: AIStatus) => {
+  if (status === "block") return "内容未通过安全检查，请修改问题后重试";
+  if (status === "manual_review") return "当前回答正在人工复核";
+  if (status === "failed") return "当前服务暂不可用";
+  return "";
+};
 
 const scrollToBottom = async () => { await nextTick(); scrollInto.value = `message-${messages.value.length - 1}`; };
 const send = async (text = input.value) => {
@@ -37,19 +45,22 @@ const send = async (text = input.value) => {
   input.value = "";
   messages.value.push({ role: "user", content: message });
   const assistantIndex = messages.value.length;
-  messages.value.push({ role: "assistant", content: "" });
+  messages.value.push({ role: "assistant", content: "", status: undefined });
   sending.value = true;
   await scrollToBottom();
   try {
     const history = messages.value.slice(-7, -1).map(({ role, content }) => ({ role, content }));
-    const result = await cultureApi.streamChatWithAssistant({ message, messages: history }, (delta) => {
-      if (messages.value[assistantIndex]) messages.value[assistantIndex].content += delta;
-      void scrollToBottom();
-    });
-    if (!messages.value[assistantIndex]?.content && result.answer) messages.value[assistantIndex].content = result.answer;
-    if (!messages.value[assistantIndex]?.content) messages.value[assistantIndex].content = "暂时无法获取回答，请稍后重试。";
+    const result = await cultureApi.chatWithAssistant({ message, messages: history });
+    const item = messages.value[assistantIndex];
+    if (item) {
+      item.status = result.outputStatus || "pass";
+      item.generatedLabel = result.generatedLabel || "本回答由AI生成，仅供参考";
+      item.traceId = result.traceId;
+      item.content = item.status === "pass" ? (result.answer || "当前服务暂不可用") : statusMessage(item.status);
+    }
   } catch (error) {
-    messages.value[assistantIndex].content = error instanceof Error ? error.message : "暂时无法回答，请稍后重试。";
+    const item = messages.value[assistantIndex];
+    if (item) { item.status = "failed"; item.content = "当前服务暂不可用"; }
   } finally { sending.value = false; await scrollToBottom(); }
 };
 onUnload(() => { messages.value = []; input.value = ""; });
@@ -73,7 +84,11 @@ onBackPress(() => {
         <template v-for="(item, index) in messages" :key="index">
         <view v-if="item.content || item.role === 'user'" :id="`message-${index}`" :class="['message', item.role]">
           <view v-if="item.role === 'assistant'" class="avatar"><image :src="aiAssets.avatar" mode="aspectFill" /></view>
-          <rich-text v-if="item.role === 'assistant'" class="bubble rich-bubble" :nodes="renderAssistant(item.content)" />
+          <view v-if="item.role === 'assistant'" class="assistant-reply">
+            <text class="generated-label">{{ item.generatedLabel || '本回答由AI生成，仅供参考' }}</text>
+            <rich-text class="bubble rich-bubble" :nodes="renderAssistant(item.content)" />
+            <view class="assistant-actions"><button class="feedback-link" @tap="goFeedback(item)">反馈/纠错</button></view>
+          </view>
           <text v-else class="bubble">{{ item.content }}</text>
         </view>
         </template>
@@ -81,7 +96,7 @@ onBackPress(() => {
       </scroll-view>
       <scroll-view class="suggestions" scroll-x :show-scrollbar="false"><view class="suggestion-track"><button v-for="item in suggestions" :key="item" class="suggestion" @tap="send(item)">{{ item }}</button></view></scroll-view>
       <view class="composer"><input v-model="input" class="input" maxlength="1000" confirm-type="send" placeholder="问问建筑、活动或平台功能" @confirm="send()" /><button class="send" :disabled="!input.trim() || sending" @tap="send()">发送</button></view>
-      <text class="notice">离开本页后，本次对话将自动清空</text>
+      <text class="notice">AI生成，仅供参考；离开本页面后，本次对话将自动清空</text>
     </view>
   </HeritageShell>
 </template>
@@ -95,6 +110,11 @@ onBackPress(() => {
 .suggestions, .composer, .notice { flex: none; }
 .notice { margin-top: -2rpx; padding-bottom: env(safe-area-inset-bottom); line-height: 28rpx; }
 .rich-bubble { max-width: 92%; white-space: normal; }
+.assistant-reply { max-width: 92%; display: flex; flex-direction: column; align-items: flex-start; gap: 8rpx; }
+.generated-label { color: #7d5b4f; font-size: 21rpx; line-height: 1.4; }
+.assistant-actions { width: 100%; display: flex; justify-content: flex-end; }
+.feedback-link { margin: 0; padding: 0; border: 0; background: transparent; color: #8f2e20; font-size: 22rpx; line-height: 1.4; }
+.feedback-link::after { border: 0; }
 .empty-dialog__welcome { width: 48%; height: 300rpx; flex: none; }
 .empty-dialog__copy { width: 88%; max-width: 680rpx; color: #4a231a; font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif; font-size: 27rpx; line-height: 1.65; text-align: left; }
 .empty-dialog__paragraph { display: block; word-break: normal; overflow-wrap: break-word; }

@@ -12,12 +12,16 @@ const agreed = ref(false);
 const fromLaunch = ref(false);
 const from = ref("");
 const activeDocument = ref<"service" | "privacy" | "">("");
-const agreementVersion = computed(() => (appStore.agreement?.version || "1.0.0").replace(/^v/i, ""));
-const agreementDate = computed(() => appStore.agreement?.effectiveAt?.slice(0, 10) || "以当前生效日期为准");
+const agreementVersion = computed(() => (appStore.agreement?.privacyPolicy?.version || appStore.agreement?.version || "未加载").replace(/^v/i, ""));
+const agreementDate = computed(() => {
+  const createdAt = appStore.agreement?.privacyPolicy?.createdAt;
+  if (createdAt) return new Date(createdAt).toISOString().slice(0, 10);
+  return appStore.agreement?.effectiveAt?.slice(0, 10) || "未加载";
+});
 
 const sections = [
   { title: "服务说明", icon: "契", content: "本小程序为您提供文保建筑的数字展示、资料查询、场景体验、社区交流及周边产品服务等功能。" },
-  { title: "隐私保护", icon: "盾", content: "我们仅在服务所需范围内处理个人信息，手机号等敏感信息会单独授权。" },
+  { title: "隐私保护", icon: "盾", content: "我们不要求身份证号、手机号、精确住址或生物识别信息，并会对明显敏感信息前置拦截。" },
   { title: "内容安全", icon: "审", content: "用户发布内容需遵守法律法规，并进入内容安全审核流程。" },
   { title: "数字资源使用", icon: "合", content: "BIM/CAD 等资源当前支持在线预览，暂不开放下载或转售。" },
 ];
