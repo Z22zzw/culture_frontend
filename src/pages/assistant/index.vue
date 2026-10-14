@@ -8,7 +8,7 @@ import { aiAssets } from "@/utils/aiAssets";
 import { openPage } from "@/utils/navigation";
 
 type AIStatus = "pass" | "block" | "manual_review" | "failed";
-type Message = { role: "user" | "assistant"; content: string; status?: AIStatus; generatedLabel?: string; traceId?: string };
+type Message = { role: "user" | "assistant"; content: string; status?: AIStatus; generatedLabel?: string; traceId?: string; markedText?: { fileName: string; mediaType: string; content: string } };
 const appStore = useAppStore();
 const messages = ref<Message[]>([]);
 const input = ref("");
@@ -30,6 +30,20 @@ const renderAssistant = (value: string) => {
 
 const goHome = () => openPage("/pages/home/index");
 const goFeedback = (message: Message) => openPage(`/pages/feedback/index?source=ai&traceId=${encodeURIComponent(message.traceId || "")}`);
+const saveAnswer = (message: Message) => {
+  if (message.status !== "pass" || !message.markedText?.content) return;
+  // #ifdef H5
+  const file = message.markedText;
+  const url = URL.createObjectURL(new Blob([file.content], { type: file.mediaType }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "ai-answer.md";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  // #endif
+};
 const statusMessage = (status?: AIStatus) => {
   if (status === "block") return "内容未通过安全检查，请修改问题后重试";
   if (status === "manual_review") return "当前回答正在人工复核";
@@ -59,6 +73,7 @@ const send = async (text = input.value) => {
       item.generatedLabel = result.generatedLabel || "本回答由AI生成，仅供参考";
       item.traceId = result.traceId;
       item.content = item.status === "pass" ? (result.answer || "当前服务暂不可用") : statusMessage(item.status);
+      item.markedText = item.status === "pass" ? result.markedText : undefined;
     }
   } catch (error) {
     const item = messages.value[assistantIndex];
@@ -89,7 +104,12 @@ onBackPress(() => {
           <view v-if="item.role === 'assistant'" class="assistant-reply">
             <text class="generated-label">{{ item.generatedLabel || '本回答由AI生成，仅供参考' }}</text>
             <rich-text class="bubble rich-bubble" :nodes="renderAssistant(item.content)" />
-            <view class="assistant-actions"><button class="feedback-link" @tap="goFeedback(item)">反馈/纠错</button></view>
+            <view class="assistant-actions">
+              <!-- #ifdef H5 -->
+              <button v-if="item.status === 'pass' && item.markedText?.content" class="feedback-link" @tap="saveAnswer(item)">保存回答（含AI标识）</button>
+              <!-- #endif -->
+              <button class="feedback-link" @tap="goFeedback(item)">反馈/纠错</button>
+            </view>
           </view>
           <text v-else class="bubble">{{ item.content }}</text>
         </view>
@@ -114,7 +134,7 @@ onBackPress(() => {
 .rich-bubble { max-width: 92%; white-space: normal; }
 .assistant-reply { max-width: 92%; display: flex; flex-direction: column; align-items: flex-start; gap: 8rpx; }
 .generated-label { color: #7d5b4f; font-size: 21rpx; line-height: 1.4; }
-.assistant-actions { width: 100%; display: flex; justify-content: flex-end; }
+.assistant-actions { width: 100%; display: flex; justify-content: flex-end; gap: 22rpx; }
 .feedback-link { margin: 0; padding: 0; border: 0; background: transparent; color: #8f2e20; font-size: 22rpx; line-height: 1.4; }
 .feedback-link::after { border: 0; }
 .empty-dialog__welcome { width: 48%; height: 300rpx; flex: none; }

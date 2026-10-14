@@ -163,6 +163,8 @@ export const cultureApi = {
       traceId?: string;
       outputStatus?: "pass" | "block" | "manual_review" | "failed";
       generatedLabel?: string;
+      AIGC?: Record<"Label" | "ContentProducer" | "ProduceID" | "ReservedCode1" | "ContentPropagator" | "PropagateID" | "ReservedCode2", string>;
+      markedText?: { fileName: string; mediaType: string; content: string };
     }>({ url: "/ai/chat", method: "POST", data: input }),
   // Compatibility name for internal callers. Production clients always wait
   // for the reviewed JSON response before rendering any answer text.
