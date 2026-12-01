@@ -46,6 +46,11 @@ button::after {
   color: #8f7f73;
 }
 
+/* 段落末尾避免孤字（如“……授权咨 / 询。”）；不支持的环境会忽略该声明 */
+text {
+  text-wrap: pretty;
+}
+
 .page {
   min-height: 100vh;
   padding: 24rpx 32rpx 48rpx;

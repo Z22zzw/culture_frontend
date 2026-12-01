@@ -9,6 +9,7 @@ import { orders } from "@/data/mock";
 import { useAppStore } from "@/stores/app";
 import type { AuditRecord } from "@/types/domain";
 import { readMockAuditRecords } from "@/utils/mockRuntime";
+import { formatDateTime } from "@/utils/format";
 
 const appStore = useAppStore();
 const auditRecords = ref<AuditRecord[]>([]);
@@ -82,7 +83,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
               <text :class="['audit-status', record.status === '待处理' && 'is-pending', record.status === '已取消' && 'is-muted']">{{ record.status }}</text>
             </view>
             <text class="audit-desc">{{ record.desc }}</text>
-            <text class="audit-time">{{ record.createdAt }}</text>
+            <text class="audit-time">{{ formatDateTime(record.createdAt) }}</text>
           </view>
         </view>
       </view>

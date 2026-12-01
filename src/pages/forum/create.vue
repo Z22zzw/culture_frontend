@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { displayProtectionLevel } from "@/data/mock";
 import { onShareAppMessage, onShareTimeline } from "@dcloudio/uni-app";
 import { APP_SHARE_TITLE, SHARE_COVER_IMAGE } from "@/utils/share";
 import { onMounted, onUnmounted, ref } from "vue";
@@ -114,7 +115,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
             <image :src="item.coverImage" mode="aspectFill" class="building-chip__image" />
             <view class="building-chip__copy">
               <text class="building-chip__name">{{ item.name }}</text>
-              <text class="building-chip__meta">{{ item.protectionLevel }} · {{ item.era }}</text>
+              <text class="building-chip__meta">{{ displayProtectionLevel(item.protectionLevel) }} · {{ item.era }}</text>
             </view>
           </view>
         </view>

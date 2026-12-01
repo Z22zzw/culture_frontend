@@ -125,7 +125,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
     <HeritageState v-if="loading" type="loading" title="正在读取商品详情" description="正在加载商品图片、规格和服务时段。" />
 
     <template v-else>
-    <swiper class="media-swiper" :style="galleryFrameStyle" circular indicator-dots :current="activeImageIndex" @change="handleImageChange">
+    <swiper class="media-swiper" :style="galleryFrameStyle" circular indicator-dots indicator-color="rgba(255, 248, 239, 0.55)" indicator-active-color="#fff8ef" :current="activeImageIndex" @change="handleImageChange">
       <swiper-item v-for="(image, index) in product?.images" :key="`${image}-${index}`">
         <view class="media-frame" @tap="previewImage(index)">
           <image :src="image" class="media-frame__blur" mode="aspectFill" aria-hidden="true" />

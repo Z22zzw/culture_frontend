@@ -287,7 +287,7 @@ onMounted(readNavMetrics);
 }
 
 .heritage-shell__content.has-tabbar {
-  padding-bottom: calc(132rpx + env(safe-area-inset-bottom));
+  padding-bottom: calc(152rpx + env(safe-area-inset-bottom));
 }
 
 .heritage-shell.has-overlay .heritage-shell__hero {

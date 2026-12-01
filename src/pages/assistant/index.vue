@@ -130,7 +130,7 @@ onBackPress(() => {
 .assistant-page { height: calc(100vh - 250rpx); min-height: 0; overflow: hidden; }
 .chat-list { min-height: 0; height: auto; overflow: hidden; }
 .suggestions, .composer, .notice { flex: none; }
-.notice { margin-top: -2rpx; padding-bottom: env(safe-area-inset-bottom); line-height: 28rpx; }
+.notice { margin-top: -2rpx; padding: 14rpx 24rpx calc(14rpx + env(safe-area-inset-bottom)); line-height: 28rpx; }
 .rich-bubble { max-width: 92%; white-space: normal; }
 .assistant-reply { max-width: 92%; display: flex; flex-direction: column; align-items: flex-start; gap: 8rpx; }
 .generated-label { color: #7d5b4f; font-size: 21rpx; line-height: 1.4; }

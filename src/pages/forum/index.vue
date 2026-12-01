@@ -129,7 +129,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
       <text v-else class="list-end">已展示全部社区内容</text>
     </view>
 
-    <button class="publish-button" @tap="openPage('/pages/forum/create')">
+    <button class="publish-button" hover-class="is-pressed" :hover-stay-time="60" @tap="openPage('/pages/forum/create')">
       <text class="publish-icon">✎</text>
       <text>发布</text>
     </button>
@@ -228,6 +228,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   font-family: $heritage-font-ui;
   font-size: 26rpx;
   font-weight: 700;
+  @include heritage-pressable(0.94, 0.9);
 }
 
 .publish-icon {

@@ -114,13 +114,13 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
       </view>
     </view>
 
-    <view class="privacy-card heritage-card" @tap="openPage('/pages/privacy/index')">
+    <view class="privacy-card heritage-card" hover-class="is-pressed" :hover-stay-time="60" @tap="openPage('/pages/privacy/index')">
       <text class="privacy-icon">盾</text>
       <view class="privacy-copy">
         <text class="privacy-title">服务与隐私保护</text>
         <text class="privacy-text">合规说明与保障，守护文化遗产数字安全</text>
       </view>
-      <text class="menu-arrow">协议版本 {{ agreementVersion }} ›</text>
+      <text class="privacy-version">协议版本 {{ agreementVersion }} ›</text>
     </view>
   </HeritageShell>
 </template>
@@ -254,6 +254,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   gap: 22rpx;
   margin-top: 20rpx;
   padding: 28rpx;
+  @include heritage-pressable(0.99, 0.94);
 }
 
 .privacy-icon {
@@ -269,6 +270,14 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
 .privacy-copy {
   flex: 1;
+  min-width: 0;
+}
+
+.privacy-version {
+  flex: 0 0 auto;
+  color: $heritage-text-muted;
+  font-size: 22rpx;
+  white-space: nowrap;
 }
 
 .privacy-title,
@@ -284,6 +293,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 .privacy-text {
   margin-top: 6rpx;
   color: #7c695f;
-  font-size: 21rpx;
+  font-size: 22rpx;
+  text-wrap: pretty;
 }
 </style>

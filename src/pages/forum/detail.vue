@@ -249,6 +249,7 @@ const sendComment = async () => {
 
 .title {
   margin-top: 22rpx;
+  text-wrap: pretty;
   color: #5d160c;
   font-family: $heritage-font-display;
   font-size: 36rpx;

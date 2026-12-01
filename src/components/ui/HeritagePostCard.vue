@@ -106,6 +106,7 @@ withDefaults(
   font-size: 34rpx;
   font-weight: 800;
   line-height: 1.25;
+  text-wrap: pretty;
   @include heritage-ellipsis(2);
 }
 
@@ -147,6 +148,12 @@ withDefaults(
 
 .heritage-post-card.is-compact .heritage-post-card__image {
   width: 198rpx;
+}
+
+.heritage-post-card.is-compact .heritage-post-card__more {
+  position: absolute;
+  top: 26rpx;
+  right: 24rpx;
 }
 
 .heritage-post-card.is-compact {

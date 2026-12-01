@@ -9,6 +9,7 @@ import { cultureApi } from "@/api/culture";
 import type { OrderItem, OrderStatus } from "@/types/domain";
 import { cancelMockOrder } from "@/utils/mockRuntime";
 import { openPage } from "@/utils/navigation";
+import { formatDateTime } from "@/utils/format";
 
 const active = ref<"all" | OrderStatus>("all");
 const list = ref<OrderItem[]>([]);
@@ -65,14 +66,14 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
           <view class="product-copy">
             <text class="product-name">{{ item.product.name }}</text>
             <text class="product-meta">{{ item.skuName || (item.product.type === 'virtual' ? '虚拟商品登记' : '实体商品提醒') }}</text>
-            <text v-if="item.serviceTime" class="product-meta">预约时段 {{ item.serviceTime }}</text>
+            <text v-if="item.serviceTime" class="product-meta">预约时段 {{ formatDateTime(item.serviceTime) }}</text>
           </view>
         </view>
         <view class="order-bottom">
           <text class="amount">¥{{ item.amount }}</text>
           <view class="actions">
-            <button class="secondary" @tap="openPage(`/pages/mall/detail?id=${item.product.id}`)">查看商品</button>
-            <button v-if="item.status !== 'cancelled'" class="danger" @tap="cancelOrder(item.id)">取消</button>
+            <button class="secondary" hover-class="is-pressed" :hover-stay-time="60" @tap="openPage(`/pages/mall/detail?id=${item.product.id}`)">查看商品</button>
+            <button v-if="item.status !== 'cancelled'" class="danger" hover-class="is-pressed" :hover-stay-time="60" @tap="cancelOrder(item.id)">取消</button>
           </view>
         </view>
       </view>
@@ -197,8 +198,14 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
 .secondary,
 .danger {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
   width: 118rpx;
   height: 48rpx;
+  margin: 0;
+  @include heritage-pressable(0.96, 0.85);
   border-radius: 999rpx;
   font-size: 23rpx;
   font-weight: 800;

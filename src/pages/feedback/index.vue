@@ -9,6 +9,7 @@ import { useAppStore } from "@/stores/app";
 import type { FeedbackItem } from "@/types/domain";
 import { cultureApi } from "@/api/culture";
 import { readMockFeedbacks } from "@/utils/mockRuntime";
+import { formatDateTime } from "@/utils/format";
 
 const appStore = useAppStore();
 const content = ref("");
@@ -94,7 +95,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
           <image :src="image" mode="aspectFill" />
           <text @tap.stop="removeImage(index)">×</text>
         </view>
-        <view class="upload" @tap="addImage">＋ 添加示意图</view>
+        <view class="upload" hover-class="is-pressed" :hover-stay-time="60" @tap="addImage"><text class="upload__plus">＋</text><text>添加示意图</text></view>
       </view>
       <button class="heritage-primary-button submit" :disabled="submitting" @tap="submit">{{ submitting ? "正在提交…" : "提交" }}</button>
     </view>
@@ -113,7 +114,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
           </view>
           <text class="record-content">{{ record.content }}</text>
           <view class="record-meta">
-            <text>{{ record.createdAt }}</text>
+            <text>{{ formatDateTime(record.createdAt) }}</text>
             <text v-if="record.imageCount">{{ record.imageCount }} 张示意图</text>
           </view>
         </view>
@@ -202,13 +203,23 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 .upload {
   height: 136rpx;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 6rpx;
+  padding: 0 8rpx;
+  box-sizing: border-box;
+  @include heritage-pressable(0.97, 0.9);
   border: 1rpx dashed rgba(95, 54, 38, 0.24);
   border-radius: 8rpx;
   color: #7c695f;
   text-align: center;
   font-size: 22rpx;
+}
+
+.upload__plus {
+  font-size: 40rpx;
+  line-height: 1;
 }
 
 .upload-thumb {
@@ -262,10 +273,13 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   font-size: 24rpx;
 }
 
+.records-head {
+  margin-bottom: 20rpx;
+}
+
 .record-list {
   display: grid;
   gap: 16rpx;
-  margin-top: 20rpx;
 }
 
 .record-item {
