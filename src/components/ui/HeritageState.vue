@@ -27,7 +27,7 @@ const emit = defineEmits<{
     </view>
     <text class="heritage-state__title">{{ title }}</text>
     <text v-if="description" class="heritage-state__desc">{{ description }}</text>
-    <button v-if="actionText" class="heritage-state__action" @tap="emit('action')">{{ actionText }}</button>
+    <button v-if="actionText" class="heritage-state__action" hover-class="is-pressed" :hover-stay-time="60" @tap="emit('action')">{{ actionText }}</button>
   </view>
 </template>
 
@@ -63,6 +63,18 @@ const emit = defineEmits<{
 .heritage-state.is-loading .heritage-state__mark {
   color: #b9863f;
   background: rgba(185, 134, 63, 0.1);
+  animation: heritage-state-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes heritage-state-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.55;
+  }
 }
 
 .heritage-state.is-error .heritage-state__mark {
@@ -74,7 +86,7 @@ const emit = defineEmits<{
   display: block;
   margin-top: 22rpx;
   color: #5d160c;
-  font-family: "FengYaSong", "STKaiti", "KaiTi", "Songti SC", serif;
+  font-family: $heritage-font-display;
   font-size: 32rpx;
   font-weight: 800;
 }
@@ -84,12 +96,13 @@ const emit = defineEmits<{
   max-width: 520rpx;
   margin-top: 10rpx;
   color: #6d5c51;
-  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
+  font-family: $heritage-font-ui;
   font-size: 25rpx;
   line-height: 1.5;
 }
 
 .heritage-state__action {
+  position: relative;
   min-width: 180rpx;
   height: 58rpx;
   margin-top: 24rpx;
@@ -97,9 +110,11 @@ const emit = defineEmits<{
   border-radius: 999rpx;
   background: #bd3325;
   color: #fff8ef;
-  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
+  font-family: $heritage-font-ui;
   font-size: 25rpx;
   font-weight: 800;
   line-height: 58rpx;
+  @include heritage-pressable(0.97, 0.9);
+  @include heritage-hit-slop(14rpx, 12rpx);
 }
 </style>

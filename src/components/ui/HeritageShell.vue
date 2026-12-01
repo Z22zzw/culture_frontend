@@ -132,7 +132,7 @@ onMounted(readNavMetrics);
     <image v-if="!deferBackground || backgroundReady" class="heritage-shell__bg" :src="backgroundSrc" mode="aspectFill" />
     <view class="heritage-shell__tone" />
     <view class="heritage-shell__hero">
-      <button v-if="showBack" :class="['heritage-shell__back', fixedBack && 'is-fixed']" @tap.stop="handleBack">
+      <button v-if="showBack" :class="['heritage-shell__back', fixedBack && 'is-fixed']" hover-class="is-pressed" :hover-stay-time="60" @tap.stop="handleBack">
         <text class="heritage-shell__back-icon">‹</text>
         <text class="heritage-shell__back-text">返回</text>
       </button>
@@ -158,7 +158,7 @@ onMounted(readNavMetrics);
   overflow-x: hidden;
   background-color: #ead9c5;
   color: #4a231a;
-  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
+  font-family: $heritage-font-ui;
 }
 
 .heritage-shell__bg {
@@ -214,10 +214,11 @@ onMounted(readNavMetrics);
 .heritage-shell__title {
   display: block;
   color: #5d160c;
-  font-family: "FengYaSong", "STKaiti", "KaiTi", "Songti SC", serif;
+  font-family: $heritage-font-display;
   font-size: 64rpx;
   font-weight: 700;
   line-height: 1.05;
+  overflow-wrap: anywhere;
 }
 
 .heritage-shell.is-compact .heritage-shell__title {
@@ -229,7 +230,7 @@ onMounted(readNavMetrics);
   display: block;
   margin-top: 16rpx;
   color: #4f2a1e;
-  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
+  font-family: $heritage-font-ui;
   font-size: 26rpx;
   font-weight: 600;
 }
@@ -255,7 +256,8 @@ onMounted(readNavMetrics);
   box-sizing: border-box;
   pointer-events: auto;
   touch-action: manipulation;
-  -webkit-tap-highlight-color: rgba(106, 29, 19, 0.16);
+  @include heritage-pressable(0.96, 0.85);
+  @include heritage-hit-slop(10rpx, 8rpx);
 }
 
 .heritage-shell__back.is-fixed {
@@ -272,7 +274,7 @@ onMounted(readNavMetrics);
 }
 
 .heritage-shell__back-text {
-  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
+  font-family: $heritage-font-ui;
   font-size: 24rpx;
   font-weight: 800;
   line-height: 1;
@@ -285,7 +287,7 @@ onMounted(readNavMetrics);
 }
 
 .heritage-shell__content.has-tabbar {
-  padding-bottom: calc(132rpx + env(safe-area-inset-bottom));
+  padding-bottom: calc(152rpx + env(safe-area-inset-bottom));
 }
 
 .heritage-shell.has-overlay .heritage-shell__hero {

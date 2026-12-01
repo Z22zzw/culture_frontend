@@ -8,6 +8,7 @@ import { cultureApi } from "@/api/culture";
 import type { MessageItem } from "@/types/domain";
 import { markAllMockMessagesRead, markMockMessageRead } from "@/utils/mockRuntime";
 import { openPage } from "@/utils/navigation";
+import { formatDateTime } from "@/utils/format";
 
 const list = ref<MessageItem[]>([]);
 const loading = ref(false);
@@ -59,17 +60,17 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   <HeritageShell title="消息中心" show-back no-tab-bar compact>
     <view class="message-toolbar">
       <text>未读 {{ list.filter((item) => !item.isRead).length }}</text>
-      <button class="read-all" @tap="markAllRead">全部已读</button>
+      <button class="read-all" hover-class="is-pressed" :hover-stay-time="60" @tap="markAllRead">全部已读</button>
     </view>
     <HeritageState v-if="loading" type="loading" title="正在读取消息" description="系统消息和本地消息正在合并。" />
     <HeritageState v-else-if="!list.length" type="empty" title="暂无消息" description="发布、回复或反馈后会在这里看到通知。" />
 
     <view v-else class="message-list">
-      <view v-for="item in list" :key="item.id" class="message heritage-card" @tap="markRead(item)">
+      <view v-for="item in list" :key="item.id" class="message heritage-card" hover-class="is-pressed" :hover-stay-time="60" @tap="markRead(item)">
         <view v-if="!item.isRead" class="dot" />
         <text class="title">{{ item.title }}</text>
         <text class="content">{{ item.content }}</text>
-        <text class="time">{{ item.createdAt }}</text>
+        <text class="time">{{ formatDateTime(item.createdAt) }}</text>
       </view>
     </view>
   </HeritageShell>
@@ -87,8 +88,15 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 }
 
 .read-all {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
   width: 156rpx;
   height: 54rpx;
+  margin: 0;
+  background: transparent;
+  @include heritage-pressable(0.96, 0.85);
   border: 1rpx solid rgba(189, 51, 37, 0.32);
   border-radius: 999rpx;
   color: #bd3325;
@@ -104,6 +112,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 .message {
   position: relative;
   padding: 28rpx;
+  @include heritage-pressable(0.99, 0.94);
 }
 
 .dot {
@@ -137,7 +146,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
 .time {
   margin-top: 14rpx;
-  color: #8a8178;
+  color: #766a60;
   font-size: 22rpx;
 }
 </style>

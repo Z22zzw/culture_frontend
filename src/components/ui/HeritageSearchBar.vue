@@ -31,12 +31,13 @@ const updateValue = (event: InputEvent) => {
         :value="modelValue"
         class="heritage-search__input"
         :placeholder="placeholder"
+        placeholder-class="heritage-placeholder"
         confirm-type="search"
         @input="updateValue"
         @confirm="emit('search')"
       />
     </view>
-    <button v-if="buttonText" class="heritage-search__button" @tap="emit('action')">{{ buttonText }}</button>
+    <button v-if="buttonText" class="heritage-search__button" hover-class="is-pressed" :hover-stay-time="60" @tap="emit('action')">{{ buttonText }}</button>
   </view>
 </template>
 
@@ -58,7 +59,15 @@ const updateValue = (event: InputEvent) => {
   border-radius: 999rpx;
   background: rgba(255, 248, 236, 0.76);
   box-shadow: 0 8rpx 20rpx rgba(72, 42, 26, 0.07);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
 }
+
+/* #ifdef H5 */
+.heritage-search__field:focus-within {
+  border-color: rgba(189, 51, 37, 0.36);
+  box-shadow: 0 8rpx 20rpx rgba(72, 42, 26, 0.07), 0 0 0 4rpx rgba(189, 51, 37, 0.08);
+}
+/* #endif */
 
 .heritage-search__icon {
   color: #382a22;
@@ -70,7 +79,7 @@ const updateValue = (event: InputEvent) => {
   flex: 1;
   min-width: 0;
   color: #4a231a;
-  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
+  font-family: $heritage-font-ui;
   font-size: 26rpx;
 }
 
@@ -86,10 +95,11 @@ const updateValue = (event: InputEvent) => {
   border-radius: 999rpx;
   background: #b9552b;
   color: #fff8ef;
-  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
+  font-family: $heritage-font-ui;
   font-size: 28rpx;
   font-weight: 700;
   line-height: 1;
   box-shadow: 0 8rpx 18rpx rgba(131, 54, 27, 0.12);
+  @include heritage-pressable(0.97, 0.9);
 }
 </style>

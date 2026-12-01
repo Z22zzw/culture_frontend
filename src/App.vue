@@ -27,5 +27,5 @@ onHide(() => {
 });
 </script>
 <style lang="scss">
-@use "@/styles/global.scss";
+@import "@/styles/global.scss";
 </style>

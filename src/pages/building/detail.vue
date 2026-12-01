@@ -223,7 +223,7 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
     <HeritageState v-if="loading" type="loading" title="正在读取建筑详情" description="正在加载建筑资料、图片和数字档案。" />
 
     <template v-else>
-    <swiper class="media-swiper" :style="carouselStyle" circular indicator-dots :current="activeImageIndex" @change="handleImageChange">
+    <swiper class="media-swiper" :style="carouselStyle" circular indicator-dots indicator-color="rgba(255, 248, 239, 0.55)" indicator-active-color="#fff8ef" :current="activeImageIndex" @change="handleImageChange">
       <swiper-item v-for="(mediaItem, index) in carouselMedia" :key="mediaItem.kind === 'image' ? `${mediaItem.url}-${index}` : `video-${mediaItem.item.id}`">
         <image v-if="mediaItem.kind === 'image'" :src="mediaItem.url" mode="aspectFill" class="media-image" @tap="previewImage(mediaItem.url)" />
         <view v-else class="carousel-video">
@@ -546,7 +546,7 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
 
 .name {
   color: #5d160c;
-  font-family: "FengYaSong", "STKaiti", "KaiTi", "Songti SC", serif;
+  font-family: $heritage-font-display;
   font-size: 42rpx;
   font-weight: 800;
   line-height: 1.1;
@@ -593,7 +593,7 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
 .section-title {
   display: block;
   color: #5d160c;
-  font-family: "FengYaSong", "STKaiti", "KaiTi", "Songti SC", serif;
+  font-family: $heritage-font-display;
   font-size: 32rpx;
   font-weight: 800;
 }
@@ -643,7 +643,7 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
   flex: 1;
   min-width: 0;
   color: #5d160c;
-  font-family: "FengYaSong", "STKaiti", "KaiTi", "Songti SC", serif;
+  font-family: $heritage-font-display;
   font-size: 28rpx;
   font-weight: 800;
   line-height: 1.28;
@@ -730,7 +730,7 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
 
 .timeline-title {
   color: #5d160c;
-  font-family: "FengYaSong", "STKaiti", "KaiTi", "Songti SC", serif;
+  font-family: $heritage-font-display;
   font-size: 28rpx;
   font-weight: 800;
 }

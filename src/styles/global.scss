@@ -41,6 +41,16 @@ button::after {
   border: 0;
 }
 
+/* input / textarea 占位符统一为暖灰，避免系统默认冷灰与米色底不协调 */
+.heritage-placeholder {
+  color: #8f7f73;
+}
+
+/* 段落末尾避免孤字（如“……授权咨 / 询。”）；不支持的环境会忽略该声明 */
+text {
+  text-wrap: pretty;
+}
+
 .page {
   min-height: 100vh;
   padding: 24rpx 32rpx 48rpx;
@@ -138,7 +148,14 @@ button::after {
 
 .heritage-ghost-button {
   background: #efe5db;
-  color: #8c7d72;
+  color: #7a6a5e;
+}
+
+.heritage-primary-button[disabled],
+.heritage-secondary-button[disabled],
+.heritage-ghost-button[disabled] {
+  opacity: 0.5;
+  box-shadow: none;
 }
 
 .btn {
@@ -163,8 +180,9 @@ button::after {
 }
 
 .btn.disabled {
-  color: #9a948a;
+  color: #7a7168;
   background: #e6dfd4;
+  pointer-events: none;
 }
 
 .notice {
@@ -202,3 +220,16 @@ button::after {
   background: #fff;
   box-shadow: 0 4rpx 18rpx rgba(43, 42, 39, 0.08);
 }
+
+/* #ifdef H5 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+/* #endif */

@@ -16,7 +16,7 @@ withDefaults(
 </script>
 
 <template>
-  <view :class="['heritage-post-card', compact && 'is-compact']" @tap="openPage(`/pages/forum/detail?id=${item.id}`)">
+  <view :class="['heritage-post-card', compact && 'is-compact']" hover-class="is-pressed" :hover-stay-time="60" @tap="openPage(`/pages/forum/detail?id=${item.id}`)">
     <view class="heritage-post-card__author">
       <HeritageAvatar :src="item.user.avatar" :name="item.user.nickname" size="small" />
       <view class="heritage-post-card__author-text">
@@ -40,7 +40,7 @@ withDefaults(
       </view>
     </scroll-view>
     <view class="heritage-post-card__meta">
-      <text>⌖ {{ item.building?.name || '未关联建筑' }}</text>
+      <text class="heritage-post-card__building">⌖ {{ item.building?.name || '未关联建筑' }}</text>
       <view class="heritage-post-card__counts">
         <text>♡ {{ item.likeCount }}</text>
         <text>☵ {{ item.replyCount }}</text>
@@ -56,6 +56,7 @@ withDefaults(
   border-radius: 12rpx;
   background: rgba(255, 248, 236, 0.8);
   box-shadow: 0 10rpx 24rpx rgba(73, 42, 27, 0.07);
+  @include heritage-pressable(0.99, 0.92);
 }
 
 .heritage-post-card__author {
@@ -80,11 +81,12 @@ withDefaults(
   color: #5d160c;
   font-size: 28rpx;
   font-weight: 700;
+  @include heritage-ellipsis(1);
 }
 
 .heritage-post-card__time {
   margin-top: 2rpx;
-  color: #8c7d72;
+  color: #7a6a5e;
   font-size: 22rpx;
 }
 
@@ -100,18 +102,21 @@ withDefaults(
 .heritage-post-card__title {
   margin-top: 20rpx;
   color: #5d160c;
-  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
+  font-family: $heritage-font-ui;
   font-size: 34rpx;
   font-weight: 800;
   line-height: 1.25;
+  text-wrap: pretty;
+  @include heritage-ellipsis(2);
 }
 
 .heritage-post-card__content {
   margin-top: 14rpx;
   color: #44352e;
-  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
+  font-family: $heritage-font-ui;
   font-size: 25rpx;
   line-height: 1.55;
+  @include heritage-ellipsis(3);
 }
 
 .heritage-post-card__media {
@@ -145,6 +150,12 @@ withDefaults(
   width: 198rpx;
 }
 
+.heritage-post-card.is-compact .heritage-post-card__more {
+  position: absolute;
+  top: 26rpx;
+  right: 24rpx;
+}
+
 .heritage-post-card.is-compact {
   position: relative;
   min-height: 250rpx;
@@ -161,8 +172,15 @@ withDefaults(
   font-size: 22rpx;
 }
 
+.heritage-post-card__building {
+  flex: 1 1 auto;
+  min-width: 0;
+  @include heritage-ellipsis(1);
+}
+
 .heritage-post-card__counts {
   display: flex;
+  flex: 0 0 auto;
   gap: 20rpx;
 }
 </style>

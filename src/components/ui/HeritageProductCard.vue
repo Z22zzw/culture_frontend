@@ -16,7 +16,7 @@ withDefaults(
 </script>
 
 <template>
-  <view :class="['heritage-product-card', compact && 'is-compact']" @tap="openPage(`/pages/mall/detail?id=${item.id}`)">
+  <view :class="['heritage-product-card', compact && 'is-compact']" hover-class="is-pressed" :hover-stay-time="60" @tap="openPage(`/pages/mall/detail?id=${item.id}`)">
     <image :src="item.coverImage" mode="aspectFill" class="heritage-product-card__image" :lazy-load="lazyImage" />
     <view class="heritage-product-card__body">
       <view class="heritage-product-card__type-row">
@@ -40,6 +40,7 @@ withDefaults(
   border-radius: 12rpx;
   background: rgba(255, 248, 236, 0.82);
   box-shadow: 0 10rpx 24rpx rgba(73, 42, 27, 0.07);
+  @include heritage-pressable(0.985, 0.92);
 }
 
 .heritage-product-card.is-compact {
@@ -65,11 +66,17 @@ withDefaults(
   gap: 12rpx;
 }
 
+.heritage-product-card__type-row .heritage-tag {
+  flex: 0 0 auto;
+}
+
 .heritage-product-card__status {
-  color: #8a7566;
-  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
-  font-size: 20rpx;
+  min-width: 0;
+  color: #7d6a5e;
+  font-family: $heritage-font-ui;
+  font-size: 22rpx;
   line-height: 1.2;
+  @include heritage-ellipsis(1);
 }
 
 .heritage-product-card__name,
@@ -83,18 +90,20 @@ withDefaults(
   min-height: 72rpx;
   margin-top: 14rpx;
   color: #5d160c;
-  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
+  font-family: $heritage-font-ui;
   font-size: 28rpx;
   font-weight: 800;
   line-height: 1.3;
+  @include heritage-ellipsis(2);
 }
 
 .heritage-product-card__source {
   margin-top: 8rpx;
   color: #6c5b50;
-  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
+  font-family: $heritage-font-ui;
   font-size: 22rpx;
   line-height: 1.3;
+  @include heritage-ellipsis(1);
 }
 
 .heritage-product-card__bottom {
@@ -103,7 +112,7 @@ withDefaults(
 
 .heritage-product-card__price {
   color: #bd3325;
-  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
+  font-family: $heritage-font-ui;
   font-size: 34rpx;
   font-weight: 800;
 }
@@ -115,7 +124,7 @@ withDefaults(
   background: rgba(189, 51, 37, 0.1);
   color: #bd3325;
   text-align: center;
-  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
+  font-family: $heritage-font-ui;
   font-size: 22rpx;
   font-weight: 800;
   line-height: 38rpx;

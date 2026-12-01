@@ -129,7 +129,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
       <text v-else class="list-end">已展示全部社区内容</text>
     </view>
 
-    <button class="publish-button" @tap="openPage('/pages/forum/create')">
+    <button class="publish-button" hover-class="is-pressed" :hover-stay-time="60" @tap="openPage('/pages/forum/create')">
       <text class="publish-icon">✎</text>
       <text>发布</text>
     </button>
@@ -167,7 +167,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   border-radius: 999rpx;
   background: rgba(255, 250, 242, 0.72);
   color: #5d160c;
-  font-family: "FengYaSong", "STKaiti", "KaiTi", "Songti SC", serif;
+  font-family: $heritage-font-display;
   font-size: 24rpx;
   font-weight: 800;
   line-height: 1;
@@ -204,7 +204,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 .list-end {
   display: block;
   padding: 4rpx 0 20rpx;
-  color: #8a8178;
+  color: #766a60;
   font-size: 23rpx;
   text-align: center;
 }
@@ -225,9 +225,10 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   background: #bd3325;
   color: #fff8ef;
   box-shadow: 0 10rpx 28rpx rgba(114, 29, 19, 0.22);
-  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
+  font-family: $heritage-font-ui;
   font-size: 26rpx;
   font-weight: 700;
+  @include heritage-pressable(0.94, 0.9);
 }
 
 .publish-icon {

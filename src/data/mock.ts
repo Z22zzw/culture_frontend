@@ -536,7 +536,7 @@ export const pageOf = <T>(list: T[], page = 1, pageSize = 20): PageResult<T> => 
 });
 
 export const displayProtectionLevel = (value: string) => {
-  const map: Record<string, string> = { national: "全国重点", province: "省级", city: "市级", district: "区县级", provincial: "省级", municipal: "市级" };
+  const map: Record<string, string> = { national: "全国重点", province: "省级", city: "市级", district: "区县级", provincial: "省级", municipal: "市级", none: "未定级" };
   return map[value] || value;
 };
 

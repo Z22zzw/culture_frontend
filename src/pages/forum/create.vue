@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { displayProtectionLevel } from "@/data/mock";
 import { onShareAppMessage, onShareTimeline } from "@dcloudio/uni-app";
 import { APP_SHARE_TITLE, SHARE_COVER_IMAGE } from "@/utils/share";
 import { onMounted, onUnmounted, ref } from "vue";
@@ -114,7 +115,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
             <image :src="item.coverImage" mode="aspectFill" class="building-chip__image" />
             <view class="building-chip__copy">
               <text class="building-chip__name">{{ item.name }}</text>
-              <text class="building-chip__meta">{{ item.protectionLevel }} · {{ item.era }}</text>
+              <text class="building-chip__meta">{{ displayProtectionLevel(item.protectionLevel) }} · {{ item.era }}</text>
             </view>
           </view>
         </view>
@@ -168,7 +169,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 }
 
 .field-icon {
-  color: #8a8178;
+  color: #766a60;
   font-size: 34rpx;
 }
 
@@ -176,21 +177,21 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   flex: 1;
   margin-left: 16rpx;
   color: #4a231a;
-  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
+  font-family: $heritage-font-ui;
   font-size: 31rpx;
 }
 
 .count,
 .textarea-count,
 .media-hint {
-  color: #8a8178;
+  color: #766a60;
   font-size: 24rpx;
 }
 
 .building-link {
   margin-top: 24rpx;
   color: #5d160c;
-  font-family: "FengYaSong", "STKaiti", "KaiTi", "Songti SC", serif;
+  font-family: $heritage-font-display;
   font-size: 30rpx;
   font-weight: 700;
 }
@@ -248,7 +249,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
 .building-chip__name {
   color: #5d160c;
-  font-family: "FengYaSong", "STKaiti", "KaiTi", "Songti SC", serif;
+  font-family: $heritage-font-display;
   font-size: 25rpx;
   font-weight: 800;
   line-height: 1.2;
@@ -280,7 +281,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   width: 100%;
   height: 100%;
   color: #4a231a;
-  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
+  font-family: $heritage-font-ui;
   font-size: 26rpx;
   line-height: 1.6;
 }
@@ -300,7 +301,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
 .media-title {
   color: #5d160c;
-  font-family: "FengYaSong", "STKaiti", "KaiTi", "Songti SC", serif;
+  font-family: $heritage-font-display;
   font-size: 30rpx;
   font-weight: 800;
 }
@@ -350,7 +351,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   flex-direction: column;
   gap: 10rpx;
   border: 1rpx solid rgba(95, 54, 38, 0.22);
-  color: #8a8178;
+  color: #766a60;
   font-size: 22rpx;
 }
 

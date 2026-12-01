@@ -231,7 +231,7 @@ const sendComment = async () => {
 
 .name {
   color: #5d160c;
-  font-family: "FengYaSong", "STKaiti", "KaiTi", "Songti SC", serif;
+  font-family: $heritage-font-display;
   font-size: 28rpx;
   font-weight: 800;
 }
@@ -249,8 +249,9 @@ const sendComment = async () => {
 
 .title {
   margin-top: 22rpx;
+  text-wrap: pretty;
   color: #5d160c;
-  font-family: "FengYaSong", "STKaiti", "KaiTi", "Songti SC", serif;
+  font-family: $heritage-font-display;
   font-size: 36rpx;
   font-weight: 800;
 }
@@ -258,7 +259,7 @@ const sendComment = async () => {
 .content {
   margin-top: 16rpx;
   color: #43352e;
-  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
+  font-family: $heritage-font-ui;
   font-size: 26rpx;
   line-height: 1.58;
 }
@@ -292,7 +293,7 @@ const sendComment = async () => {
 }
 
 .location.is-muted {
-  color: #8a8178;
+  color: #766a60;
 }
 
 .actions {
@@ -315,7 +316,7 @@ const sendComment = async () => {
   justify-content: space-between;
   margin: 30rpx 2rpx 18rpx;
   color: #5d160c;
-  font-family: "FengYaSong", "STKaiti", "KaiTi", "Songti SC", serif;
+  font-family: $heritage-font-display;
   font-size: 26rpx;
   font-weight: 800;
 }
@@ -434,7 +435,7 @@ const sendComment = async () => {
   padding: 0 26rpx;
   background: #efe5db;
   color: #4a231a;
-  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
+  font-family: $heritage-font-ui;
   font-size: 26rpx;
 }
 
