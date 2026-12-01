@@ -289,7 +289,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   display: block;
   margin-top: 26rpx;
   color: #5d160c;
-  font-family: "FengYaSong", "STKaiti", "KaiTi", "Songti SC", serif;
+  font-family: $heritage-font-display;
   font-size: 34rpx;
   font-weight: 800;
 }
@@ -319,7 +319,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 .row-label {
   width: 150rpx;
   color: #5d160c;
-  font-family: "FengYaSong", "STKaiti", "KaiTi", "Songti SC", serif;
+  font-family: $heritage-font-display;
   font-size: 30rpx;
   font-weight: 800;
 }
@@ -331,20 +331,20 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   border: 1rpx solid rgba(95, 54, 38, 0.22);
   border-radius: 8rpx;
   color: #4a231a;
-  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
+  font-family: $heritage-font-ui;
   font-size: 28rpx;
 }
 
 .clear {
   width: 44rpx;
-  color: #8a8178;
+  color: #766a60;
   font-size: 32rpx;
 }
 
 .row-value {
   flex: 1;
   color: #4c433c;
-  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
+  font-family: $heritage-font-ui;
   font-size: 28rpx;
 }
 
@@ -355,7 +355,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 }
 
 .arrow {
-  color: #8a8178;
+  color: #766a60;
   font-size: 42rpx;
 }
 

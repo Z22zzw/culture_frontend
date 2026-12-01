@@ -137,7 +137,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
 .time {
   margin-top: 14rpx;
-  color: #8a8178;
+  color: #766a60;
   font-size: 22rpx;
 }
 </style>

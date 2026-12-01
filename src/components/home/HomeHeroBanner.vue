@@ -52,7 +52,7 @@ const handleChange = (event: { detail?: { current?: number } }) => {
   <view class="home-hero-banner">
     <swiper class="home-hero-banner__swiper" circular autoplay :interval="4200" :duration="520" @change="handleChange">
       <swiper-item v-for="(banner, index) in bannerList" :key="banner.id">
-        <view class="home-hero-banner__slide" @tap="openBanner(banner)">
+        <view class="home-hero-banner__slide" hover-class="is-pressed" :hover-stay-time="60" @tap="openBanner(banner)">
           <image :src="banner.image" mode="aspectFill" class="home-hero-banner__image" :lazy-load="index > 0" />
           <view class="home-hero-banner__shade" />
           <view class="home-hero-banner__copy">
@@ -87,6 +87,7 @@ const handleChange = (event: { detail?: { current?: number } }) => {
 
 .home-hero-banner__slide {
   position: relative;
+  @include heritage-pressable(1, 0.94);
 }
 
 .home-hero-banner__image,
@@ -116,7 +117,7 @@ const handleChange = (event: { detail?: { current?: number } }) => {
 }
 
 .home-hero-banner__kicker {
-  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
+  font-family: $heritage-font-ui;
   font-size: 22rpx;
   font-weight: 700;
   opacity: 0.86;
@@ -125,10 +126,11 @@ const handleChange = (event: { detail?: { current?: number } }) => {
 .home-hero-banner__title {
   width: 420rpx;
   margin-top: 8rpx;
-  font-family: "FengYaSong", "STKaiti", "KaiTi", "Songti SC", serif;
+  font-family: $heritage-font-display;
   font-size: 38rpx;
   font-weight: 800;
   line-height: 1.25;
+  @include heritage-ellipsis(2);
 }
 
 .home-hero-banner__cta {
@@ -138,7 +140,7 @@ const handleChange = (event: { detail?: { current?: number } }) => {
   border-radius: 999rpx;
   background: #bd3325;
   text-align: center;
-  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
+  font-family: $heritage-font-ui;
   font-size: 24rpx;
   font-weight: 800;
   line-height: 50rpx;

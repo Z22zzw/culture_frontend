@@ -74,3 +74,60 @@ $uni-color-subtitle: #555; // 二级标题颜色
 $uni-font-size-subtitle: 18px;
 $uni-color-paragraph: #3f536e; // 文章段落颜色
 $uni-font-size-paragraph: 15px;
+
+/* ------------------------------------------------------------------
+ * 文保建筑 Heritage 设计令牌
+ * 取值与既有页面一致，仅做集中管理，避免同一字体栈/主色在各组件重复书写。
+ * ------------------------------------------------------------------ */
+
+/* 字体 */
+$heritage-font-ui: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
+$heritage-font-display: "FengYaSong", "STKaiti", "KaiTi", "Songti SC", serif;
+
+/* 品牌色 */
+$heritage-red: #bd3325; // 主操作 / 价格 / 选中态
+$heritage-ink: #5d160c; // 标题深红棕
+$heritage-text: #4a231a; // 正文
+$heritage-cream: #fff8ef; // 红底上的反白文字
+
+/* 辅助文字：在 #fff8ec / #f4ede3 卡片底上均 ≥ 4.5:1（WCAG AA） */
+$heritage-text-muted: #766a60;
+$heritage-text-soft: #7d6a5e;
+
+/* 点击反馈：配合 hover-class="is-pressed" 使用（H5 与小程序一致） */
+@mixin heritage-pressable($scale: 0.985, $opacity: 0.9) {
+  transition: transform 120ms ease, opacity 120ms ease;
+  -webkit-tap-highlight-color: transparent;
+
+  &.is-pressed {
+    opacity: $opacity;
+    transform: scale($scale);
+  }
+}
+
+/* 单行 / 多行省略 */
+@mixin heritage-ellipsis($lines: 1) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  @if $lines == 1 {
+    white-space: nowrap;
+  } @else {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: $lines;
+    word-break: break-all;
+  }
+}
+
+/* 扩大点击热区而不改变视觉尺寸；宿主元素需 position: relative */
+@mixin heritage-hit-slop($y: 12rpx, $x: 0) {
+  &::before {
+    content: "";
+    position: absolute;
+    top: -$y;
+    bottom: -$y;
+    left: -$x;
+    right: -$x;
+  }
+}

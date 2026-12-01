@@ -27,7 +27,7 @@ const openDetail = () => {
 </script>
 
 <template>
-  <view :class="['heritage-building-card', compact && 'is-compact']" @tap="openDetail">
+  <view :class="['heritage-building-card', compact && 'is-compact']" hover-class="is-pressed" :hover-stay-time="60" @tap="openDetail">
     <view class="heritage-building-card__media">
       <image v-if="coverImage" :src="coverImage" mode="aspectFill" class="heritage-building-card__image" :lazy-load="lazyImages" />
     </view>
@@ -37,7 +37,7 @@ const openDetail = () => {
       </view>
       <view class="heritage-building-card__tags">
         <text v-for="type in item.types" :key="type" class="heritage-tag">{{ displayType(type) }}</text>
-      <text v-if="item.eraTag" class="heritage-tag">{{ item.eraTag }}</text>
+        <text v-if="item.eraTag" class="heritage-tag">{{ item.eraTag }}</text>
       </view>
       <text v-if="region" class="heritage-building-card__meta">{{ region }}</text>
       <text class="heritage-building-card__meta">{{ item.address }}</text>
@@ -59,6 +59,7 @@ const openDetail = () => {
   border-radius: 12rpx;
   background: rgba(255, 248, 236, 0.8);
   box-shadow: 0 10rpx 24rpx rgba(73, 42, 27, 0.07);
+  @include heritage-pressable(0.99, 0.92);
 }
 
 .heritage-building-card.is-compact {
@@ -106,10 +107,12 @@ const openDetail = () => {
 
 .heritage-building-card__title {
   color: #5d160c;
-  font-family: "FengYaSong", "STKaiti", "KaiTi", "Songti SC", serif;
+  font-family: $heritage-font-display;
+  min-width: 0;
   font-size: 42rpx;
   font-weight: 700;
   line-height: 1.1;
+  @include heritage-ellipsis(2);
 }
 
 .heritage-building-card__tags {
@@ -124,13 +127,14 @@ const openDetail = () => {
 .heritage-building-card__desc {
   display: block;
   color: #4f463d;
-  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
+  font-family: $heritage-font-ui;
   font-size: 24rpx;
   line-height: 1.45;
 }
 
 .heritage-building-card__meta {
   margin-top: 12rpx;
+  @include heritage-ellipsis(2);
 }
 
 .heritage-building-card__desc {

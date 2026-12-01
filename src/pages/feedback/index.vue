@@ -179,7 +179,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   border-radius: 8rpx;
   background: rgba(255, 250, 242, 0.48);
   color: #4a231a;
-  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
+  font-family: $heritage-font-ui;
   font-size: 28rpx;
   line-height: 1.6;
 }
@@ -187,7 +187,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 .count {
   display: block;
   margin-top: 8rpx;
-  color: #8a8178;
+  color: #766a60;
   text-align: right;
   font-size: 22rpx;
 }
@@ -258,7 +258,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 }
 
 .records-count {
-  color: #8a7566;
+  color: #7d6a5e;
   font-size: 24rpx;
 }
 
@@ -299,14 +299,14 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 .record-content {
   margin-top: 12rpx;
   color: #51453d;
-  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
+  font-family: $heritage-font-ui;
   font-size: 26rpx;
   line-height: 1.5;
 }
 
 .record-meta {
   margin-top: 12rpx;
-  color: #8a8178;
+  color: #766a60;
   font-size: 22rpx;
 }
 </style>

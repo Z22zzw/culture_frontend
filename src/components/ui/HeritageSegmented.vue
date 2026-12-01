@@ -16,7 +16,7 @@ const emit = defineEmits<{
 
 <template>
   <view class="heritage-segmented">
-    <view v-for="item in items" :key="item.key" :class="['heritage-segmented__item', active === item.key && 'is-active']" @tap="emit('change', item.key)">
+    <view v-for="item in items" :key="item.key" :class="['heritage-segmented__item', active === item.key && 'is-active']" hover-class="is-pressed" :hover-stay-time="60" @tap="emit('change', item.key)">
       {{ item.label }}
     </view>
   </view>
@@ -31,7 +31,9 @@ const emit = defineEmits<{
 }
 
 .heritage-segmented__item {
+  min-width: 0;
   height: 66rpx;
+  padding: 0 12rpx;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -39,10 +41,20 @@ const emit = defineEmits<{
   border-radius: 999rpx;
   background: rgba(255, 248, 236, 0.66);
   color: #4a231a;
-  font-family: "FengYaSong", "STKaiti", "KaiTi", "Songti SC", serif;
+  font-family: $heritage-font-display;
   font-size: 28rpx;
   font-weight: 600;
   box-shadow: 0 6rpx 14rpx rgba(73, 42, 27, 0.04);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  transition: background 160ms ease, color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, transform 120ms ease, opacity 120ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.heritage-segmented__item.is-pressed {
+  opacity: 0.88;
+  transform: scale(0.98);
 }
 
 .heritage-segmented__item.is-active {

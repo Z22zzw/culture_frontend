@@ -72,7 +72,7 @@ const openEntry = (entry: HomeEntry) => {
 
 <template>
   <view class="home-feature-grid heritage-card">
-    <view v-for="entry in entries" :key="entry.key" :class="['home-feature-grid__item', `is-${entry.key}`]" @tap="openEntry(entry)">
+    <view v-for="entry in entries" :key="entry.key" :class="['home-feature-grid__item', `is-${entry.key}`]" hover-class="is-pressed" :hover-stay-time="60" @tap="openEntry(entry)">
       <image :src="featureMeta[entry.key]?.image" mode="aspectFit" class="home-feature-grid__icon" />
       <text class="home-feature-grid__title">{{ entry.title }}</text>
       <text class="home-feature-grid__hint">{{ featureMeta[entry.key]?.subtitle || '进入查看' }}</text>
@@ -102,6 +102,7 @@ const openEntry = (entry: HomeEntry) => {
   align-items: center;
   align-content: start;
   padding: 0 4rpx;
+  @include heritage-pressable(0.96, 0.85);
 }
 
 .home-feature-grid__icon {
@@ -119,21 +120,20 @@ const openEntry = (entry: HomeEntry) => {
 // 例如 left: calc(50% + 6rpx) 向右移动 6rpx，calc(50% - 6rpx) 向左移动 6rpx。
 // 注意：小程序自定义组件 wxss 禁用 ID 选择器，必须用 class（.is-xxx）定位。
 .home-feature-grid__item.is-display .home-feature-grid__icon { left: calc(50% + 0rpx); }
-.home-feature-grid__item.is-archive .home-feature-grid__icon { left: calc(50% + 0rpx);width: 167rpx; height: 167rpx;top: -14rpx; }
+.home-feature-grid__item.is-archive .home-feature-grid__icon { left: calc(50% + 0rpx); width: 167rpx; height: 167rpx; top: -14rpx; }
 .home-feature-grid__item.is-restore .home-feature-grid__icon { left: calc(50% + 0rpx); }
 .home-feature-grid__item.is-scene .home-feature-grid__icon { left: calc(50% + 0rpx); }
 .home-feature-grid__item.is-trade .home-feature-grid__icon { left: calc(50% + 0rpx); }
-.home-feature-grid__item.is-tourism .home-feature-grid__icon { left: calc(50% + 0rpx); width: 180rpx; height: 180rpx;top: -21rpx;}
+.home-feature-grid__item.is-tourism .home-feature-grid__icon { left: calc(50% + 0rpx); width: 180rpx; height: 180rpx; top: -21rpx; }
 .home-feature-grid__item.is-feedback .home-feature-grid__icon { left: calc(50% + 0rpx); }
 .home-feature-grid__item.is-regulate .home-feature-grid__icon { left: calc(50% + 0rpx); }
-
 
 .home-feature-grid__title {
   grid-row: 2;
   align-self: start;
   margin-top: 10rpx;
   color: #5d160c;
-  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
+  font-family: $heritage-font-ui;
   font-size: 31rpx;
   font-weight: 800;
   line-height: 1.14;
@@ -148,7 +148,7 @@ const openEntry = (entry: HomeEntry) => {
   height: 56rpx;
   margin-top: 8rpx;
   color: #6f625a;
-  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
+  font-family: $heritage-font-ui;
   font-size: 23rpx;
   line-height: 1.18;
   text-align: center;

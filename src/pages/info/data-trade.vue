@@ -177,7 +177,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 }
 
 .record-count {
-  color: #8a7566;
+  color: #7d6a5e;
   font-size: 24rpx;
 }
 
@@ -229,7 +229,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
 .record-time {
   margin-top: 12rpx;
-  color: #8a8178;
+  color: #766a60;
   font-size: 22rpx;
 }
 </style>

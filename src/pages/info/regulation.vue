@@ -226,7 +226,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 }
 
 .audit-count {
-  color: #8a7566;
+  color: #7d6a5e;
   font-size: 24rpx;
 }
 
@@ -300,7 +300,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
 .audit-time {
   margin-top: 10rpx;
-  color: #8a8178;
+  color: #766a60;
   font-size: 21rpx;
 }
 </style>

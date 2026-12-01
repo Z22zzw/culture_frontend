@@ -8,7 +8,7 @@ defineProps<{
 
 <template>
   <view class="heritage-tabbar">
-    <view v-for="tab in mainTabs" :key="tab.key" :class="['heritage-tabbar__item', active === tab.key && 'is-active']" @tap="openPage(tab.url)">
+    <view v-for="tab in mainTabs" :key="tab.key" :class="['heritage-tabbar__item', active === tab.key && 'is-active']" hover-class="is-pressed" :hover-stay-time="60" @tap="openPage(tab.url)">
       <view class="heritage-tabbar__icon-wrap">
         <image :src="active === tab.key ? tab.activeIconImage : tab.iconImage" mode="aspectFit" class="heritage-tabbar__icon" />
       </view>
@@ -54,11 +54,12 @@ defineProps<{
   min-width: 0;
   padding-top: 18rpx;
   color: #5b4535;
-  transition: color 180ms ease;
+  user-select: none;
+  transition: color 180ms ease, opacity 120ms ease;
 }
 
-.heritage-tabbar__item::after {
-  display: none;
+.heritage-tabbar__item.is-pressed {
+  opacity: 0.7;
 }
 
 .heritage-tabbar__item::before {
@@ -76,7 +77,7 @@ defineProps<{
 }
 
 .heritage-tabbar__item.is-active {
-  color: #bd3325;
+  color: $heritage-red;
 }
 
 .heritage-tabbar__item.is-active::before {
@@ -112,7 +113,7 @@ defineProps<{
   position: relative;
   z-index: 1;
   color: inherit;
-  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
+  font-family: $heritage-font-ui;
   font-size: 25rpx;
   line-height: 1.15;
   transition: transform 180ms ease, color 180ms ease;
