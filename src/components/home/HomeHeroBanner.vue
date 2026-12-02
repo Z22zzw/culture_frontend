@@ -74,9 +74,10 @@ const handleChange = (event: { detail?: { current?: number } }) => {
   position: relative;
   height: 340rpx;
   overflow: hidden;
-  border-radius: 10rpx;
-  background: #efe3d3;
-  box-shadow: 0 12rpx 28rpx rgba(72, 38, 24, 0.12);
+  border: 1rpx solid rgba(132, 83, 54, 0.14);
+  border-radius: $heritage-radius-card;
+  background: $heritage-media-placeholder;
+  box-shadow: $heritage-shadow-raised;
 }
 
 .home-hero-banner__swiper,
@@ -99,7 +100,9 @@ const handleChange = (event: { detail?: { current?: number } }) => {
 }
 
 .home-hero-banner__shade {
-  background: linear-gradient(90deg, rgba(59, 24, 14, 0.58), rgba(59, 24, 14, 0.08) 62%, rgba(59, 24, 14, 0));
+  background:
+    linear-gradient(180deg, rgba(43, 30, 22, 0.04) 28%, rgba(43, 24, 16, 0.72) 100%),
+    linear-gradient(90deg, rgba(43, 24, 16, 0.56), rgba(43, 24, 16, 0.08) 62%, rgba(43, 24, 16, 0));
 }
 
 .home-hero-banner__copy {

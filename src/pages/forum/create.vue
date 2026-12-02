@@ -247,7 +247,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   width: 96rpx;
   height: 78rpx;
   border-radius: 6rpx;
-  background: #69170d;
+  background: $heritage-media-placeholder;
 }
 
 .building-chip__name,
@@ -332,7 +332,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
 .media-box {
   position: relative;
-  background: #69170d;
+  background: $heritage-media-placeholder;
   color: $heritage-text;
   font-size: 32rpx;
   overflow: hidden;

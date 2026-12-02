@@ -226,7 +226,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   height: 136rpx;
   overflow: hidden;
   border-radius: 8rpx;
-  background: #69170d;
+  background: $heritage-media-placeholder;
 }
 
 .upload-thumb image {

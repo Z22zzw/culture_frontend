@@ -27,7 +27,7 @@ const list = ref<BuildingSummary[]>([]);
 const total = ref(0);
 const page = ref(1);
 const hasMore = ref(false);
-const filterOpen = ref(true);
+const filterOpen = ref(false);
 const activeSummary = computed(() => [typeOptions.find((i) => i.value === filters.types && i.value)?.label, filters.eraTag, regionCodes.value.some(Boolean) ? regionLabel.value : ""].filter(Boolean).join(" · "));
 const sort = ref<"default" | "yearDesc" | "hot">("default");
 const loading = ref(false);
@@ -224,9 +224,9 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
       <text class="section-context__desc">{{ sectionDescription }}</text>
     </view>
 
-    <view v-if="!filterOpen && activeSummary" class="filter-summary" hover-class="is-pressed" :hover-stay-time="60" @tap="filterOpen = true">
-      <text class="filter-summary__text">已选：{{ activeSummary }}</text>
-      <text class="filter-summary__action">修改</text>
+    <view v-if="!filterOpen" class="filter-summary" hover-class="is-pressed" :hover-stay-time="60" @tap="filterOpen = true">
+      <text class="filter-summary__text">{{ activeSummary ? `已选：${activeSummary}` : "全部地区 · 全部类型 · 全部年代" }}</text>
+      <text class="filter-summary__action">展开筛选</text>
     </view>
 
     <view v-if="filterOpen" class="filter-panel heritage-card">

@@ -88,7 +88,8 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 <template>
   <HeritageShell title="用户协议与隐私保护" active-tab="mine" show-back compact>
     <view class="modal-card">
-      <text class="seal">契约</text>
+      <text class="seal">契</text>
+      <text class="title">用户协议与隐私保护</text>
       <text class="version">版本 {{ agreementVersion }} · {{ agreementDate }}</text>
       <text class="intro">感谢您信任并使用文保建筑小程序。我们将通过《用户协议》《隐私政策》帮助您了解服务及个人信息处理方式。</text>
 
@@ -137,11 +138,12 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
 <style scoped lang="scss">
 .modal-card {
-  margin-top: -70rpx;
-  padding: 42rpx 30rpx 30rpx;
-  border-radius: 10rpx;
-  background: rgba(255, 250, 242, 0.96);
-  box-shadow: 0 16rpx 34rpx rgba(55, 32, 21, 0.18);
+  margin-top: -16rpx;
+  padding: 38rpx 30rpx 32rpx;
+  border: 1rpx solid $heritage-gold-border;
+  border-radius: $heritage-radius-card;
+  background: rgba(255, 251, 245, 0.96);
+  box-shadow: $heritage-shadow-raised;
 }
 
 .seal,
@@ -154,11 +156,18 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 }
 
 .seal {
-  width: 58rpx;
+  width: 68rpx;
+  height: 68rpx;
   margin: 0 auto 18rpx;
-  color: $heritage-red;
-  text-align: center;
-  font-size: 24rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 18rpx;
+  background: linear-gradient(180deg, #cf3c2f 0%, #a82419 100%);
+  color: $heritage-cream;
+  box-shadow: $heritage-shadow-primary;
+  font-family: $heritage-font-display;
+  font-size: 32rpx;
   font-weight: 800;
 }
 
@@ -166,17 +175,19 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   color: $heritage-ink;
   text-align: center;
   font-family: $heritage-font-display;
-  font-size: 50rpx;
+  font-size: 40rpx;
   font-weight: 800;
   line-height: 1.2;
 }
 
 .version {
-  width: 204rpx;
-  margin: 16rpx auto 0;
-  border: 1rpx solid rgba(95, 54, 38, 0.18);
-  border-radius: 999rpx;
-  color: $heritage-text-muted;
+  display: table;
+  margin: 14rpx auto 0;
+  padding: 4rpx 22rpx;
+  border: 1rpx solid $heritage-gold-border;
+  border-radius: $heritage-radius-pill;
+  background: $heritage-gold-soft;
+  color: #7a5c32;
   text-align: center;
   font-size: 24rpx;
 }
@@ -209,10 +220,12 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1rpx solid rgba(185, 134, 63, 0.28);
+  border: 1rpx solid $heritage-gold-border;
   border-radius: 50%;
-  color: #b9863f;
-  font-size: 28rpx;
+  background: $heritage-gold-soft;
+  color: #96682c;
+  font-family: $heritage-font-display;
+  font-size: 30rpx;
   font-weight: 800;
 }
 

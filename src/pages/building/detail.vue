@@ -274,7 +274,7 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
       <text class="summary-meta">{{ detail?.address || '建筑地址加载中' }}</text>
       <text v-if="detail?.year && detail.year > 0" class="summary-meta">建于{{ detail.year }}年</text>
       <text v-if="detail?.description" class="summary-desc">{{ detail.description }}</text>
-      <view class="summary-actions">
+      <view :class="['summary-actions', detail?.panorama?.available && 'is-split']">
         <HeritageButton :variant="detail?.panorama?.available ? 'secondary' : 'primary'" @click="toggleFavorite">{{ favorited ? '已收藏' : '收藏建筑' }}</HeritageButton>
         <HeritageButton v-if="detail?.panorama?.available" @click="openPage(`/pages/panorama/index?id=${id}`)">查看 3D 全景</HeritageButton>
       </view>
@@ -283,15 +283,32 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
     <HeritageSegmented class="detail-tabs" :items="tabs" :active="activeTab" @change="switchTab" />
 
     <view v-if="activeTab === 'display'" class="content-card heritage-card">
-      <text class="section-title">建筑记录摘要</text>
+      <view class="section-head-line">
+        <text class="section-title">建筑记录摘要</text>
+        <text class="section-pill is-teal">数字展陈</text>
+      </view>
       <text class="body">{{ richText }}</text>
+      <view v-if="galleryImages.length > 1" class="display-gallery">
+        <image
+          v-for="(img, idx) in galleryImages.slice(0, 2)"
+          :key="`disp-${idx}`"
+          :src="img"
+          mode="aspectFill"
+          class="display-gallery__img"
+          @tap="previewImage(img)"
+        />
+      </view>
     </view>
 
     <view v-if="activeTab === 'archive'" class="content-card heritage-card">
-      <text class="section-title">数字档案资源</text>
+      <view class="section-head-line">
+        <text class="section-title">数字档案资源</text>
+        <text class="section-pill is-teal">{{ resources.length }} 项资源</text>
+      </view>
       <text class="body">{{ richText }}</text>
       <view class="resource-list">
         <view v-for="resource in resources" :key="resource.id" :class="['resource-card', resource.permission === 'locked' && 'is-locked']">
+          <view class="resource-badge">{{ resource.format || resourceKindLabel(resource.kind) }}</view>
           <view class="resource-main">
             <view class="resource-head">
               <text class="resource-name">{{ resource.name }}</text>
@@ -302,7 +319,6 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
             <text class="resource-desc">{{ resource.description }}</text>
             <view class="resource-meta">
               <text>{{ resourceKindLabel(resource.kind) }}</text>
-              <text>{{ resource.format }}</text>
               <text>{{ resource.size }}</text>
               <text>{{ resource.updatedAt }}</text>
             </view>
@@ -315,18 +331,55 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
         </view>
       </view>
 
-      <text class="section-title timeline-heading">历史权属与修缮时间线</text>
-      <view v-for="item in history" :key="item.id" class="timeline-item">
-        <text class="timeline-date">{{ item.recordDate.slice(0, 4) }}</text>
-        <text class="timeline-title">{{ item.title }}</text>
-        <text class="body">{{ item.content }}</text>
+      <view class="section-head-line timeline-heading">
+        <text class="section-title">历史权属与修缮时间线</text>
+        <text class="section-pill">{{ history.length }} 条记录</text>
+      </view>
+      <view class="timeline-list">
+        <view v-for="item in history" :key="item.id" class="timeline-item">
+          <view class="timeline-top">
+            <text class="timeline-date">{{ item.recordDate.slice(0, 4) }}</text>
+            <text :class="['timeline-kind', item.recordType === 'restoration' && 'is-restore']">
+              {{ item.recordType === 'restoration' ? '修缮记录' : '历史沿革' }}
+            </text>
+          </view>
+          <text class="timeline-title">{{ item.title }}</text>
+          <text class="body">{{ item.content }}</text>
+        </view>
       </view>
       <view class="archive-file">CAD / BIM 资料当前支持在线预览，下载服务暂未开放。</view>
     </view>
 
     <view v-if="activeTab === 'restoration'" class="content-card heritage-card">
-      <text class="section-title">修复观察</text>
+      <view class="section-head-line">
+        <text class="section-title">数智修复观察</text>
+        <text class="section-pill is-gold">修旧如旧</text>
+      </view>
+      <view v-if="galleryImages.length >= 2" class="restore-compare">
+        <view class="restore-compare__panel" @tap="previewImage(galleryImages[0])">
+          <image :src="galleryImages[0]" mode="aspectFill" class="restore-compare__img" />
+          <text class="restore-compare__tag">历史风貌</text>
+        </view>
+        <view class="restore-compare__panel" @tap="previewImage(galleryImages[1])">
+          <image :src="galleryImages[1]" mode="aspectFill" class="restore-compare__img" />
+          <text class="restore-compare__tag is-teal">现状实录</text>
+        </view>
+      </view>
       <text class="body">{{ richText }}</text>
+      <view class="restore-pillars">
+        <view class="restore-pillar">
+          <text class="restore-pillar__title">现状勘察</text>
+          <text class="restore-pillar__desc">立面影像与构件留痕记录</text>
+        </view>
+        <view class="restore-pillar">
+          <text class="restore-pillar__title">工艺留档</text>
+          <text class="restore-pillar__desc">材料与传统工法可追溯</text>
+        </view>
+        <view class="restore-pillar">
+          <text class="restore-pillar__title">动态监测</text>
+          <text class="restore-pillar__desc">修缮节点持续归档更新</text>
+        </view>
+      </view>
     </view>
 
     <view v-if="previewImageIndex >= 0" class="image-preview-modal">
@@ -350,13 +403,13 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
   height: 430rpx;
   overflow: hidden;
   border-radius: $heritage-radius-card;
-  background: #69170d;
+  background: $heritage-media-placeholder;
 }
 
 .media-image {
   width: 100%;
   height: 100%;
-  background: #69170d;
+  background: $heritage-media-placeholder;
 }
 
 .image-preview-modal {
@@ -452,15 +505,15 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
   overflow: hidden;
   padding: 0;
   border: 0;
-  border-radius: 6rpx;
-  background: #69170d;
+  border-radius: 10rpx;
+  background: $heritage-media-placeholder;
 }
 
 .media-strip__image {
   width: 178rpx;
   height: 104rpx;
-  border-radius: 6rpx;
-  background: #69170d;
+  border-radius: 10rpx;
+  background: $heritage-media-placeholder;
 }
 
 .media-strip__item.is-active {
@@ -554,7 +607,7 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
   margin-top: $heritage-space-2;
 }
 
-.summary-actions:has(> :nth-child(2)) {
+.summary-actions.is-split {
   grid-template-columns: 1fr 1.5fr;
 }
 
@@ -601,6 +654,13 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
   margin-top: $heritage-space-2;
 }
 
+.section-head-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $heritage-space-1;
+}
+
 .section-title {
   display: block;
   color: $heritage-ink;
@@ -609,14 +669,94 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
   font-weight: 800;
 }
 
+.section-pill {
+  flex: 0 0 auto;
+  padding: 4rpx 14rpx;
+  border: 1rpx solid rgba(132, 83, 54, 0.18);
+  border-radius: $heritage-radius-pill;
+  background: rgba(255, 248, 236, 0.8);
+  color: $heritage-text-muted;
+  font-size: 22rpx;
+  font-weight: 700;
+}
+
+.section-pill.is-teal {
+  border-color: rgba(47, 111, 104, 0.24);
+  background: $heritage-teal-soft;
+  color: $heritage-teal;
+}
+
+.section-pill.is-gold {
+  border-color: $heritage-gold-border;
+  background: $heritage-gold-soft;
+  color: #7a5c32;
+}
+
+.display-gallery {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: $heritage-space-1;
+  margin-top: $heritage-space-2;
+}
+
+.display-gallery__img {
+  width: 100%;
+  height: 188rpx;
+  border-radius: $heritage-radius-control;
+  background: $heritage-media-placeholder;
+}
+
 .body {
   margin-top: 16rpx;
 }
 
+.timeline-list {
+  margin-top: $heritage-space-2;
+  padding-left: 12rpx;
+}
+
 .timeline-item {
   position: relative;
-  padding: 18rpx 0 18rpx 34rpx;
-  border-left: 2rpx solid $heritage-red;
+  padding: 6rpx 0 26rpx 36rpx;
+  border-left: 2rpx solid rgba(189, 51, 37, 0.26);
+}
+
+.timeline-item:last-child {
+  padding-bottom: 6rpx;
+  border-left-color: transparent;
+}
+
+.timeline-item::before {
+  content: "";
+  position: absolute;
+  left: -11rpx;
+  top: 10rpx;
+  width: 20rpx;
+  height: 20rpx;
+  box-sizing: border-box;
+  border: 4rpx solid $heritage-red;
+  border-radius: 50%;
+  background: $heritage-surface;
+}
+
+.timeline-top {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.timeline-kind {
+  padding: 2rpx 12rpx;
+  border-radius: $heritage-radius-pill;
+  background: $heritage-gold-soft;
+  color: #7a5c32;
+  font-size: 22rpx;
+  font-weight: 700;
+}
+
+.timeline-kind.is-restore {
+  background: $heritage-teal-soft;
+  color: $heritage-teal;
 }
 
 .resource-list {
@@ -626,20 +766,44 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
 }
 
 .resource-card {
-  display: grid;
-  gap: 0;
-  padding: 18rpx;
-  border: 1rpx solid rgba(115, 54, 35, 0.13);
+  display: flex;
+  align-items: flex-start;
+  gap: $heritage-space-1;
+  padding: 20rpx;
+  border: 1rpx solid rgba(115, 54, 35, 0.14);
   border-radius: $heritage-radius-control;
-  background: rgba(255, 250, 241, 0.76);
+  background: rgba(255, 251, 245, 0.9);
   box-shadow: $heritage-shadow-rest;
 }
 
 .resource-card.is-locked {
-  background: rgba(245, 234, 219, 0.76);
+  border-color: $heritage-gold-border;
+  background: rgba(250, 242, 228, 0.82);
+}
+
+.resource-badge {
+  flex: 0 0 auto;
+  width: 78rpx;
+  height: 78rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1rpx solid rgba(47, 111, 104, 0.22);
+  border-radius: $heritage-radius-control;
+  background: $heritage-teal-soft;
+  color: $heritage-teal;
+  font-size: 22rpx;
+  font-weight: 800;
+}
+
+.resource-card.is-locked .resource-badge {
+  border-color: $heritage-gold-border;
+  background: $heritage-gold-soft;
+  color: #7a5c32;
 }
 
 .resource-main {
+  flex: 1;
   min-width: 0;
 }
 
@@ -662,21 +826,22 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
 
 .resource-status {
   flex: none;
-  padding: 5rpx 10rpx;
+  padding: 4rpx 14rpx;
   border-radius: 999rpx;
-  font-size: 24rpx;
+  font-size: 22rpx;
   font-weight: 800;
-  line-height: 1.2;
+  line-height: 1.3;
 }
 
 .resource-status.can-preview {
-  background: rgba(189, 51, 37, 0.12);
-  color: $heritage-red;
+  background: $heritage-teal-soft;
+  color: $heritage-teal;
 }
 
 .resource-status.is-auth {
-  background: rgba(93, 75, 55, 0.12);
-  color: #5d4b37;
+  border: 1rpx solid $heritage-gold-border;
+  background: $heritage-gold-soft;
+  color: #7a5c32;
 }
 
 .resource-desc {
@@ -695,11 +860,11 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
 }
 
 .resource-meta text {
-  padding: 4rpx 10rpx;
+  padding: 4rpx 12rpx;
   border-radius: 999rpx;
   background: rgba(110, 70, 45, 0.08);
   color: #6a4a38;
-  font-size: 24rpx;
+  font-size: 22rpx;
   font-weight: 700;
 }
 
@@ -708,7 +873,7 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
 }
 
 .timeline-heading {
-  margin-top: 28rpx;
+  margin-top: 32rpx;
 }
 
 .timeline-date,
@@ -718,11 +883,12 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
 
 .timeline-date {
   color: $heritage-red;
-  font-size: 24rpx;
+  font-size: 26rpx;
   font-weight: 800;
 }
 
 .timeline-title {
+  margin-top: 6rpx;
   color: $heritage-ink;
   font-family: $heritage-font-display;
   font-size: 28rpx;
@@ -730,9 +896,79 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
 }
 
 .archive-file {
-  margin-top: 18rpx;
+  margin-top: 20rpx;
   padding: 18rpx 20rpx;
+  border: 1rpx solid $heritage-gold-border;
   border-radius: $heritage-radius-control;
-  background: rgba(189, 51, 37, 0.08);
+  background: $heritage-gold-soft;
+  color: #7a5c32;
+}
+
+.restore-compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: $heritage-space-1;
+  margin-top: $heritage-space-2;
+}
+
+.restore-compare__panel {
+  position: relative;
+  overflow: hidden;
+  border-radius: $heritage-radius-control;
+  background: $heritage-media-placeholder;
+}
+
+.restore-compare__img {
+  display: block;
+  width: 100%;
+  height: 186rpx;
+}
+
+.restore-compare__tag {
+  position: absolute;
+  left: 12rpx;
+  top: 12rpx;
+  padding: 4rpx 12rpx;
+  border-radius: $heritage-radius-pill;
+  background: rgba(43, 24, 16, 0.72);
+  color: $heritage-cream;
+  font-size: 22rpx;
+  font-weight: 700;
+}
+
+.restore-compare__tag.is-teal {
+  background: rgba(47, 111, 104, 0.88);
+}
+
+.restore-pillars {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12rpx;
+  margin-top: $heritage-space-2;
+}
+
+.restore-pillar {
+  padding: 16rpx 12rpx;
+  border: 1rpx solid rgba(132, 83, 54, 0.12);
+  border-radius: $heritage-radius-control;
+  background: rgba(255, 251, 245, 0.85);
+}
+
+.restore-pillar__title,
+.restore-pillar__desc {
+  display: block;
+}
+
+.restore-pillar__title {
+  color: $heritage-ink;
+  font-size: 24rpx;
+  font-weight: 800;
+}
+
+.restore-pillar__desc {
+  margin-top: 6rpx;
+  color: $heritage-text-muted;
+  font-size: 22rpx;
+  line-height: 1.35;
 }
 </style>

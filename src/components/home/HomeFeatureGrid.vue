@@ -89,8 +89,8 @@ const openEntry = (entry: HomeEntry) => {
   min-height: 482rpx;
   margin-top: 64rpx;
   padding: 32rpx 12rpx 34rpx;
-  border-radius: 14rpx;
-  background: rgba(255, 248, 236, 0.82);
+  border-radius: $heritage-radius-card;
+  background: $heritage-surface-soft;
 }
 
 .home-feature-grid__item {
@@ -147,10 +147,10 @@ const openEntry = (entry: HomeEntry) => {
   align-self: start;
   height: 56rpx;
   margin-top: 8rpx;
-  color: #6f625a;
+  color: $heritage-text-muted;
   font-family: $heritage-font-ui;
-  font-size: 23rpx;
-  line-height: 1.18;
+  font-size: 24rpx;
+  line-height: 1.2;
   text-align: center;
   white-space: pre-line;
 }

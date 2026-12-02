@@ -284,8 +284,8 @@ const sendComment = async () => {
 .post-image {
   width: 214rpx;
   height: 152rpx;
-  border-radius: 6rpx;
-  background: #69170d;
+  border-radius: $heritage-radius-control;
+  background: $heritage-media-placeholder;
 }
 
 .location {

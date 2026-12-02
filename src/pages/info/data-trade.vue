@@ -35,11 +35,11 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
       <text class="title">数字资源在线预览</text>
       <text class="body">当前支持在建筑详情中在线预览 BIM/CAD、高清图等数字资源，下载、付费和授权服务将在完善后开放。</text>
       <view class="grid">
-        <view class="item">
+        <view class="item is-allow">
           <text class="item-title">可做</text>
           <text class="item-body">建筑详情内预览资料、查看修缮记录、提交授权咨询。</text>
         </view>
-        <view class="item">
+        <view class="item is-limit">
           <text class="item-title">受控事项</text>
           <text class="item-body">数字资产售卖、直链下载、未授权传播。</text>
         </view>
@@ -139,8 +139,26 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
 .item {
   padding: 20rpx;
-  border-radius: 8rpx;
+  border-radius: $heritage-radius-control;
   background: rgba(189, 51, 37, 0.08);
+}
+
+.item.is-allow {
+  border: 1rpx solid rgba(47, 111, 104, 0.22);
+  background: rgba(212, 232, 228, 0.42);
+}
+
+.item.is-allow .item-title {
+  color: $heritage-teal;
+}
+
+.item.is-limit {
+  border: 1rpx solid $heritage-gold-border;
+  background: $heritage-gold-soft;
+}
+
+.item.is-limit .item-title {
+  color: #7a5c32;
 }
 
 .item-title {

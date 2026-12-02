@@ -33,7 +33,7 @@ const menu = computed(() => [
   { title: "我的收藏", icon: "star" as const, url: "/pages/favorites/index", badge: 0 },
   { title: "消息中心", icon: "message" as const, url: "/pages/messages/index", badge: stats.value[2]?.value || 0 },
   { title: "意见反馈", icon: "edit" as const, url: "/pages/feedback/index", badge: 0 },
-  { title: "用户协议", icon: "doc" as const, url: "/pages/privacy/index", badge: 0 },
+  { title: "数字监管", icon: "doc" as const, url: "/pages/info/regulation", badge: 0 },
 ]);
 
 async function refreshStats() {
@@ -115,7 +115,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
     </view>
 
     <view class="privacy-card heritage-card">
-      <HeritageCell title="服务与隐私保护" desc="合规说明与保障，守护文化遗产数字安全" icon="shield" :value="`v${agreementVersion}`" @click="openPage('/pages/privacy/index')" />
+      <HeritageCell title="用户协议与隐私保护" desc="合规说明与保障，守护文化遗产数字安全" icon="shield" :value="`v${agreementVersion}`" @click="openPage('/pages/privacy/index')" />
     </view>
 
     <view v-if="appStore.isLoggedIn" class="logout-wrap">

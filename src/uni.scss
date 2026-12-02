@@ -162,3 +162,16 @@ $heritage-shadow-primary: 0 10rpx 24rpx rgba(150, 36, 24, 0.28);
 
 $heritage-line: rgba(95, 54, 38, 0.14);
 $heritage-bronze: #a85f2e;
+
+/* 语义辅助色：打破单一红棕调，用于档案 / 可预览 / 已完成 / 合规 / 暖金点缀 */
+$heritage-teal: #2f6f68;
+$heritage-teal-soft: #d4e8e4;
+$heritage-gold: #c49a5c;
+$heritage-gold-soft: #fdf6e8;
+$heritage-gold-border: rgba(196, 154, 92, 0.36);
+
+/* 表面与媒体占位底色（替换深红占位底） */
+$heritage-surface: #fffbf5;
+$heritage-surface-soft: rgba(255, 251, 245, 0.86);
+$heritage-border: #e6dfd4;
+$heritage-media-placeholder: #e8ddd0;
