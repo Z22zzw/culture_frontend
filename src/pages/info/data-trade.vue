@@ -217,7 +217,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   border-radius: 999rpx;
   background: rgba(189, 51, 37, 0.12);
   color: $heritage-red;
-  font-size: 22rpx;
+  font-size: 24rpx;
   font-weight: 800;
 }
 
@@ -231,6 +231,6 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 .record-time {
   margin-top: 12rpx;
   color: $heritage-text-muted;
-  font-size: 22rpx;
+  font-size: 24rpx;
 }
 </style>

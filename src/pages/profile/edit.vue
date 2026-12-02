@@ -290,7 +290,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   border-radius: 50%;
   background: $heritage-cream;
   color: $heritage-red;
-  font-size: 22rpx;
+  font-size: 24rpx;
   font-weight: 800;
   line-height: 76rpx;
 }

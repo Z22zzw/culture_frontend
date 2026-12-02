@@ -3,6 +3,7 @@ import { onShareAppMessage, onShareTimeline } from "@dcloudio/uni-app";
 import { APP_SHARE_TITLE, SHARE_COVER_IMAGE } from "@/utils/share";
 import { computed, onMounted, ref } from "vue";
 import { onLoad } from "@dcloudio/uni-app";
+import HeritageButton from "@/components/ui/HeritageButton.vue";
 import HeritageShell from "@/components/ui/HeritageShell.vue";
 import { cultureApi } from "@/api/culture";
 
@@ -162,15 +163,18 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
         </view>
       </view>
 
+      <view v-if="url" class="enter-panorama">
+        <HeritageButton block @click="enterExternalPanorama">进入 3D 全景体验</HeritageButton>
+      </view>
+
       <view class="hotspot-list heritage-card">
         <text class="list-title">当前视角热点</text>
-        <view v-for="hotspot in activeScene?.hotspots || []" :key="`list-${hotspot.id}`" class="hotspot-item" @tap="showHotspot(hotspot)">
+        <view v-for="hotspot in activeScene?.hotspots || []" :key="`list-${hotspot.id}`" class="hotspot-item" hover-class="is-pressed" :hover-stay-time="60" @tap="showHotspot(hotspot)">
           <text class="hotspot-item__title">{{ hotspot.title }}</text>
           <text class="hotspot-item__body">{{ hotspot.body }}</text>
         </view>
       </view>
 
-      <button v-if="url" class="enter-panorama" @tap="enterExternalPanorama">进入 3D 全景体验</button>
     </HeritageShell>
   </view>
 </template>
@@ -220,16 +224,16 @@ web-view {
   align-items: center;
   gap: 8rpx;
   width: auto;
-  height: 46rpx;
+  height: 60rpx;
   margin: 0;
-  padding: 0 14rpx 0 10rpx;
+  padding: 0 18rpx 0 12rpx;
   border: 1rpx solid rgba(255, 247, 232, 0.72);
   border-radius: 999rpx;
   background: rgba(105, 23, 13, 0.72);
   color: #fff7e8;
-  font-size: 21rpx;
+  font-size: 24rpx;
   font-weight: 800;
-  line-height: 46rpx;
+  line-height: 60rpx;
   transform: translate(-18rpx, -18rpx);
   backdrop-filter: blur(8rpx);
 }
@@ -265,7 +269,7 @@ web-view {
   background: rgba(255, 248, 237, 0.82);
   color: #6a1d13;
   text-align: center;
-  font-size: 22rpx;
+  font-size: 24rpx;
   font-weight: 800;
 }
 
@@ -277,13 +281,13 @@ web-view {
 }
 
 .control {
-  height: 62rpx;
+  height: 80rpx;
   border-radius: 999rpx;
   background: rgba(189, 51, 37, 0.1);
   color: #8e251b;
-  font-size: 25rpx;
+  font-size: 28rpx;
   font-weight: 800;
-  line-height: 62rpx;
+  line-height: 80rpx;
 }
 
 .scene-strip {
@@ -301,16 +305,16 @@ web-view {
 
 .scene-pill {
   width: auto;
-  height: 58rpx;
+  height: 72rpx;
   margin: 0;
-  padding: 0 20rpx;
+  padding: 0 $heritage-space-2;
   border: 1rpx solid rgba(119, 69, 41, 0.18);
   border-radius: 999rpx;
   background: rgba(255, 249, 239, 0.66);
   color: $heritage-ink;
   font-size: 24rpx;
   font-weight: 800;
-  line-height: 58rpx;
+  line-height: 72rpx;
 }
 
 .scene-pill.is-active {
@@ -350,8 +354,67 @@ web-view {
   padding: 24rpx;
 }
 
-.lantern-card{display:flex;align-items:center;gap:18rpx;margin-top:20rpx;padding:24rpx;background:linear-gradient(120deg,#701f16,#b94728);color:#fff8e8}.lantern-mark{display:grid;flex:0 0 auto;place-items:center;width:82rpx;height:82rpx;border:1rpx solid rgba(255,255,255,.55);border-radius:50%;font-family:"FengYaSong","STKaiti","KaiTi","Songti SC",serif;font-size:42rpx}.lantern-copy{display:grid;gap:5rpx;min-width:0;flex:1}.lantern-kicker{font-size:16rpx;letter-spacing:1rpx;opacity:.72}.lantern-title{font-family:"FengYaSong","STKaiti","KaiTi","Songti SC",serif;font-size:32rpx;font-weight:700}.lantern-desc{font-size:21rpx;line-height:1.45;opacity:.9}.lantern-arrow{font-size:52rpx;font-weight:200}
-.enter-panorama{width:100%;margin-top:20rpx;border-radius:12rpx;background:#6a1d13;color:#fff8e8;font-size:27rpx;font-weight:700}
+.lantern-card {
+  display: flex;
+  align-items: center;
+  gap: 18rpx;
+  margin-top: 20rpx;
+  padding: 24rpx;
+  background: linear-gradient(120deg,#701f16,#b94728);
+  color: #fff8e8;
+}
+
+.lantern-mark {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 82rpx;
+  height: 82rpx;
+  border: 1rpx solid rgba(255,255,255,.55);
+  border-radius: 50%;
+  font-family: "FengYaSong","STKaiti","KaiTi","Songti SC",serif;
+  font-size: 42rpx;
+}
+
+.lantern-copy {
+  display: grid;
+  gap: 5rpx;
+  min-width: 0;
+  flex: 1;
+}
+
+.lantern-kicker {
+  font-size: 24rpx;
+  letter-spacing: 1rpx;
+  opacity: .72;
+}
+
+.lantern-title {
+  font-family: "FengYaSong","STKaiti","KaiTi","Songti SC",serif;
+  font-size: 32rpx;
+  font-weight: 700;
+}
+
+.lantern-desc {
+  font-size: 24rpx;
+  line-height: 1.45;
+  opacity: .9;
+}
+
+.lantern-arrow {
+  font-size: 52rpx;
+  font-weight: 200;
+}
+
+.enter-panorama {
+  width: 100%;
+  margin-top: 20rpx;
+  border-radius: 12rpx;
+  background: #6a1d13;
+  color: #fff8e8;
+  font-size: 27rpx;
+  font-weight: 700;
+}
 
 .list-title {
   color: $heritage-ink;
@@ -360,7 +423,7 @@ web-view {
 }
 
 .hotspot-item {
-  padding: 18rpx 0 0 22rpx;
+  padding: 18rpx 0 18rpx 22rpx;
   border-left: 4rpx solid rgba(189, 51, 37, 0.38);
 }
 

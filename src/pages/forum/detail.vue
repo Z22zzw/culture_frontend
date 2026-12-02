@@ -247,7 +247,7 @@ const sendComment = async () => {
 .time {
   margin-top: 2rpx;
   color: #827268;
-  font-size: 23rpx;
+  font-size: 24rpx;
 }
 
 .topic,

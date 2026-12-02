@@ -143,7 +143,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 }
 
 .entry-desc {
-  font-size: 22rpx;
+  font-size: 24rpx;
   opacity: 0.84;
 }
 

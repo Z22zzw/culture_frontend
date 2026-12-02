@@ -266,7 +266,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 .building-chip__meta {
   margin-top: 8rpx;
   color: $heritage-text-muted;
-  font-size: 21rpx;
+  font-size: 24rpx;
 }
 
 .textarea-wrap {

@@ -478,7 +478,7 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
   border-radius: 50%;
   color: #fff;
   background: rgba(0, 0, 0, .62);
-  font-size: 16rpx;
+  font-size: 24rpx;
 }
 
 .carousel-video {
@@ -664,7 +664,7 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
   flex: none;
   padding: 5rpx 10rpx;
   border-radius: 999rpx;
-  font-size: 22rpx;
+  font-size: 24rpx;
   font-weight: 800;
   line-height: 1.2;
 }
@@ -699,7 +699,7 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
   border-radius: 999rpx;
   background: rgba(110, 70, 45, 0.08);
   color: #6a4a38;
-  font-size: 22rpx;
+  font-size: 24rpx;
   font-weight: 700;
 }
 

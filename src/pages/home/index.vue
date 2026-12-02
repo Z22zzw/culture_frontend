@@ -178,7 +178,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   margin-top: 2rpx;
   color: $heritage-text-muted;
   font-family: $heritage-font-ui;
-  font-size: 22rpx;
+  font-size: 24rpx;
 }
 
 .recommend-list {

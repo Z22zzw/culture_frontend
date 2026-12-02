@@ -161,7 +161,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 .metric-label {
   margin-top: 8rpx;
   color: $heritage-ink;
-  font-size: 22rpx;
+  font-size: 24rpx;
   font-weight: 800;
 }
 
@@ -189,7 +189,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   color: $heritage-red;
   text-align: center;
   line-height: 38rpx;
-  font-size: 22rpx;
+  font-size: 24rpx;
 }
 
 .item-icon.is-on {
@@ -205,7 +205,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 .item-desc {
   margin-top: 4rpx;
   color: #77675d;
-  font-size: 22rpx;
+  font-size: 24rpx;
   font-weight: 600;
 }
 
@@ -255,7 +255,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   background: $heritage-cream;
   color: $heritage-red;
   text-align: center;
-  font-size: 22rpx;
+  font-size: 24rpx;
   font-weight: 800;
   line-height: 62rpx;
 }
@@ -279,7 +279,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   border-radius: 999rpx;
   background: rgba(60, 117, 68, 0.12);
   color: #3c7544;
-  font-size: 21rpx;
+  font-size: 24rpx;
   font-weight: 800;
 }
 
@@ -303,6 +303,6 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 .audit-time {
   margin-top: 10rpx;
   color: $heritage-text-muted;
-  font-size: 21rpx;
+  font-size: 24rpx;
 }
 </style>
