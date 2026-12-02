@@ -85,9 +85,7 @@ $heritage-font-ui: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sy
 $heritage-font-display: "FengYaSong", "STKaiti", "KaiTi", "Songti SC", serif;
 
 /* 品牌色 */
-$heritage-red: #bd3325; // 品牌强调
-$heritage-action: #a34e2f; // 功能控件与当前导航
-$heritage-action-border: rgba(163, 78, 47, 0.45);
+$heritage-red: #bd3325; // 主操作 / 价格 / 选中态
 $heritage-ink: #5d160c; // 标题深红棕
 $heritage-text: #4a231a; // 正文
 $heritage-cream: #fff8ef; // 红底上的反白文字
@@ -173,7 +171,6 @@ $heritage-gold-soft: #fdf6e8;
 $heritage-gold-border: rgba(196, 154, 92, 0.36);
 
 /* 表面与媒体占位底色（替换深红占位底） */
-$heritage-paper: #f4ede3;
 $heritage-surface: #fffbf5;
 $heritage-surface-soft: rgba(255, 251, 245, 0.86);
 $heritage-border: #e6dfd4;

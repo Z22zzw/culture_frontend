@@ -140,12 +140,12 @@ const handleChange = (event: { detail?: { current?: number } }) => {
   width: 180rpx;
   height: 50rpx;
   margin-top: 18rpx;
-  border-radius: $heritage-radius-control;
-  background: $heritage-action;
+  border-radius: 999rpx;
+  background: $heritage-red;
   text-align: center;
   font-family: $heritage-font-ui;
   font-size: 24rpx;
-  font-weight: 600;
+  font-weight: 800;
   line-height: 50rpx;
 }
 

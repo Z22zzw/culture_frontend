@@ -127,22 +127,23 @@ text {
   height: 88rpx;
   margin: 0;
   padding: 0 28rpx;
-  border-radius: $heritage-radius-control;
+  border-radius: 999rpx;
   font-size: 28rpx;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1;
   text-align: center;
 }
 
 .heritage-primary-button {
-  background: $heritage-action;
+  background: #bd3325;
   color: #fff8ef;
+  box-shadow: 0 8rpx 18rpx rgba(114, 29, 19, 0.16);
 }
 
 .heritage-secondary-button {
-  border: 1rpx solid $heritage-action-border;
-  background: $heritage-surface;
-  color: $heritage-action;
+  border: 1rpx solid #8a3125;
+  background: rgba(255, 250, 242, 0.72);
+  color: #8a3125;
 }
 
 .heritage-ghost-button {
@@ -162,20 +163,20 @@ text {
   align-items: center;
   justify-content: center;
   height: 88rpx;
-  border-radius: $heritage-radius-control;
+  border-radius: 24rpx;
   font-size: 28rpx;
   font-weight: 600;
 }
 
 .btn.primary {
   color: #fff8ef;
-  background: $heritage-action;
+  background: #bd3325;
 }
 
 .btn.secondary {
-  color: $heritage-action;
-  border: 1rpx solid $heritage-action-border;
-  background: $heritage-surface;
+  color: #bd3325;
+  border: 1rpx solid rgba(189, 51, 37, 0.55);
+  background: rgba(255, 250, 243, 0.78);
 }
 
 .btn.disabled {

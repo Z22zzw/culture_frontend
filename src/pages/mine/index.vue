@@ -16,10 +16,10 @@ const appStore = useAppStore();
 const from = ref("");
 onLoad((query) => { from.value = String(query?.from || ""); });
 const agreementVersion = computed(() => (appStore.agreement?.version || "1.0.0").replace(/^v/i, ""));
-const isH5 = uni.getSystemInfoSync().uniPlatform !== "mp-weixin";
+const isH5Development = import.meta.env.DEV && uni.getSystemInfoSync().uniPlatform !== "mp-weixin";
 const loginStateText = computed(() => {
-  if (appStore.isLoggedIn) return isH5 ? "已登录（H5 测试环境）" : "已登录";
-  return "登录后同步收藏";
+  if (appStore.isLoggedIn) return isH5Development ? "已登录（H5 测试环境）" : "已登录";
+  return isH5Development ? "未登录（H5 可使用测试登录）" : "登录后同步收藏、订单和消息";
 });
 
 const stats = ref([
@@ -99,7 +99,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
           <text class="login-state">{{ loginStateText }}</text>
         </view>
         <HeritageButton v-if="appStore.isLoggedIn" variant="secondary" size="sm" @click="openPage('/pages/profile/edit')">编辑资料</HeritageButton>
-        <HeritageButton v-else @click="login">{{ isH5 ? '测试登录' : '微信登录' }}</HeritageButton>
+        <HeritageButton v-else size="md" @click="login">微信登录</HeritageButton>
       </view>
 
       <view class="stat-grid">
@@ -115,7 +115,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
     </view>
 
     <view class="privacy-card heritage-card">
-      <HeritageCell title="用户协议与隐私保护" icon="shield" :value="`v${agreementVersion}`" @click="openPage('/pages/privacy/index')" />
+      <HeritageCell title="用户协议与隐私保护" desc="合规说明与保障，守护文化遗产数字安全" icon="shield" :value="`v${agreementVersion}`" @click="openPage('/pages/privacy/index')" />
     </view>
 
     <view v-if="appStore.isLoggedIn" class="logout-wrap">

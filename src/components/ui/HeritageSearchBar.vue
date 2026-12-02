@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import HeritageButton from "@/components/ui/HeritageButton.vue";
 import HeritageIcon from "@/components/ui/HeritageIcon.vue";
 withDefaults(
   defineProps<{
@@ -39,7 +38,7 @@ const updateValue = (event: InputEvent) => {
         @confirm="emit('search')"
       />
     </view>
-    <HeritageButton v-if="buttonText" class="heritage-search__button" @click="emit('action')">{{ buttonText }}</HeritageButton>
+    <view v-if="buttonText" class="heritage-search__button" role="button" hover-class="is-pressed" :hover-stay-time="60" @tap="emit('action')">{{ buttonText }}</view>
   </view>
 </template>
 
@@ -52,16 +51,15 @@ const updateValue = (event: InputEvent) => {
 
 .heritage-search__field {
   flex: 1;
-  min-height: $heritage-tap-min;
+  height: 80rpx;
   display: flex;
   align-items: center;
   gap: 12rpx;
   padding: 0 24rpx;
-  min-width: 0;
-  box-sizing: border-box;
-  border: 1rpx solid $heritage-border;
-  border-radius: $heritage-radius-control;
-  background: $heritage-surface;
+  border: 1rpx solid rgba(129, 80, 52, 0.1);
+  border-radius: 999rpx;
+  background: rgba(255, 248, 236, 0.76);
+  box-shadow: 0 8rpx 20rpx rgba(72, 42, 26, 0.07);
   transition: border-color 160ms ease, box-shadow 160ms ease;
 }
 
@@ -72,6 +70,12 @@ const updateValue = (event: InputEvent) => {
 }
 /* #endif */
 
+.heritage-search__icon {
+  color: #382a22;
+  font-size: 36rpx;
+  line-height: 1;
+}
+
 .heritage-search__input {
   flex: 1;
   min-width: 0;
@@ -81,6 +85,22 @@ const updateValue = (event: InputEvent) => {
 }
 
 .heritage-search__button {
-  flex: 0 0 auto;
+  min-width: 160rpx;
+  height: 80rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0 $heritage-space-2;
+  border-radius: $heritage-radius-pill;
+  background: linear-gradient(180deg, #c9622f, #a94a22);
+  color: $heritage-cream;
+  font-family: $heritage-font-ui;
+  font-size: 28rpx;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 0 8rpx 18rpx rgba(131, 54, 27, 0.12);
+  @include heritage-pressable(0.97, 0.9);
 }
 </style>
