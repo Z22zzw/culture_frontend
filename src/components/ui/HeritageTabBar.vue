@@ -20,28 +20,21 @@ defineProps<{
 <style scoped lang="scss">
 .heritage-tabbar {
   position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  left: $heritage-space-2;
+  right: $heritage-space-2;
+  bottom: calc(16rpx + env(safe-area-inset-bottom));
   z-index: 40;
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  height: calc(118rpx + env(safe-area-inset-bottom));
-  padding-bottom: env(safe-area-inset-bottom);
-  border-top: 1rpx solid rgba(93, 64, 43, 0.12);
-  background: #fff8ef;
-  box-shadow: 0 -8rpx 22rpx rgba(72, 38, 24, 0.08);
+  height: 112rpx;
+  border: 1rpx solid rgba(132, 83, 54, 0.16);
+  border-radius: 56rpx;
+  background: rgba(255, 248, 239, 0.95);
+  box-shadow: $heritage-shadow-raised;
   overflow: visible;
-}
-
-.heritage-tabbar::before {
-  content: "";
-  position: absolute;
-  left: 22rpx;
-  right: 22rpx;
-  top: 8rpx;
-  height: 1rpx;
-  background: linear-gradient(90deg, rgba(189, 51, 37, 0), rgba(189, 51, 37, 0.28), rgba(189, 51, 37, 0));
+  /* #ifdef H5 */
+  backdrop-filter: blur(16px);
+  /* #endif */
 }
 
 .heritage-tabbar__item {
@@ -52,7 +45,7 @@ defineProps<{
   justify-content: flex-start;
   gap: 5rpx;
   min-width: 0;
-  padding-top: 18rpx;
+  padding-top: 14rpx;
   color: #5b4535;
   user-select: none;
   transition: color 180ms ease, opacity 120ms ease;
@@ -66,7 +59,7 @@ defineProps<{
   content: "";
   position: absolute;
   left: 50%;
-  top: 9rpx;
+  top: 1rpx;
   width: 76rpx;
   height: 76rpx;
   border-radius: 50%;
@@ -101,8 +94,15 @@ defineProps<{
 .heritage-tabbar__icon {
   position: relative;
   z-index: 1;
+  /* #ifdef H5 */
+  mix-blend-mode: multiply;
+  /* #endif */
   width: 50rpx;
   height: 40rpx;
+}
+
+.heritage-tabbar__item.is-active .heritage-tabbar__icon {
+  mix-blend-mode: normal;
 }
 
 .heritage-tabbar__item.is-active .heritage-tabbar__icon-wrap {
@@ -114,7 +114,7 @@ defineProps<{
   z-index: 1;
   color: inherit;
   font-family: $heritage-font-ui;
-  font-size: 25rpx;
+  font-size: 24rpx;
   line-height: 1.15;
   transition: transform 180ms ease, color 180ms ease;
 }

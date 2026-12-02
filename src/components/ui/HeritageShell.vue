@@ -185,6 +185,19 @@ onMounted(readNavMetrics);
   pointer-events: none;
 }
 
+/* 底部渐隐，盖住背景图与页面底色之间可能出现的接缝 */
+.heritage-shell::after {
+  content: "";
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 0;
+  height: 320rpx;
+  background: linear-gradient(180deg, rgba(234, 217, 197, 0), #ead9c5 85%);
+  pointer-events: none;
+}
+
 .heritage-shell.is-home-bg {
   background-color: #ead9c5;
 }
@@ -287,7 +300,7 @@ onMounted(readNavMetrics);
 }
 
 .heritage-shell__content.has-tabbar {
-  padding-bottom: calc(152rpx + env(safe-area-inset-bottom));
+  padding-bottom: calc(176rpx + env(safe-area-inset-bottom));
 }
 
 .heritage-shell.has-overlay .heritage-shell__hero {

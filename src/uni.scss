@@ -131,3 +131,34 @@ $heritage-text-soft: #7d6a5e;
     right: -$x;
   }
 }
+
+/* ------------------------------------------------------------------
+ * 组件规则（间距 / 圆角 / 点击区 / 阴影）
+ * 新增页面与组件一律取这里的值，不再临时写数字。
+ * ------------------------------------------------------------------ */
+
+/* 间距：4 档 */
+$heritage-space-1: 16rpx; // 紧凑：行内元素之间
+$heritage-space-2: 24rpx; // 常规：卡片内边距、卡片之间
+$heritage-space-3: 32rpx; // 宽松：页面左右边距、区块之间
+$heritage-space-4: 48rpx; // 分区：大区块之间
+
+/* 圆角：按层级区分，不再所有元素同一个圆角 */
+$heritage-radius-card: 24rpx;
+$heritage-radius-control: 16rpx;
+$heritage-radius-pill: 999rpx;
+
+/* 点击区：不小于 88rpx（约 44pt）；按钮三档 */
+$heritage-tap-min: 88rpx;
+$heritage-button-lg: 88rpx;
+$heritage-button-md: 72rpx;
+$heritage-button-sm: 60rpx;
+$heritage-cell-height: 112rpx;
+
+/* 阴影：暖棕色，三个层级 */
+$heritage-shadow-rest: 0 8rpx 22rpx rgba(78, 45, 28, 0.07);
+$heritage-shadow-raised: 0 12rpx 32rpx rgba(72, 38, 24, 0.16);
+$heritage-shadow-primary: 0 10rpx 24rpx rgba(150, 36, 24, 0.28);
+
+$heritage-line: rgba(95, 54, 38, 0.14);
+$heritage-bronze: #a85f2e;
