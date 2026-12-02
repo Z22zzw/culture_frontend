@@ -87,9 +87,9 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
     </view>
     <HeritageSegmented class="tabs" :items="tabs" :active="active" @change="switchType" />
     <view class="sort-strip">
-      <button v-for="item in sortOptions" :key="item.key" :class="['sort-chip', sort === item.key && 'is-active']" @tap="setSort(item.key)">
+      <view v-for="item in sortOptions" :key="item.key" :class="['sort-chip', sort === item.key && 'is-active']" role="button" @tap="setSort(item.key)">
         {{ item.label }}
-      </button>
+      </view>
     </view>
 
     <HeritageState v-if="loading" type="loading" title="正在读取商城内容" description="正在加载商品内容。" />
@@ -120,22 +120,22 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
 .sort-strip {
   display: flex;
-  gap: 12rpx;
-  margin-top: 16rpx;
+  gap: 16rpx;
+  margin-top: $heritage-space-1;
 }
 
 .sort-chip {
-  width: auto;
-  height: 52rpx;
-  margin: 0;
-  padding: 0 18rpx;
+  min-height: 64rpx;
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  padding: 0 $heritage-space-2;
   border: 1rpx solid rgba(95, 54, 38, 0.2);
   border-radius: 999rpx;
   background: rgba(255, 250, 242, 0.72);
   color: $heritage-ink;
-  font-size: 23rpx;
+  font-size: 26rpx;
   font-weight: 800;
-  line-height: 52rpx;
 }
 
 .sort-chip.is-active {
@@ -144,9 +144,6 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   color: $heritage-red;
 }
 
-.sort-chip::after {
-  border: 0;
-}
 
 .product-grid {
   display: grid;

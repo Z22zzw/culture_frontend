@@ -27,12 +27,12 @@ const emit = defineEmits<{
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: 1fr;
-  gap: 14rpx;
+  gap: 16rpx;
 }
 
 .heritage-segmented__item {
   min-width: 0;
-  height: 66rpx;
+  height: 80rpx;
   padding: 0 12rpx;
   display: flex;
   align-items: center;
@@ -59,8 +59,9 @@ const emit = defineEmits<{
 
 .heritage-segmented__item.is-active {
   border-color: $heritage-red;
-  background: #c83228;
+  background: linear-gradient(180deg, #cf3c2f, #b02a1f);
   color: $heritage-cream;
+  font-weight: 800;
   box-shadow: 0 8rpx 18rpx rgba(114, 29, 19, 0.14);
 }
 </style>

@@ -4,6 +4,8 @@ import { APP_SHARE_TITLE, SHARE_COVER_IMAGE } from "@/utils/share";
 import { computed } from "vue";
 import { onMounted, ref } from "vue";
 import { onPullDownRefresh } from "@dcloudio/uni-app";
+import HeritageButton from "@/components/ui/HeritageButton.vue";
+import HeritageIcon from "@/components/ui/HeritageIcon.vue";
 import HeritagePostCard from "@/components/ui/HeritagePostCard.vue";
 import HeritageSearchBar from "@/components/ui/HeritageSearchBar.vue";
 import HeritageSegmented from "@/components/ui/HeritageSegmented.vue";
@@ -106,14 +108,15 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
       <HeritageSearchBar v-model="keyword" placeholder="搜索帖子、建筑或话题" :button-text="topicButtonText" @search="load" @action="topicOpen = !topicOpen" />
       <scroll-view v-if="topicOpen" class="topic-scroll" scroll-x :show-scrollbar="false">
         <view class="topic-track">
-          <button
+          <view
             v-for="item in topics"
             :key="item.key"
             :class="['topic-chip', topic === item.key && 'is-active']"
+            role="button"
             @tap="switchTopic(item.key)"
           >
             {{ item.label }}
-          </button>
+          </view>
         </view>
       </scroll-view>
       <HeritageSegmented :items="tabs" :active="sort" @change="switchSort" />
@@ -125,21 +128,21 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
     <view v-else class="post-list">
       <HeritagePostCard v-for="(item, index) in posts" :key="item.id" :item="item" :compact="index > 0" />
-      <button v-if="hasMore" class="load-more" :disabled="loadingMore" @tap="loadMore">{{ loadingMore ? '正在加载…' : '加载更多' }}</button>
+      <HeritageButton v-if="hasMore" class="load-more" variant="secondary" size="md" :loading="loadingMore" @click="loadMore">{{ loadingMore ? '正在加载…' : '加载更多' }}</HeritageButton>
       <text v-else class="list-end">已展示全部社区内容</text>
     </view>
 
-    <button class="publish-button" hover-class="is-pressed" :hover-stay-time="60" @tap="openPage('/pages/forum/create')">
-      <text class="publish-icon">✎</text>
+    <view class="publish-button" role="button" aria-label="发布帖子" hover-class="is-pressed" :hover-stay-time="60" @tap="openPage('/pages/forum/create')">
+      <HeritageIcon name="plus" :size="44" />
       <text>发布</text>
-    </button>
+    </view>
   </HeritageShell>
 </template>
 
 <style scoped lang="scss">
 .forum-tools {
   display: grid;
-  gap: 20rpx;
+  gap: $heritage-space-1;
 }
 
 .topic-scroll {
@@ -155,22 +158,22 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 }
 
 .topic-chip {
-  width: auto;
-  height: 54rpx;
+  min-height: 64rpx;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
   margin: 0;
-  padding: 4rpx 20rpx 0;
+  padding: 0 $heritage-space-2;
   border: 1rpx solid rgba(95, 54, 38, 0.2);
   border-radius: 999rpx;
   background: rgba(255, 250, 242, 0.72);
   color: $heritage-ink;
   font-family: $heritage-font-display;
-  font-size: 24rpx;
+  font-size: 26rpx;
   font-weight: 800;
   line-height: 1;
+  white-space: nowrap;
 }
 
 .topic-chip.is-active {
@@ -179,60 +182,45 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   color: $heritage-cream;
 }
 
-.topic-chip::after {
-  border: 0;
-}
-
 .post-list {
   display: grid;
-  gap: 18rpx;
-  margin-top: 24rpx;
+  gap: $heritage-space-2;
+  margin-top: $heritage-space-2;
 }
 
 .load-more {
-  width: 260rpx;
-  height: 68rpx;
-  margin: 6rpx auto 0;
-  border: 1rpx solid rgba(189, 51, 37, 0.32);
-  border-radius: 999rpx;
-  background: rgba(255, 250, 242, 0.74);
-  color: #8a3125;
-  font-size: 25rpx;
-  line-height: 68rpx;
+  justify-self: center;
+  min-width: 280rpx;
 }
 
 .list-end {
   display: block;
   padding: 4rpx 0 20rpx;
   color: $heritage-text-muted;
-  font-size: 23rpx;
+  font-size: 24rpx;
   text-align: center;
 }
 
 .publish-button {
   position: fixed;
-  right: 18rpx;
-  bottom: calc(128rpx + env(safe-area-inset-bottom));
+  right: $heritage-space-2;
+  bottom: calc(148rpx + env(safe-area-inset-bottom));
   z-index: 45;
-  width: 132rpx;
-  height: 132rpx;
+  width: 120rpx;
+  height: 120rpx;
+  gap: 2rpx;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   border: 4rpx solid $heritage-cream;
   border-radius: 50%;
-  background: $heritage-red;
+  background: linear-gradient(180deg, #cf3c2f 0%, #a82419 100%);
   color: $heritage-cream;
-  box-shadow: 0 10rpx 28rpx rgba(114, 29, 19, 0.22);
+  box-shadow: $heritage-shadow-primary;
   font-family: $heritage-font-ui;
-  font-size: 26rpx;
+  font-size: 24rpx;
   font-weight: 700;
   @include heritage-pressable(0.94, 0.9);
-}
-
-.publish-icon {
-  font-size: 42rpx;
-  line-height: 1;
 }
 </style>

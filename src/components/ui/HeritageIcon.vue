@@ -2,7 +2,7 @@
 // 统一线性图标，文件位于 static/icons。新增图标按同样的 96×96、1.7 线宽导出即可。
 withDefaults(
   defineProps<{
-    name: "order" | "star" | "message" | "edit" | "doc" | "shield" | "logout" | "user" | "chevron" | "search" | "plus" | "heart" | "heart-fill" | "cart" | "image" | "send" | "calendar" | "share" | "close" | "profile" | "phone" | "key";
+    name: "order" | "star" | "message" | "edit" | "doc" | "shield" | "logout" | "user" | "chevron" | "search" | "plus" | "heart" | "heart-fill" | "cart" | "image" | "send" | "calendar" | "share" | "close" | "profile" | "phone" | "key" | "star-fill" | "pin" | "reply" | "sort";
     size?: number; // rpx
   }>(),
   { size: 40 },

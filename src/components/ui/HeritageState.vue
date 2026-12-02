@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import HeritageButton from "@/components/ui/HeritageButton.vue";
 withDefaults(
   defineProps<{
     type?: "loading" | "empty" | "error";
@@ -27,7 +28,7 @@ const emit = defineEmits<{
     </view>
     <text class="heritage-state__title">{{ title }}</text>
     <text v-if="description" class="heritage-state__desc">{{ description }}</text>
-    <button v-if="actionText" class="heritage-state__action" hover-class="is-pressed" :hover-stay-time="60" @tap="emit('action')">{{ actionText }}</button>
+    <HeritageButton v-if="actionText" class="heritage-state__action" size="md" @click="emit('action')">{{ actionText }}</HeritageButton>
   </view>
 </template>
 
@@ -102,19 +103,6 @@ const emit = defineEmits<{
 }
 
 .heritage-state__action {
-  position: relative;
-  min-width: 180rpx;
-  height: 58rpx;
-  margin-top: 24rpx;
-  padding: 0 28rpx;
-  border-radius: 999rpx;
-  background: $heritage-red;
-  color: $heritage-cream;
-  font-family: $heritage-font-ui;
-  font-size: 25rpx;
-  font-weight: 800;
-  line-height: 58rpx;
-  @include heritage-pressable(0.97, 0.9);
-  @include heritage-hit-slop(14rpx, 12rpx);
+  margin-top: $heritage-space-2;
 }
 </style>

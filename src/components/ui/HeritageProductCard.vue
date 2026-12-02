@@ -74,7 +74,7 @@ withDefaults(
   min-width: 0;
   color: $heritage-text-muted;
   font-family: $heritage-font-ui;
-  font-size: 22rpx;
+  font-size: 24rpx;
   line-height: 1.2;
   @include heritage-ellipsis(1);
 }
@@ -101,7 +101,7 @@ withDefaults(
   margin-top: 8rpx;
   color: #6c5b50;
   font-family: $heritage-font-ui;
-  font-size: 22rpx;
+  font-size: 24rpx;
   line-height: 1.3;
   @include heritage-ellipsis(1);
 }
@@ -125,7 +125,7 @@ withDefaults(
   color: $heritage-red;
   text-align: center;
   font-family: $heritage-font-ui;
-  font-size: 22rpx;
+  font-size: 24rpx;
   font-weight: 800;
   line-height: 38rpx;
 }

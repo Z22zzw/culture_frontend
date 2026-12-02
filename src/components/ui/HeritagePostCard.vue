@@ -87,7 +87,7 @@ withDefaults(
 .heritage-post-card__time {
   margin-top: 2rpx;
   color: #7a6a5e;
-  font-size: 22rpx;
+  font-size: 24rpx;
 }
 
 .heritage-post-card__status {
@@ -169,7 +169,7 @@ withDefaults(
   gap: 12rpx;
   margin-top: 18rpx;
   color: #76695f;
-  font-size: 22rpx;
+  font-size: 24rpx;
 }
 
 .heritage-post-card__building {
