@@ -54,13 +54,12 @@ export const useAppStore = defineStore("app", {
       this.agreementVisible = false;
     },
     rejectAgreement() {
-      this.agreementVisible = false;
-      // 微信小程序环境下可退出；H5 调试时退回上一页。
+      // 拒绝后保留引导状态。微信小程序支持退出，H5 留在协议页。
       const runtime = globalThis as unknown as { wx?: { exitMiniProgram?: () => void } };
       if (runtime.wx?.exitMiniProgram) {
         runtime.wx.exitMiniProgram();
       } else {
-        uni.navigateBack();
+        uni.showToast({ title: "同意协议后才可进入", icon: "none" });
       }
     },
     ensureLogin() {

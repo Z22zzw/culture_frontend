@@ -17,22 +17,27 @@ withDefaults(
 </script>
 
 <template>
-  <view :class="['heritage-product-card', compact && 'is-compact']" hover-class="is-pressed" :hover-stay-time="60" @tap="openPage(`/pages/mall/detail?id=${item.id}`)">
+  <view
+    :class="['heritage-product-card', compact && 'is-compact']"
+    role="link"
+    tabindex="0"
+    hover-class="is-pressed"
+    :hover-stay-time="60"
+    @tap="openPage(`/pages/mall/detail?id=${item.id}`)"
+    @keydown.enter.prevent="openPage(`/pages/mall/detail?id=${item.id}`)"
+  >
     <view class="heritage-product-card__media">
       <image :src="item.coverImage" mode="aspectFill" class="heritage-product-card__image" :lazy-load="lazyImage" />
-      <text :class="['heritage-product-card__badge', item.type === 'virtual' && 'is-virtual']">{{ item.type === 'virtual' ? '数字内容' : '文创周边' }}</text>
     </view>
     <view class="heritage-product-card__body">
       <text class="heritage-product-card__name">{{ item.name }}</text>
-      <text class="heritage-product-card__source">{{ item.building?.name || (item.type === 'virtual' ? '数字文创内容' : '文保主题周边') }}</text>
+      <text v-if="item.building?.name" class="heritage-product-card__source">{{ item.building.name }}</text>
       <view class="heritage-product-card__bottom">
         <view class="heritage-product-card__price-wrap">
-          <text class="heritage-product-card__price">{{ item.price > 0 ? `¥${item.price}` : "展示款" }}</text>
+          <text v-if="item.price > 0" class="heritage-product-card__price">¥{{ item.price }}</text>
           <text v-if="item.purchasableHint" class="heritage-product-card__status">{{ item.purchasableHint }}</text>
         </view>
-        <view class="heritage-product-card__action">
-          <HeritageIcon name="cart" :size="30" />
-        </view>
+        <HeritageIcon name="chevron" :size="28" />
       </view>
     </view>
   </view>
@@ -67,27 +72,8 @@ withDefaults(
   background: $heritage-media-placeholder;
 }
 
-.heritage-product-card__badge {
-  position: absolute;
-  left: 14rpx;
-  top: 14rpx;
-  padding: 4rpx 14rpx;
-  border: 1rpx solid rgba(255, 248, 239, 0.52);
-  border-radius: $heritage-radius-pill;
-  background: rgba(255, 251, 245, 0.9);
-  color: $heritage-ink;
-  font-size: 22rpx;
-  font-weight: 700;
-  line-height: 1.3;
-}
-
-.heritage-product-card__badge.is-virtual {
-  background: rgba(212, 232, 228, 0.92);
-  color: $heritage-teal;
-}
-
 .heritage-product-card__body {
-  padding: 18rpx 18rpx 20rpx;
+  padding: 16rpx 18rpx 18rpx;
 }
 
 .heritage-product-card__name,
@@ -102,7 +88,7 @@ withDefaults(
   color: $heritage-ink;
   font-family: $heritage-font-ui;
   font-size: 28rpx;
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.32;
   @include heritage-ellipsis(2);
 }
@@ -118,10 +104,10 @@ withDefaults(
 
 .heritage-product-card__bottom {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: 12rpx;
-  margin-top: 16rpx;
+  margin-top: 10rpx;
 }
 
 .heritage-product-card__price-wrap {
@@ -130,31 +116,25 @@ withDefaults(
 }
 
 .heritage-product-card__price {
-  color: $heritage-red;
+  color: $heritage-action;
   font-family: $heritage-font-ui;
-  font-size: 36rpx;
-  font-weight: 800;
+  font-size: 30rpx;
+  font-weight: 600;
   line-height: 1.1;
 }
 
 .heritage-product-card__status {
-  margin-top: 4rpx;
   color: $heritage-text-muted;
   font-family: $heritage-font-ui;
-  font-size: 22rpx;
+  font-size: 24rpx;
   line-height: 1.2;
   @include heritage-ellipsis(1);
 }
 
-.heritage-product-card__action {
-  flex: 0 0 auto;
-  width: 56rpx;
-  height: 56rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 1rpx solid rgba(189, 51, 37, 0.2);
-  border-radius: 50%;
-  background: rgba(189, 51, 37, 0.08);
+/* #ifdef H5 */
+.heritage-product-card:focus-visible {
+  outline: 2px solid $heritage-action;
+  outline-offset: 2px;
 }
+/* #endif */
 </style>

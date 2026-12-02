@@ -394,10 +394,10 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   justify-content: center;
   padding: 0 $heritage-space-2;
   border: 1rpx solid rgba(95, 54, 38, 0.2);
-  border-radius: $heritage-radius-pill;
+  border-radius: $heritage-radius-control;
   color: $heritage-text;
   background: rgba(255, 248, 236, 0.62);
-  font-family: $heritage-font-display;
+  font-family: $heritage-font-ui;
   font-size: 26rpx;
   font-weight: 600;
   transition: background-color 120ms ease, color 120ms ease;
@@ -405,10 +405,9 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 }
 
 .filter-chip.is-active {
-  border-color: $heritage-red;
-  background: linear-gradient(180deg, #cf3c2f, #b02a1f);
-  color: $heritage-cream;
-  font-weight: 800;
+  border-color: $heritage-action-border;
+  background: $heritage-surface;
+  color: $heritage-action;
 }
 
 .filter-line:last-of-type {

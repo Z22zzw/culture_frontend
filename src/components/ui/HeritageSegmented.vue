@@ -16,9 +16,18 @@ const emit = defineEmits<{
 
 <template>
   <view class="heritage-segmented">
-    <view v-for="item in items" :key="item.key" :class="['heritage-segmented__item', active === item.key && 'is-active']" hover-class="is-pressed" :hover-stay-time="60" @tap="emit('change', item.key)">
-      {{ item.label }}
-    </view>
+    <button
+      v-for="item in items"
+      :key="item.key"
+      :class="['heritage-segmented__item', active === item.key && 'is-active']"
+      role="button"
+      tabindex="0"
+      :aria-pressed="active === item.key"
+      hover-class="is-pressed"
+      :hover-stay-time="60"
+      @tap="emit('change', item.key)"
+      @keydown.enter.space.prevent="emit('change', item.key)"
+    >{{ item.label }}</button>
   </view>
 </template>
 
@@ -26,42 +35,46 @@ const emit = defineEmits<{
 .heritage-segmented {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: 1fr;
-  gap: 16rpx;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 4rpx;
+  padding: 6rpx;
+  border: 1rpx solid $heritage-border;
+  border-radius: 20rpx;
+  background: $heritage-paper;
 }
 
 .heritage-segmented__item {
-  min-width: 0;
-  height: 80rpx;
-  padding: 0 12rpx;
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1rpx solid rgba(129, 80, 52, 0.16);
-  border-radius: 999rpx;
-  background: rgba(255, 248, 236, 0.66);
-  color: $heritage-text;
-  font-family: $heritage-font-display;
+  min-width: 0;
+  min-height: $heritage-tap-min;
+  margin: 0;
+  padding: 8rpx;
+  border: 0;
+  border-radius: $heritage-radius-control;
+  background: transparent;
+  color: $heritage-text-muted;
+  font-family: $heritage-font-ui;
   font-size: 28rpx;
   font-weight: 600;
-  box-shadow: 0 6rpx 14rpx rgba(73, 42, 27, 0.04);
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  overflow: hidden;
-  transition: background 160ms ease, color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, transform 120ms ease, opacity 120ms ease;
-  -webkit-tap-highlight-color: transparent;
+  line-height: 1.25;
 }
 
-.heritage-segmented__item.is-pressed {
-  opacity: 0.88;
-  transform: scale(0.98);
-}
+.heritage-segmented__item::after { border: 0; }
+
+.heritage-segmented__item.is-pressed { opacity: 0.76; }
 
 .heritage-segmented__item.is-active {
-  border-color: $heritage-red;
-  background: linear-gradient(180deg, #cf3c2f, #b02a1f);
-  color: $heritage-cream;
-  font-weight: 800;
-  box-shadow: 0 8rpx 18rpx rgba(114, 29, 19, 0.14);
+  background: $heritage-surface;
+  color: $heritage-action;
+  box-shadow: 0 2rpx 8rpx rgba(43, 42, 39, 0.1);
 }
+
+/* #ifdef H5 */
+.heritage-segmented__item:focus-visible {
+  outline: 2px solid $heritage-action;
+  outline-offset: -2px;
+}
+/* #endif */
 </style>
