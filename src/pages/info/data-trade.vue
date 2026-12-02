@@ -3,6 +3,7 @@ import { onShareAppMessage, onShareTimeline } from "@dcloudio/uni-app";
 import { APP_SHARE_TITLE, SHARE_COVER_IMAGE } from "@/utils/share";
 import { ref } from "vue";
 import { onShow } from "@dcloudio/uni-app";
+import HeritageButton from "@/components/ui/HeritageButton.vue";
 import HeritageShell from "@/components/ui/HeritageShell.vue";
 import type { AuthorizationConsultation, ResourceAccessRequest } from "@/types/domain";
 import { addMockDataConsultation, readMockDataConsultations, readMockResourceAccessRequests } from "@/utils/mockRuntime";
@@ -44,8 +45,8 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
         </view>
       </view>
       <view class="actions">
-        <button class="heritage-primary-button" @tap="openPage('/pages/building/detail?id=1&tab=archive')">查看数字档案</button>
-        <button class="heritage-secondary-button" @tap="consult">授权咨询</button>
+        <HeritageButton @click="openPage('/pages/building/detail?id=1&tab=archive')">查看数字档案</HeritageButton>
+        <HeritageButton variant="secondary" @click="consult">授权咨询</HeritageButton>
       </view>
     </view>
 
@@ -111,14 +112,14 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 }
 
 .kicker {
-  color: #bd3325;
+  color: $heritage-red;
   font-size: 24rpx;
   font-weight: 800;
 }
 
 .title {
   margin-top: 10rpx;
-  color: #5d160c;
+  color: $heritage-ink;
   font-size: 40rpx;
   font-weight: 800;
 }
@@ -143,7 +144,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 }
 
 .item-title {
-  color: #5d160c;
+  color: $heritage-ink;
   font-size: 28rpx;
   font-weight: 800;
 }
@@ -171,13 +172,13 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 }
 
 .record-title {
-  color: #5d160c;
+  color: $heritage-ink;
   font-size: 32rpx;
   font-weight: 800;
 }
 
 .record-count {
-  color: #7d6a5e;
+  color: $heritage-text-muted;
   font-size: 24rpx;
 }
 
@@ -204,7 +205,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
 .record-name {
   flex: 1;
-  color: #5d160c;
+  color: $heritage-ink;
   font-size: 27rpx;
   font-weight: 800;
   line-height: 1.35;
@@ -215,7 +216,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   padding: 4rpx 12rpx;
   border-radius: 999rpx;
   background: rgba(189, 51, 37, 0.12);
-  color: #bd3325;
+  color: $heritage-red;
   font-size: 22rpx;
   font-weight: 800;
 }
@@ -229,7 +230,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
 .record-time {
   margin-top: 12rpx;
-  color: #766a60;
+  color: $heritage-text-muted;
   font-size: 22rpx;
 }
 </style>

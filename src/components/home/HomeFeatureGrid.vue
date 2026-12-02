@@ -132,7 +132,7 @@ const openEntry = (entry: HomeEntry) => {
   grid-row: 2;
   align-self: start;
   margin-top: 10rpx;
-  color: #5d160c;
+  color: $heritage-ink;
   font-family: $heritage-font-ui;
   font-size: 31rpx;
   font-weight: 800;

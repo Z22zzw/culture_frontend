@@ -3,6 +3,7 @@ import { onShareAppMessage, onShareTimeline } from "@dcloudio/uni-app";
 import { APP_SHARE_TITLE, SHARE_COVER_IMAGE } from "@/utils/share";
 import { computed, ref } from "vue";
 import { onShow } from "@dcloudio/uni-app";
+import HeritageButton from "@/components/ui/HeritageButton.vue";
 import HeritageShell from "@/components/ui/HeritageShell.vue";
 import HeritageState from "@/components/ui/HeritageState.vue";
 import { orders } from "@/data/mock";
@@ -65,7 +66,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
           </view>
         </view>
       </view>
-      <button class="heritage-primary-button refresh" @tap="refresh">刷新服务状态</button>
+      <HeritageButton class="refresh" block @click="refresh">刷新服务状态</HeritageButton>
     </view>
 
     <view class="audit-card heritage-card">
@@ -117,14 +118,14 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 }
 
 .kicker {
-  color: #bd3325;
+  color: $heritage-red;
   font-size: 24rpx;
   font-weight: 800;
 }
 
 .title {
   margin-top: 10rpx;
-  color: #5d160c;
+  color: $heritage-ink;
   font-size: 40rpx;
   font-weight: 800;
 }
@@ -151,7 +152,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 }
 
 .metric-value {
-  color: #bd3325;
+  color: $heritage-red;
   font-size: 42rpx;
   font-weight: 800;
   line-height: 1;
@@ -159,7 +160,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
 .metric-label {
   margin-top: 8rpx;
-  color: #5d160c;
+  color: $heritage-ink;
   font-size: 22rpx;
   font-weight: 800;
 }
@@ -174,7 +175,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   display: flex;
   align-items: center;
   gap: 14rpx;
-  color: #5d160c;
+  color: $heritage-ink;
   font-size: 27rpx;
   font-weight: 800;
 }
@@ -185,19 +186,19 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   height: 38rpx;
   border-radius: 50%;
   background: rgba(189, 51, 37, 0.14);
-  color: #bd3325;
+  color: $heritage-red;
   text-align: center;
   line-height: 38rpx;
   font-size: 22rpx;
 }
 
 .item-icon.is-on {
-  background: #bd3325;
-  color: #fff8ef;
+  background: $heritage-red;
+  color: $heritage-cream;
 }
 
 .item-title {
-  color: #5d160c;
+  color: $heritage-ink;
   font-size: 27rpx;
 }
 
@@ -221,13 +222,13 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 }
 
 .audit-title {
-  color: #5d160c;
+  color: $heritage-ink;
   font-size: 32rpx;
   font-weight: 800;
 }
 
 .audit-count {
-  color: #7d6a5e;
+  color: $heritage-text-muted;
   font-size: 24rpx;
 }
 
@@ -251,8 +252,8 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   width: 62rpx;
   height: 62rpx;
   border-radius: 50%;
-  background: #fff8ef;
-  color: #bd3325;
+  background: $heritage-cream;
+  color: $heritage-red;
   text-align: center;
   font-size: 22rpx;
   font-weight: 800;
@@ -266,7 +267,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 .audit-name {
   flex: 1;
   min-width: 0;
-  color: #5d160c;
+  color: $heritage-ink;
   font-size: 27rpx;
   font-weight: 800;
   line-height: 1.3;
@@ -284,7 +285,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
 .audit-status.is-pending {
   background: rgba(189, 51, 37, 0.12);
-  color: #bd3325;
+  color: $heritage-red;
 }
 
 .audit-status.is-muted {
@@ -301,7 +302,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
 .audit-time {
   margin-top: 10rpx;
-  color: #766a60;
+  color: $heritage-text-muted;
   font-size: 21rpx;
 }
 </style>

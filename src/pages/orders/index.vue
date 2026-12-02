@@ -2,6 +2,7 @@
 import { onShareAppMessage, onShareTimeline } from "@dcloudio/uni-app";
 import { APP_SHARE_TITLE, SHARE_COVER_IMAGE } from "@/utils/share";
 import { onMounted, ref } from "vue";
+import HeritageButton from "@/components/ui/HeritageButton.vue";
 import HeritageSegmented from "@/components/ui/HeritageSegmented.vue";
 import HeritageShell from "@/components/ui/HeritageShell.vue";
 import HeritageState from "@/components/ui/HeritageState.vue";
@@ -32,10 +33,20 @@ const switchTab = async (key: string) => {
   await load();
 };
 
-const cancelOrder = async (id: number) => {
-  cancelMockOrder(id);
-  uni.showToast({ title: "已取消订单", icon: "none" });
-  await load();
+const cancelOrder = (id: number) => {
+  uni.showModal({
+    title: "取消订单",
+    content: "取消后需要重新登记，确定取消吗？",
+    confirmText: "取消订单",
+    cancelText: "再想想",
+    confirmColor: "#8f2b20",
+    success: async (res) => {
+      if (!res.confirm) return;
+      cancelMockOrder(id);
+      uni.showToast({ title: "已取消订单", icon: "none" });
+      await load();
+    },
+  });
 };
 
 onMounted(load);
@@ -72,8 +83,8 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
         <view class="order-bottom">
           <text class="amount">¥{{ item.amount }}</text>
           <view class="actions">
-            <button class="secondary" hover-class="is-pressed" :hover-stay-time="60" @tap="openPage(`/pages/mall/detail?id=${item.product.id}`)">查看商品</button>
-            <button v-if="item.status !== 'cancelled'" class="danger" hover-class="is-pressed" :hover-stay-time="60" @tap="cancelOrder(item.id)">取消</button>
+            <HeritageButton v-if="item.status !== 'cancelled'" variant="danger" size="md" @click="cancelOrder(item.id)">取消订单</HeritageButton>
+            <HeritageButton variant="secondary" size="md" @click="openPage(`/pages/mall/detail?id=${item.product.id}`)">查看商品</HeritageButton>
           </view>
         </view>
       </view>
@@ -83,7 +94,8 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
 <style scoped lang="scss">
 .summary {
-  padding: 24rpx 28rpx;
+  padding: $heritage-space-2;
+  border-radius: $heritage-radius-card;
 }
 
 .summary-title,
@@ -96,30 +108,31 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 }
 
 .summary-title {
-  color: #5d160c;
-  font-size: 32rpx;
+  color: $heritage-ink;
+  font-size: 30rpx;
   font-weight: 800;
 }
 
 .summary-body {
   margin-top: 10rpx;
-  color: #65574f;
-  font-size: 25rpx;
+  color: $heritage-text-muted;
+  font-size: 24rpx;
   line-height: 1.5;
 }
 
 .tabs {
-  margin-top: 20rpx;
+  margin-top: $heritage-space-2;
 }
 
 .order-list {
   display: grid;
-  gap: 18rpx;
-  margin-top: 20rpx;
+  gap: $heritage-space-2;
+  margin-top: $heritage-space-2;
 }
 
 .order-card {
-  padding: 22rpx;
+  padding: $heritage-space-2;
+  border-radius: $heritage-radius-card;
 }
 
 .order-head,
@@ -131,19 +144,19 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 }
 
 .order-no {
-  color: #7a6659;
-  font-size: 23rpx;
+  color: $heritage-text-muted;
+  font-size: 24rpx;
 }
 
 .status {
-  height: 38rpx;
+  min-height: 44rpx;
   padding: 0 16rpx;
   border-radius: 999rpx;
   background: rgba(189, 51, 37, 0.1);
-  color: #bd3325;
-  font-size: 22rpx;
+  color: $heritage-red;
+  font-size: 24rpx;
   font-weight: 800;
-  line-height: 38rpx;
+  line-height: 44rpx;
 }
 
 .status.is-cancelled {
@@ -161,12 +174,12 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 .product-image {
   width: 176rpx;
   height: 138rpx;
-  border-radius: 6rpx;
+  border-radius: $heritage-radius-control;
   background: #69170d;
 }
 
 .product-name {
-  color: #5d160c;
+  color: $heritage-ink;
   font-size: 30rpx;
   font-weight: 800;
   line-height: 1.28;
@@ -174,50 +187,25 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
 .product-meta {
   margin-top: 8rpx;
-  color: #6b5d54;
-  font-size: 23rpx;
+  color: $heritage-text-muted;
+  font-size: 24rpx;
   line-height: 1.35;
 }
 
 .order-bottom {
-  margin-top: 18rpx;
-  padding-top: 16rpx;
-  border-top: 1rpx solid rgba(95, 54, 38, 0.14);
+  margin-top: $heritage-space-2;
+  padding-top: $heritage-space-1;
+  border-top: 1rpx dashed $heritage-line;
 }
 
 .amount {
-  color: #bd3325;
+  color: $heritage-red;
   font-size: 34rpx;
   font-weight: 800;
 }
 
 .actions {
   display: flex;
-  gap: 12rpx;
-}
-
-.secondary,
-.danger {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  width: 118rpx;
-  height: 48rpx;
-  margin: 0;
-  @include heritage-pressable(0.96, 0.85);
-  border-radius: 999rpx;
-  font-size: 23rpx;
-  font-weight: 800;
-}
-
-.secondary {
-  border: 1rpx solid rgba(189, 51, 37, 0.32);
-  color: #bd3325;
-}
-
-.danger {
-  background: rgba(92, 82, 75, 0.1);
-  color: #6f625a;
+  gap: $heritage-space-1;
 }
 </style>

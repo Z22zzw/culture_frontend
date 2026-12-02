@@ -307,7 +307,7 @@ web-view {
   border: 1rpx solid rgba(119, 69, 41, 0.18);
   border-radius: 999rpx;
   background: rgba(255, 249, 239, 0.66);
-  color: #5d160c;
+  color: $heritage-ink;
   font-size: 24rpx;
   font-weight: 800;
   line-height: 58rpx;
@@ -331,7 +331,7 @@ web-view {
 }
 
 .title {
-  color: #5d160c;
+  color: $heritage-ink;
   font-size: 36rpx;
   font-weight: 800;
 }
@@ -354,7 +354,7 @@ web-view {
 .enter-panorama{width:100%;margin-top:20rpx;border-radius:12rpx;background:#6a1d13;color:#fff8e8;font-size:27rpx;font-weight:700}
 
 .list-title {
-  color: #5d160c;
+  color: $heritage-ink;
   font-size: 30rpx;
   font-weight: 800;
 }

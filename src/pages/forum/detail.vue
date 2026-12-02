@@ -230,7 +230,7 @@ const sendComment = async () => {
 }
 
 .name {
-  color: #5d160c;
+  color: $heritage-ink;
   font-family: $heritage-font-display;
   font-size: 28rpx;
   font-weight: 800;
@@ -250,7 +250,7 @@ const sendComment = async () => {
 .title {
   margin-top: 22rpx;
   text-wrap: pretty;
-  color: #5d160c;
+  color: $heritage-ink;
   font-family: $heritage-font-display;
   font-size: 36rpx;
   font-weight: 800;
@@ -293,7 +293,7 @@ const sendComment = async () => {
 }
 
 .location.is-muted {
-  color: #766a60;
+  color: $heritage-text-muted;
 }
 
 .actions {
@@ -306,7 +306,7 @@ const sendComment = async () => {
 }
 
 .actions .is-on {
-  color: #bd3325;
+  color: $heritage-red;
   font-weight: 800;
 }
 
@@ -315,7 +315,7 @@ const sendComment = async () => {
   align-items: center;
   justify-content: space-between;
   margin: 30rpx 2rpx 18rpx;
-  color: #5d160c;
+  color: $heritage-ink;
   font-family: $heritage-font-display;
   font-size: 26rpx;
   font-weight: 800;
@@ -330,12 +330,12 @@ const sendComment = async () => {
   border: 1rpx solid rgba(126, 79, 52, 0.18);
   border-radius: 999rpx;
   background: rgba(255, 250, 242, 0.76);
-  color: #5d160c;
+  color: $heritage-ink;
   font-size: 24rpx;
 }
 
 .reply-sort__arrow {
-  color: #bd3325;
+  color: $heritage-red;
   font-size: 28rpx;
   line-height: 1;
 }
@@ -350,7 +350,7 @@ const sendComment = async () => {
   display: flex;
   justify-content: flex-end;
   margin-top: 14rpx;
-  color: #bd3325;
+  color: $heritage-red;
   font-size: 24rpx;
   font-weight: 800;
 }
@@ -379,7 +379,7 @@ const sendComment = async () => {
 .child-reply {
   display: inline-block;
   margin-top: 8rpx;
-  color: #bd3325;
+  color: $heritage-red;
   font-size: 23rpx;
   font-weight: 800;
 }
@@ -388,7 +388,7 @@ const sendComment = async () => {
   margin-top: 22rpx;
   padding-top: 18rpx;
   border-top: 1rpx solid rgba(189, 51, 37, 0.42);
-  color: #5d160c;
+  color: $heritage-ink;
   text-align: center;
   font-size: 26rpx;
   font-weight: 800;
@@ -416,13 +416,13 @@ const sendComment = async () => {
   justify-content: space-between;
   min-height: 42rpx;
   padding: 0 8rpx 6rpx;
-  color: #5d160c;
+  color: $heritage-ink;
   font-size: 23rpx;
   font-weight: 800;
 }
 
 .reply-target__cancel {
-  color: #bd3325;
+  color: $heritage-red;
 }
 
 .comment-input,
@@ -434,7 +434,7 @@ const sendComment = async () => {
 .comment-input {
   padding: 0 26rpx;
   background: #efe5db;
-  color: #4a231a;
+  color: $heritage-text;
   font-family: $heritage-font-ui;
   font-size: 26rpx;
 }
@@ -451,8 +451,8 @@ const sendComment = async () => {
   justify-content: center;
   box-sizing: border-box;
   padding: 5rpx 0 0;
-  background: #bd3325;
-  color: #fff8ef;
+  background: $heritage-red;
+  color: $heritage-cream;
   font-size: 27rpx;
   font-weight: 700;
   line-height: 1;

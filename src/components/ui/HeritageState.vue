@@ -55,7 +55,7 @@ const emit = defineEmits<{
   border: 1rpx solid rgba(189, 51, 37, 0.18);
   border-radius: 50%;
   background: rgba(189, 51, 37, 0.08);
-  color: #bd3325;
+  color: $heritage-red;
   font-size: 30rpx;
   font-weight: 800;
 }
@@ -78,14 +78,14 @@ const emit = defineEmits<{
 }
 
 .heritage-state.is-error .heritage-state__mark {
-  color: #fff8ef;
-  background: #bd3325;
+  color: $heritage-cream;
+  background: $heritage-red;
 }
 
 .heritage-state__title {
   display: block;
   margin-top: 22rpx;
-  color: #5d160c;
+  color: $heritage-ink;
   font-family: $heritage-font-display;
   font-size: 32rpx;
   font-weight: 800;
@@ -108,8 +108,8 @@ const emit = defineEmits<{
   margin-top: 24rpx;
   padding: 0 28rpx;
   border-radius: 999rpx;
-  background: #bd3325;
-  color: #fff8ef;
+  background: $heritage-red;
+  color: $heritage-cream;
   font-family: $heritage-font-ui;
   font-size: 25rpx;
   font-weight: 800;

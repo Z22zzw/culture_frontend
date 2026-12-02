@@ -3,6 +3,8 @@ import { onShareAppMessage, onShareTimeline } from "@dcloudio/uni-app";
 import { APP_SHARE_TITLE, SHARE_COVER_IMAGE } from "@/utils/share";
 import { computed, onMounted, ref } from "vue";
 import { onLoad } from "@dcloudio/uni-app";
+import HeritageButton from "@/components/ui/HeritageButton.vue";
+import HeritageIcon from "@/components/ui/HeritageIcon.vue";
 import HeritageShell from "@/components/ui/HeritageShell.vue";
 import HeritageState from "@/components/ui/HeritageState.vue";
 import { cultureApi } from "@/api/culture";
@@ -148,7 +150,6 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
     <view class="detail heritage-card">
       <view class="title-row">
         <text class="title">{{ product?.name }}</text>
-        <button :class="['favorite', favorited && 'is-on']" @tap="toggleFavorite">{{ favorited ? '♥' : '♡' }}</button>
       </view>
       <view class="price-row">
         <text class="price">{{ product && product.price > 0 ? `¥${product.price}` : "商品展示" }}</text>
@@ -168,7 +169,11 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
       </view>
     </view>
     <view class="bottom-bar">
-      <button class="heritage-primary-button" @tap="submit">{{ product?.type === 'virtual' ? '登记数字商品' : '登记商品提醒' }}</button>
+      <view class="favorite-btn" role="button" :aria-label="favorited ? '取消收藏' : '收藏'" hover-class="is-pressed" :hover-stay-time="60" @tap="toggleFavorite">
+        <HeritageIcon :name="favorited ? 'heart-fill' : 'heart'" :size="44" />
+        <text class="favorite-btn__label">{{ favorited ? '已收藏' : '收藏' }}</text>
+      </view>
+      <HeritageButton class="bottom-bar__main" @click="submit">{{ product?.type === 'virtual' ? '登记数字商品' : '登记商品提醒' }}</HeritageButton>
     </view>
     <view class="bottom-spacer" />
     </template>
@@ -304,13 +309,13 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
 .thumb {
   width: 160rpx;
-  height: 96rpx;
-  border-radius: 6rpx;
+  height: 104rpx;
+  border-radius: $heritage-radius-control;
   background: #69170d;
 }
 
 .thumb.is-active {
-  box-shadow: inset 0 0 0 5rpx #bd3325, 0 6rpx 14rpx rgba(114, 29, 19, 0.2);
+  box-shadow: inset 0 0 0 5rpx $heritage-red, 0 6rpx 14rpx rgba(114, 29, 19, 0.2);
 }
 
 .detail {
@@ -333,20 +338,9 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
 .title {
   flex: 1;
-  color: #5d160c;
+  color: $heritage-ink;
   font-size: 38rpx;
   font-weight: 800;
-}
-
-.favorite {
-  width: 58rpx;
-  color: #4a231a;
-  font-size: 46rpx;
-  line-height: 1;
-}
-
-.favorite.is-on {
-  color: #bd3325;
 }
 
 .price-row {
@@ -357,7 +351,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 }
 
 .price {
-  color: #bd3325;
+  color: $heritage-red;
   font-size: 42rpx;
   font-weight: 800;
 }
@@ -378,32 +372,36 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 }
 
 .sku {
-  min-height: 42rpx;
-  padding: 4rpx 18rpx;
-  border: 1rpx solid rgba(126, 79, 52, 0.2);
-  border-radius: 999rpx;
-  color: #5d3a2b;
-  font-size: 22rpx;
-  line-height: 42rpx;
+  min-height: 64rpx;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 $heritage-space-2;
+  border: 1rpx solid rgba(126, 79, 52, 0.24);
+  border-radius: $heritage-radius-pill;
+  color: $heritage-text;
+  font-size: 26rpx;
 }
 
 .sku.is-active,
 .slot.is-active {
-  border-color: #bd3325;
+  border-color: $heritage-red;
   background: rgba(189, 51, 37, 0.1);
-  color: #bd3325;
+  color: $heritage-red;
 }
 
 .slot {
   width: 100%;
   display: flex;
   justify-content: space-between;
-  padding: 18rpx 20rpx;
+  min-height: 88rpx;
+  align-items: center;
+  box-sizing: border-box;
+  padding: 0 $heritage-space-2;
   border: 1rpx solid transparent;
-  border-radius: 8rpx;
+  border-radius: $heritage-radius-control;
   background: rgba(189, 51, 37, 0.08);
-  color: #5b5048;
-  font-size: 24rpx;
+  color: $heritage-text;
+  font-size: 26rpx;
 }
 
 .bottom-bar {
@@ -411,12 +409,43 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   left: 0;
   right: 0;
   bottom: 0;
-  padding: 20rpx 32rpx calc(20rpx + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: $heritage-space-2;
+  padding: $heritage-space-1 $heritage-space-3 calc(#{$heritage-space-1} + env(safe-area-inset-bottom));
   border-top: 1rpx solid rgba(95, 54, 38, 0.16);
   background: rgba(255, 250, 242, 0.96);
+  box-shadow: 0 -8rpx 24rpx rgba(72, 38, 24, 0.08);
+}
+
+.bottom-bar__main {
+  flex: 1;
+}
+
+.favorite-btn {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2rpx;
+  min-width: 96rpx;
+  min-height: $heritage-tap-min;
+  border-radius: $heritage-radius-control;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.favorite-btn.is-pressed {
+  background-color: rgba(189, 51, 37, 0.07);
+}
+
+.favorite-btn__label {
+  color: $heritage-text-muted;
+  font-size: 22rpx;
+  line-height: 1;
 }
 
 .bottom-spacer {
-  height: calc(132rpx + env(safe-area-inset-bottom));
+  height: calc(144rpx + env(safe-area-inset-bottom));
 }
 </style>

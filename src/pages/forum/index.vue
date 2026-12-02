@@ -166,7 +166,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   border: 1rpx solid rgba(95, 54, 38, 0.2);
   border-radius: 999rpx;
   background: rgba(255, 250, 242, 0.72);
-  color: #5d160c;
+  color: $heritage-ink;
   font-family: $heritage-font-display;
   font-size: 24rpx;
   font-weight: 800;
@@ -174,9 +174,9 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 }
 
 .topic-chip.is-active {
-  border-color: #bd3325;
-  background: #bd3325;
-  color: #fff8ef;
+  border-color: $heritage-red;
+  background: $heritage-red;
+  color: $heritage-cream;
 }
 
 .topic-chip::after {
@@ -204,7 +204,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 .list-end {
   display: block;
   padding: 4rpx 0 20rpx;
-  color: #766a60;
+  color: $heritage-text-muted;
   font-size: 23rpx;
   text-align: center;
 }
@@ -220,10 +220,10 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  border: 4rpx solid #fff8ef;
+  border: 4rpx solid $heritage-cream;
   border-radius: 50%;
-  background: #bd3325;
-  color: #fff8ef;
+  background: $heritage-red;
+  color: $heritage-cream;
   box-shadow: 0 10rpx 28rpx rgba(114, 29, 19, 0.22);
   font-family: $heritage-font-ui;
   font-size: 26rpx;

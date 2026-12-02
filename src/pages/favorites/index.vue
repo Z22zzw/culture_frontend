@@ -6,6 +6,7 @@ import { onShow } from "@dcloudio/uni-app";
 import HeritageBuildingCard from "@/components/ui/HeritageBuildingCard.vue";
 import HeritagePostCard from "@/components/ui/HeritagePostCard.vue";
 import HeritageProductCard from "@/components/ui/HeritageProductCard.vue";
+import HeritageButton from "@/components/ui/HeritageButton.vue";
 import HeritageSegmented from "@/components/ui/HeritageSegmented.vue";
 import HeritageShell from "@/components/ui/HeritageShell.vue";
 import HeritageState from "@/components/ui/HeritageState.vue";
@@ -53,34 +54,30 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
     <HeritageSegmented :items="tabs" :active="active" @change="active = $event as FavoriteTab" />
 
     <view class="toolbar">
-      <text>☆ 最近收藏</text>
-      <text class="list-icon">☷</text>
+      <text>共 <text class="toolbar__count">{{ active === 'building' ? favoriteBuildings.length : active === 'product' ? favoriteProducts.length : favoritePosts.length }}</text> 条收藏</text>
     </view>
 
     <view v-if="active === 'building'" class="favorite-list">
       <view v-for="item in favoriteBuildings" :key="item.id" class="favorite-item">
         <HeritageBuildingCard :item="item" compact />
-        <button class="remove" @tap.stop="removeFavorite('building', item.id)">取消收藏</button>
+        <view class="favorite-item__bar"><HeritageButton variant="text" size="sm" @click="removeFavorite('building', item.id)">取消收藏</HeritageButton></view>
       </view>
-      <text class="total">共 {{ favoriteBuildings.length }} 条收藏</text>
       <HeritageState v-if="!favoriteBuildings.length" type="empty" title="暂无建筑收藏" description="在建筑详情页点亮收藏后会出现在这里。" />
     </view>
 
     <view v-if="active === 'product'" class="product-list">
       <view v-for="item in favoriteProducts" :key="item.id" class="favorite-item">
         <HeritageProductCard :item="item" />
-        <button class="remove" @tap.stop="removeFavorite('product', item.id)">取消收藏</button>
+        <view class="favorite-item__bar"><HeritageButton variant="text" size="sm" @click="removeFavorite('product', item.id)">取消收藏</HeritageButton></view>
       </view>
-      <text class="total">共 {{ favoriteProducts.length }} 条收藏</text>
       <HeritageState v-if="!favoriteProducts.length" type="empty" title="暂无商品收藏" description="收藏文创商品或导览服务后会出现在这里。" />
     </view>
 
     <view v-if="active === 'post'" class="favorite-list">
       <view v-for="item in favoritePosts" :key="item.id" class="favorite-item">
         <HeritagePostCard :item="item" compact />
-        <button class="remove" @tap.stop="removeFavorite('post', item.id)">取消收藏</button>
+        <view class="favorite-item__bar"><HeritageButton variant="text" size="sm" @click="removeFavorite('post', item.id)">取消收藏</HeritageButton></view>
       </view>
-      <text class="total">共 {{ favoritePosts.length }} 条收藏</text>
       <HeritageState v-if="!favoritePosts.length" type="empty" title="暂无留言收藏" description="收藏社区内容后会出现在这里。" />
     </view>
   </HeritageShell>
@@ -91,20 +88,21 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin: 24rpx 10rpx 14rpx;
-  color: #7c695f;
+  margin: $heritage-space-2 8rpx $heritage-space-1;
+  color: $heritage-text-muted;
   font-size: 26rpx;
 }
 
-.list-icon {
-  color: #4a231a;
-  font-size: 42rpx;
+.toolbar__count {
+  color: $heritage-red;
+  font-size: 32rpx;
+  font-weight: 800;
 }
 
 .favorite-list,
 .product-list {
   display: grid;
-  gap: 18rpx;
+  gap: $heritage-space-2;
 }
 
 .favorite-item {
@@ -113,26 +111,8 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   gap: 12rpx;
 }
 
-.remove {
-  align-self: flex-end;
-  height: 46rpx;
-  padding: 0 26rpx;
-  border-radius: 999rpx;
-  background: rgba(189, 51, 37, 0.1);
-  color: #bd3325;
-  font-size: 22rpx;
-  font-weight: 800;
-  line-height: 46rpx;
-}
-
-.remove::after {
-  border: 0;
-}
-
-.total {
-  margin: 12rpx 0 0;
-  color: #4a231a;
-  text-align: center;
-  font-size: 26rpx;
+.favorite-item__bar {
+  display: flex;
+  justify-content: flex-end;
 }
 </style>

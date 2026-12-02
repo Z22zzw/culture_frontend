@@ -168,7 +168,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 }
 
 .section-title {
-  color: #5d160c;
+  color: $heritage-ink;
   font-family: $heritage-font-display;
   font-size: 32rpx;
   font-weight: 800;
@@ -176,7 +176,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
 .section-subtitle {
   margin-top: 2rpx;
-  color: #7c695f;
+  color: $heritage-text-muted;
   font-family: $heritage-font-ui;
   font-size: 22rpx;
 }

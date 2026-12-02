@@ -38,9 +38,9 @@ watch(() => props.src, () => { imageFailed.value = false; });
   border-radius: 50%;
   background:
     radial-gradient(circle at 35% 26%, rgba(255, 238, 197, 0.86), rgba(189, 51, 37, 0.18) 34%, transparent 35%),
-    linear-gradient(135deg, #bd3325 0%, #7d241b 58%, #4d1d16 100%);
+    linear-gradient(135deg, $heritage-red 0%, #7d241b 58%, #4d1d16 100%);
   box-shadow: 0 8rpx 18rpx rgba(73, 42, 27, 0.14);
-  color: #fff8ef;
+  color: $heritage-cream;
 }
 
 .heritage-avatar.is-mini {

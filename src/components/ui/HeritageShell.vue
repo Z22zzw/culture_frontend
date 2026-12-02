@@ -157,7 +157,7 @@ onMounted(readNavMetrics);
   min-height: 100vh;
   overflow-x: hidden;
   background-color: #ead9c5;
-  color: #4a231a;
+  color: $heritage-text;
   font-family: $heritage-font-ui;
 }
 
@@ -226,7 +226,7 @@ onMounted(readNavMetrics);
 
 .heritage-shell__title {
   display: block;
-  color: #5d160c;
+  color: $heritage-ink;
   font-family: $heritage-font-display;
   font-size: 64rpx;
   font-weight: 700;

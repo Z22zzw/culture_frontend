@@ -7,7 +7,7 @@ withDefaults(
     title: string;
     desc?: string;
     value?: string;
-    icon?: "order" | "star" | "message" | "edit" | "doc" | "shield" | "logout" | "user";
+    icon?: "order" | "star" | "message" | "edit" | "doc" | "shield" | "logout" | "user" | "calendar" | "cart" | "heart" | "image" | "share";
     badge?: number;
     arrow?: boolean;
   }>(),

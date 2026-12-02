@@ -40,7 +40,7 @@ const emit = defineEmits<{
   border: 1rpx solid rgba(129, 80, 52, 0.16);
   border-radius: 999rpx;
   background: rgba(255, 248, 236, 0.66);
-  color: #4a231a;
+  color: $heritage-text;
   font-family: $heritage-font-display;
   font-size: 28rpx;
   font-weight: 600;
@@ -58,9 +58,9 @@ const emit = defineEmits<{
 }
 
 .heritage-segmented__item.is-active {
-  border-color: #bd3325;
+  border-color: $heritage-red;
   background: #c83228;
-  color: #fff8ef;
+  color: $heritage-cream;
   box-shadow: 0 8rpx 18rpx rgba(114, 29, 19, 0.14);
 }
 </style>

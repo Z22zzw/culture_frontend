@@ -3,6 +3,7 @@ import { onShareAppMessage, onShareTimeline } from "@dcloudio/uni-app";
 import { APP_SHARE_TITLE, SHARE_COVER_IMAGE } from "@/utils/share";
 import { computed, ref } from "vue";
 import { onLoad } from "@dcloudio/uni-app";
+import HeritageButton from "@/components/ui/HeritageButton.vue";
 import HeritageShell from "@/components/ui/HeritageShell.vue";
 import { useAppStore } from "@/stores/app";
 import { openPage } from "@/utils/navigation";
@@ -102,8 +103,8 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
       </view>
 
       <view class="document-actions">
-        <button class="document-link" @tap.stop="activeDocument = 'service'">查看用户服务协议</button>
-        <button class="document-link" @tap.stop="activeDocument = 'privacy'">查看隐私政策</button>
+        <HeritageButton variant="secondary" size="md" class="document-link" @click="activeDocument = 'service'">用户服务协议</HeritageButton>
+        <HeritageButton variant="secondary" size="md" class="document-link" @click="activeDocument = 'privacy'">隐私政策</HeritageButton>
       </view>
 
       <view v-if="activeDocument" class="document-card">
@@ -115,18 +116,20 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
           </view>
         </template>
         <text v-else class="document-card__content">暂未加载文档内容，请稍后重试。</text>
-        <text class="document-card__close" @tap="activeDocument = ''">收起</text>
+        <view class="document-card__close" role="button" hover-class="is-pressed" :hover-stay-time="60" @tap="activeDocument = ''">收起</view>
       </view>
 
-      <view class="check-row" @tap="agreed = !agreed">
-        <text :class="['radio', agreed && 'is-on']">{{ agreed ? '●' : '○' }}</text>
-        <text>我已阅读并同意</text>
-        <text class="link">《用户协议》</text>
-        <text class="link">《隐私政策》</text>
+      <view class="check-row">
+        <view class="check-row__toggle" role="checkbox" :aria-checked="agreed" hover-class="is-pressed" :hover-stay-time="60" @tap="agreed = !agreed">
+          <view :class="['radio', agreed && 'is-on']"><text v-if="agreed" class="radio__tick">✓</text></view>
+          <text>我已阅读并同意</text>
+        </view>
+        <text class="link" @tap.stop="activeDocument = 'service'">《用户协议》</text>
+        <text class="link" @tap.stop="activeDocument = 'privacy'">《隐私政策》</text>
       </view>
       <view class="actions">
-        <button class="heritage-secondary-button" @tap="reject">拒绝</button>
-        <button :class="[agreed ? 'heritage-primary-button' : 'heritage-ghost-button']" @tap="accept">同意并进入</button>
+        <HeritageButton variant="secondary" @click="reject">拒绝</HeritageButton>
+        <HeritageButton :class="!agreed && 'is-waiting'" @click="accept">同意并进入</HeritageButton>
       </view>
     </view>
   </HeritageShell>
@@ -153,14 +156,14 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 .seal {
   width: 58rpx;
   margin: 0 auto 18rpx;
-  color: #bd3325;
+  color: $heritage-red;
   text-align: center;
   font-size: 24rpx;
   font-weight: 800;
 }
 
 .title {
-  color: #5d160c;
+  color: $heritage-ink;
   text-align: center;
   font-family: $heritage-font-display;
   font-size: 50rpx;
@@ -173,7 +176,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   margin: 16rpx auto 0;
   border: 1rpx solid rgba(95, 54, 38, 0.18);
   border-radius: 999rpx;
-  color: #7c695f;
+  color: $heritage-text-muted;
   text-align: center;
   font-size: 22rpx;
 }
@@ -214,7 +217,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 }
 
 .section-title {
-  color: #5d160c;
+  color: $heritage-ink;
   font-family: $heritage-font-display;
   font-size: 28rpx;
   font-weight: 800;
@@ -235,8 +238,8 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   flex-wrap: wrap;
   gap: 8rpx;
   margin-top: 26rpx;
-  color: #4e4038;
-  font-size: 25rpx;
+  color: $heritage-text;
+  font-size: 26rpx;
 }
 
 .document-actions {
@@ -247,13 +250,6 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
 .document-link {
   flex: 1;
-  padding: 14rpx 10rpx;
-  border: 1rpx solid rgba(189, 51, 37, 0.26);
-  border-radius: 8rpx;
-  color: #bd3325;
-  background: rgba(255, 247, 235, 0.62);
-  font-size: 24rpx;
-  font-weight: 800;
 }
 
 .document-card {
@@ -271,7 +267,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 }
 
 .document-card__title {
-  color: #5d160c;
+  color: $heritage-ink;
   font-size: 29rpx;
   font-weight: 800;
 }
@@ -284,7 +280,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 .document-heading {
   display: block;
   margin-top: 14rpx;
-  color: #5d160c;
+  color: $heritage-ink;
   font-size: 27rpx;
   font-weight: 800;
 }
@@ -298,30 +294,71 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 }
 
 .document-card__close {
-  margin-top: 16rpx;
-  color: #bd3325;
-  font-size: 24rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 72rpx;
+  margin-top: $heritage-space-1;
+  color: $heritage-red;
+  font-size: 26rpx;
   font-weight: 800;
+}
+
+.document-card__close.is-pressed {
+  opacity: 0.6;
+}
+
+.check-row__toggle {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  min-height: $heritage-tap-min;
+  padding-right: 8rpx;
+  border-radius: $heritage-radius-control;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.check-row__toggle.is-pressed {
+  background-color: rgba(189, 51, 37, 0.07);
 }
 
 .radio {
-  color: #766a60;
-  font-size: 36rpx;
+  width: 40rpx;
+  height: 40rpx;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2rpx solid $heritage-text-muted;
+  border-radius: 50%;
 }
 
 .radio.is-on {
-  color: #bd3325;
+  border-color: $heritage-red;
+  background: $heritage-red;
+}
+
+.radio__tick {
+  color: $heritage-cream;
+  font-size: 26rpx;
+  font-weight: 800;
+  line-height: 1;
 }
 
 .link {
-  color: #bd3325;
+  padding: 20rpx 0;
+  color: $heritage-red;
   font-weight: 800;
+}
+
+.is-waiting {
+  opacity: 0.6;
 }
 
 .actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 20rpx;
-  margin-top: 24rpx;
+  gap: $heritage-space-2;
+  margin-top: $heritage-space-2;
 }
 </style>

@@ -72,7 +72,7 @@ withDefaults(
 
 .heritage-product-card__status {
   min-width: 0;
-  color: #7d6a5e;
+  color: $heritage-text-muted;
   font-family: $heritage-font-ui;
   font-size: 22rpx;
   line-height: 1.2;
@@ -89,7 +89,7 @@ withDefaults(
 .heritage-product-card__name {
   min-height: 72rpx;
   margin-top: 14rpx;
-  color: #5d160c;
+  color: $heritage-ink;
   font-family: $heritage-font-ui;
   font-size: 28rpx;
   font-weight: 800;
@@ -111,7 +111,7 @@ withDefaults(
 }
 
 .heritage-product-card__price {
-  color: #bd3325;
+  color: $heritage-red;
   font-family: $heritage-font-ui;
   font-size: 34rpx;
   font-weight: 800;
@@ -122,7 +122,7 @@ withDefaults(
   height: 38rpx;
   border-radius: 999rpx;
   background: rgba(189, 51, 37, 0.1);
-  color: #bd3325;
+  color: $heritage-red;
   text-align: center;
   font-family: $heritage-font-ui;
   font-size: 22rpx;

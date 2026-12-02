@@ -78,7 +78,7 @@ withDefaults(
 }
 
 .heritage-post-card__name {
-  color: #5d160c;
+  color: $heritage-ink;
   font-size: 28rpx;
   font-weight: 700;
   @include heritage-ellipsis(1);
@@ -101,7 +101,7 @@ withDefaults(
 
 .heritage-post-card__title {
   margin-top: 20rpx;
-  color: #5d160c;
+  color: $heritage-ink;
   font-family: $heritage-font-ui;
   font-size: 34rpx;
   font-weight: 800;

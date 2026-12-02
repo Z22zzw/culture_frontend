@@ -3,6 +3,8 @@ import { onShareAppMessage, onShareTimeline } from "@dcloudio/uni-app";
 import { APP_SHARE_TITLE, SHARE_COVER_IMAGE } from "@/utils/share";
 import { computed, ref } from "vue";
 import { onLoad, onShow } from "@dcloudio/uni-app";
+import HeritageButton from "@/components/ui/HeritageButton.vue";
+import HeritageIcon from "@/components/ui/HeritageIcon.vue";
 import HeritageShell from "@/components/ui/HeritageShell.vue";
 import HeritageState from "@/components/ui/HeritageState.vue";
 import { useAppStore } from "@/stores/app";
@@ -93,11 +95,11 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
       <view class="upload-grid">
         <view v-for="(image, index) in images" :key="`${image}-${index}`" class="upload-thumb">
           <image :src="image" mode="aspectFill" />
-          <text @tap.stop="removeImage(index)">×</text>
+          <view class="upload-thumb__remove" role="button" aria-label="删除图片" @tap.stop="removeImage(index)"><HeritageIcon name="close" :size="28" /></view>
         </view>
-        <view class="upload" hover-class="is-pressed" :hover-stay-time="60" @tap="addImage"><text class="upload__plus">＋</text><text>添加示意图</text></view>
+        <view class="upload" role="button" hover-class="is-pressed" :hover-stay-time="60" @tap="addImage"><HeritageIcon name="image" :size="44" /><text>添加示意图</text></view>
       </view>
-      <button class="heritage-primary-button submit" :disabled="submitting" @tap="submit">{{ submitting ? "正在提交…" : "提交" }}</button>
+      <HeritageButton class="submit" block :loading="submitting" @click="submit">{{ submitting ? "正在提交…" : "提交反馈" }}</HeritageButton>
     </view>
 
     <view class="records heritage-card">
@@ -127,7 +129,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 .form,
 .records {
   position: relative;
-  padding: 28rpx;
+  padding: $heritage-space-2;
 }
 
 .records {
@@ -139,7 +141,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   flex-direction: column;
   gap: 8rpx;
   margin-bottom: 20rpx;
-  color: #7c695f;
+  color: $heritage-text-muted;
   font-size: 24rpx;
   line-height: 1.5;
 }
@@ -156,19 +158,21 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 }
 
 .category-chip {
-  height: 48rpx;
-  padding: 0 18rpx;
+  min-height: 64rpx;
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  padding: 0 $heritage-space-2;
   border: 1rpx solid rgba(95, 54, 38, 0.22);
   border-radius: 999rpx;
-  color: #5d160c;
-  font-size: 24rpx;
-  line-height: 48rpx;
+  color: $heritage-ink;
+  font-size: 26rpx;
 }
 
 .category-chip.is-active {
-  border-color: #bd3325;
+  border-color: $heritage-red;
   background: rgba(189, 51, 37, 0.1);
-  color: #bd3325;
+  color: $heritage-red;
   font-weight: 800;
 }
 
@@ -179,7 +183,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   border: 1rpx solid rgba(95, 54, 38, 0.18);
   border-radius: 8rpx;
   background: rgba(255, 250, 242, 0.48);
-  color: #4a231a;
+  color: $heritage-text;
   font-family: $heritage-font-ui;
   font-size: 28rpx;
   line-height: 1.6;
@@ -188,9 +192,9 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 .count {
   display: block;
   margin-top: 8rpx;
-  color: #766a60;
+  color: $heritage-text-muted;
   text-align: right;
-  font-size: 22rpx;
+  font-size: 24rpx;
 }
 
 .upload-grid {
@@ -212,14 +216,9 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   @include heritage-pressable(0.97, 0.9);
   border: 1rpx dashed rgba(95, 54, 38, 0.24);
   border-radius: 8rpx;
-  color: #7c695f;
+  color: $heritage-text-muted;
   text-align: center;
-  font-size: 22rpx;
-}
-
-.upload__plus {
-  font-size: 40rpx;
-  line-height: 1;
+  font-size: 24rpx;
 }
 
 .upload-thumb {
@@ -235,21 +234,25 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   height: 100%;
 }
 
-.upload-thumb text {
+.upload-thumb__remove {
   position: absolute;
-  right: 8rpx;
-  top: 8rpx;
-  width: 32rpx;
-  height: 32rpx;
-  border-radius: 50%;
-  background: #fff8ef;
-  color: #4a231a;
-  text-align: center;
-  font-size: 24rpx;
-  line-height: 32rpx;
+  top: 0;
+  right: 0;
+  width: 72rpx;
+  height: 72rpx;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding: 8rpx;
+  box-sizing: border-box;
+}
+
+.upload-thumb__remove ::after {
+  display: none;
 }
 
 .submit {
+  margin-top: $heritage-space-2;
   margin-top: 28rpx;
 }
 
@@ -263,13 +266,13 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 }
 
 .records-title {
-  color: #5d160c;
+  color: $heritage-ink;
   font-size: 32rpx;
   font-weight: 800;
 }
 
 .records-count {
-  color: #7d6a5e;
+  color: $heritage-text-muted;
   font-size: 24rpx;
 }
 
@@ -296,7 +299,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 }
 
 .record-category {
-  color: #5d160c;
+  color: $heritage-ink;
   font-size: 28rpx;
   font-weight: 800;
 }
@@ -305,8 +308,8 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   padding: 4rpx 12rpx;
   border-radius: 999rpx;
   background: rgba(189, 51, 37, 0.12);
-  color: #bd3325;
-  font-size: 22rpx;
+  color: $heritage-red;
+  font-size: 24rpx;
   font-weight: 800;
 }
 
@@ -320,7 +323,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
 .record-meta {
   margin-top: 12rpx;
-  color: #766a60;
-  font-size: 22rpx;
+  color: $heritage-text-muted;
+  font-size: 24rpx;
 }
 </style>

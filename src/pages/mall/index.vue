@@ -132,16 +132,16 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   border: 1rpx solid rgba(95, 54, 38, 0.2);
   border-radius: 999rpx;
   background: rgba(255, 250, 242, 0.72);
-  color: #5d160c;
+  color: $heritage-ink;
   font-size: 23rpx;
   font-weight: 800;
   line-height: 52rpx;
 }
 
 .sort-chip.is-active {
-  border-color: #bd3325;
+  border-color: $heritage-red;
   background: rgba(189, 51, 37, 0.1);
-  color: #bd3325;
+  color: $heritage-red;
 }
 
 .sort-chip::after {

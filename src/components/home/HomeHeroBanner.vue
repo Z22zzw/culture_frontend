@@ -107,7 +107,7 @@ const handleChange = (event: { detail?: { current?: number } }) => {
   left: 32rpx;
   right: 32rpx;
   bottom: 30rpx;
-  color: #fff8ef;
+  color: $heritage-cream;
 }
 
 .home-hero-banner__kicker,
@@ -138,7 +138,7 @@ const handleChange = (event: { detail?: { current?: number } }) => {
   height: 50rpx;
   margin-top: 18rpx;
   border-radius: 999rpx;
-  background: #bd3325;
+  background: $heritage-red;
   text-align: center;
   font-family: $heritage-font-ui;
   font-size: 24rpx;
@@ -166,7 +166,7 @@ const handleChange = (event: { detail?: { current?: number } }) => {
 
 .home-hero-banner__dot.is-active {
   width: 30rpx;
-  background: #fff8ef;
+  background: $heritage-cream;
 }
 
 /* #ifdef H5 */
