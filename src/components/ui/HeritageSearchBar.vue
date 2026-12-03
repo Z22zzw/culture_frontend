@@ -94,13 +94,13 @@ const updateValue = (event: InputEvent) => {
   margin: 0;
   padding: 0 $heritage-space-2;
   border-radius: $heritage-radius-pill;
-  background: linear-gradient(180deg, #c9622f, #a94a22);
+  background: linear-gradient(180deg, #cf3c2f 0%, #a82419 100%);
   color: $heritage-cream;
   font-family: $heritage-font-ui;
   font-size: 28rpx;
   font-weight: 700;
   line-height: 1;
-  box-shadow: 0 8rpx 18rpx rgba(131, 54, 27, 0.12);
+  box-shadow: $heritage-shadow-primary;
   @include heritage-pressable(0.97, 0.9);
 }
 </style>

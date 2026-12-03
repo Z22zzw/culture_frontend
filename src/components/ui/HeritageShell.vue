@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import HeritageIcon from "@/components/ui/HeritageIcon.vue";
 import { computed, getCurrentInstance, onMounted, ref } from "vue";
 import HeritageTabBar from "@/components/ui/HeritageTabBar.vue";
 import { goBackOrHome, type MainTabKey } from "@/utils/navigation";
@@ -133,7 +134,7 @@ onMounted(readNavMetrics);
     <view class="heritage-shell__tone" />
     <view class="heritage-shell__hero">
       <button v-if="showBack" :class="['heritage-shell__back', fixedBack && 'is-fixed']" hover-class="is-pressed" :hover-stay-time="60" @tap.stop="handleBack">
-        <text class="heritage-shell__back-icon">‹</text>
+        <HeritageIcon class="heritage-shell__back-icon" name="back" :size="32" />
         <text class="heritage-shell__back-text">返回</text>
       </button>
       <view class="heritage-shell__heading">
@@ -270,20 +271,12 @@ onMounted(readNavMetrics);
   pointer-events: auto;
   touch-action: manipulation;
   @include heritage-pressable(0.96, 0.85);
-  @include heritage-hit-slop(10rpx, 8rpx);
+  @include heritage-hit-slop(16rpx, 12rpx);
 }
 
 .heritage-shell__back.is-fixed {
   position: fixed;
   top: var(--shell-back-top, 44px);
-}
-
-.heritage-shell__back-icon {
-  position: relative;
-  top: -1rpx;
-  font-size: 44rpx;
-  font-weight: 800;
-  line-height: 1;
 }
 
 .heritage-shell__back-text {

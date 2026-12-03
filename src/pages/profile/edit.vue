@@ -243,13 +243,8 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
         <text class="row-label">手机号</text>
         <text class="row-value">{{ phoneAuthorized ? phone : '未授权' }}</text>
         <text :class="['heritage-tag', phoneAuthorized && 'auth-tag']">{{ phoneTagText }}</text>
-        <text v-if="isMiniProgram" class="arrow">›</text>
+        <HeritageIcon v-if="isMiniProgram" name="chevron" :size="28" />
       </button>
-      <view class="form-row">
-        <HeritageIcon name="shield" :size="40" />
-        <text class="row-label">账号状态</text>
-        <text class="row-value">正常</text>
-      </view>
       <view class="form-row">
         <HeritageIcon name="key" :size="40" />
         <text class="row-label">登录方式</text>

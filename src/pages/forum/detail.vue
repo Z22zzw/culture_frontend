@@ -144,7 +144,6 @@ const sendComment = async () => {
           <text class="name">{{ post?.user.nickname }}</text>
           <text class="time">{{ formatDateTime(post?.createdAt) }}</text>
         </view>
-        <text class="heritage-tag topic">探访分享</text>
       </view>
       <text class="title">{{ post?.title }}</text>
       <text class="content">{{ post?.content }}</text>
@@ -175,7 +174,7 @@ const sendComment = async () => {
       <picker mode="selector" :range="replySortOptions" range-key="label" :value="replySortIndex" @change="changeReplySort">
         <view class="reply-sort">
           <text>{{ replySortLabel }}</text>
-          <text class="reply-sort__arrow">⌄</text>
+          <HeritageIcon class="reply-sort__arrow" name="chevron-down" :size="28" />
         </view>
       </picker>
     </view>
@@ -201,9 +200,7 @@ const sendComment = async () => {
             <HeritageButton class="child-reply" variant="text" size="sm" @click="startReply(child, reply)">回复</HeritageButton>
           </view>
         </view>
-        <view v-if="reply.childrenCount > (reply.previewChildren?.length || 0)" class="reply-more" hover-class="is-pressed" :hover-stay-time="60">
-          查看更多回复（{{ reply.childrenCount - (reply.previewChildren?.length || 0) }}）
-        </view>
+        <text v-if="reply.childrenCount > (reply.previewChildren?.length || 0)" class="reply-more">另有 {{ reply.childrenCount - (reply.previewChildren?.length || 0) }} 条回复</text>
       </view>
     </view>
 
@@ -410,16 +407,13 @@ const sendComment = async () => {
 
 
 .reply-more {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 88rpx;
+  display: block;
   margin-top: $heritage-space-1;
+  padding-top: $heritage-space-1;
   border-top: 1rpx dashed $heritage-line;
-  color: $heritage-ink;
+  color: $heritage-text-muted;
+  font-size: 24rpx;
   text-align: center;
-  font-size: 26rpx;
-  font-weight: 800;
 }
 
 .comment-bar {

@@ -32,7 +32,7 @@ const emit = defineEmits<{
 
 .heritage-segmented__item {
   min-width: 0;
-  height: 80rpx;
+  height: 88rpx;
   padding: 0 12rpx;
   display: flex;
   align-items: center;

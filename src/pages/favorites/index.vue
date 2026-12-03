@@ -42,7 +42,20 @@ const loadFavorites = async () => {
 
 onShow(loadFavorites);
 
-const removeFavorite = async (type: FavoriteTab, id: number) => {
+const removeFavorite = (type: FavoriteTab, id: number) => {
+  uni.showModal({
+    title: "取消收藏",
+    content: "取消后可以在原页面重新收藏，确定取消吗？",
+    confirmText: "取消收藏",
+    cancelText: "保留",
+    confirmColor: "#8f2b20",
+    success: (res) => {
+      if (res.confirm) void doRemoveFavorite(type, id);
+    },
+  });
+};
+
+const doRemoveFavorite = async (type: FavoriteTab, id: number) => {
   try { await cultureApi.removeFavorite(type, id); await loadFavorites(); uni.showToast({ title: "已取消收藏", icon: "none" }); } catch (error) { uni.showToast({ title: error instanceof Error ? error.message : "操作失败", icon: "none" }); }
 };
 onShareAppMessage(() => ({ title: APP_SHARE_TITLE, path: "/pages/home/index", imageUrl: SHARE_COVER_IMAGE }));

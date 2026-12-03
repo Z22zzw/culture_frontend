@@ -17,8 +17,8 @@ const list = ref<OrderItem[]>([]);
 const loading = ref(false);
 const tabs = [
   { key: "all", label: "全部" },
-  { key: "reserved", label: "提醒" },
-  { key: "pending", label: "预约" },
+  { key: "reserved", label: "商品提醒" },
+  { key: "pending", label: "数字商品" },
   { key: "cancelled", label: "已取消" },
 ];
 

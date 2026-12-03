@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from "vue";
 import { onLoad, onShareAppMessage, onShareTimeline } from "@dcloudio/uni-app";
 import HeritageButton from "@/components/ui/HeritageButton.vue";
 import HeritageSegmented from "@/components/ui/HeritageSegmented.vue";
+import HeritageIcon from "@/components/ui/HeritageIcon.vue";
 import HeritageShell from "@/components/ui/HeritageShell.vue";
 import HeritageState from "@/components/ui/HeritageState.vue";
 import { cultureApi } from "@/api/culture";
@@ -245,7 +246,7 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
           <button v-else class="carousel-video__cover" @tap="openVideo(mediaItem.item)">
             <image :src="mediaItem.item.thumbnail || mediaItem.item.url" mode="aspectFill" class="carousel-video__image" />
             <view class="carousel-video__shade" />
-            <view class="carousel-video__play">▶</view>
+            <view class="carousel-video__play"><HeritageIcon name="play" :size="44" /></view>
           </button>
           <button v-if="playingVideoID === mediaItem.item.id" class="carousel-video__fullscreen" @tap="requestVideoFullscreen">全屏播放</button>
         </view>
@@ -255,7 +256,7 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
       <view class="media-strip__track">
         <button v-for="(mediaItem, index) in carouselMedia" :key="`strip-${index}`" :class="['media-strip__item', activeImageIndex === index && 'is-active']" @tap.stop="setActiveImage(index)">
           <image :src="mediaItem.kind === 'image' ? mediaItem.url : (mediaItem.item.thumbnail || mediaItem.item.url)" mode="aspectFill" class="media-strip__image" />
-          <text v-if="mediaItem.kind === 'video'" class="media-strip__play">▶</text>
+          <view v-if="mediaItem.kind === 'video'" class="media-strip__play"><HeritageIcon name="play" :size="28" /></view>
         </button>
       </view>
     </scroll-view>
@@ -366,7 +367,7 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
           </movable-view>
         </movable-area>
       </view>
-      <view class="image-preview-modal__close" role="button" aria-label="关闭图片预览" @tap.stop="closeImagePreview" @click.stop="closeImagePreview">×</view>
+      <view class="image-preview-modal__close" role="button" aria-label="关闭图片预览" @tap.stop="closeImagePreview" @click.stop="closeImagePreview"><HeritageIcon name="close-white" :size="36" /></view>
       <text class="image-preview-modal__count">{{ previewImageIndex + 1 }} / {{ galleryImages.length }}</text>
     </view>
     </template>
@@ -651,7 +652,7 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
   border-radius: $heritage-radius-pill;
   background: rgba(255, 248, 236, 0.8);
   color: $heritage-text-muted;
-  font-size: 22rpx;
+  font-size: 24rpx;
   font-weight: 700;
 }
 
@@ -725,7 +726,7 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
   border-radius: $heritage-radius-pill;
   background: $heritage-gold-soft;
   color: #7a5c32;
-  font-size: 22rpx;
+  font-size: 24rpx;
   font-weight: 700;
 }
 
@@ -767,7 +768,7 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
   border-radius: $heritage-radius-control;
   background: $heritage-teal-soft;
   color: $heritage-teal;
-  font-size: 22rpx;
+  font-size: 24rpx;
   font-weight: 800;
 }
 
@@ -803,7 +804,7 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
   flex: none;
   padding: 4rpx 14rpx;
   border-radius: 999rpx;
-  font-size: 22rpx;
+  font-size: 24rpx;
   font-weight: 800;
   line-height: 1.3;
 }
@@ -839,7 +840,7 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
   border-radius: 999rpx;
   background: rgba(110, 70, 45, 0.08);
   color: #6a4a38;
-  font-size: 22rpx;
+  font-size: 24rpx;
   font-weight: 700;
 }
 

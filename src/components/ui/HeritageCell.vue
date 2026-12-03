@@ -92,7 +92,7 @@ const emit = defineEmits<{ click: [] }>();
   border-radius: 18rpx;
   background: $heritage-red;
   color: $heritage-cream;
-  font-size: 22rpx;
+  font-size: 24rpx;
   font-weight: 800;
   line-height: 36rpx;
   text-align: center;

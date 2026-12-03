@@ -5,6 +5,7 @@ import { computed } from "vue";
 import { onMounted, ref } from "vue";
 import { onPullDownRefresh } from "@dcloudio/uni-app";
 import HeritageButton from "@/components/ui/HeritageButton.vue";
+import HeritageChip from "@/components/ui/HeritageChip.vue";
 import HeritageIcon from "@/components/ui/HeritageIcon.vue";
 import HeritagePostCard from "@/components/ui/HeritagePostCard.vue";
 import HeritageSearchBar from "@/components/ui/HeritageSearchBar.vue";
@@ -108,15 +109,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
       <HeritageSearchBar v-model="keyword" placeholder="搜索帖子、建筑或话题" :button-text="topicButtonText" @search="load" @action="topicOpen = !topicOpen" />
       <scroll-view v-if="topicOpen" class="topic-scroll" scroll-x :show-scrollbar="false">
         <view class="topic-track">
-          <view
-            v-for="item in topics"
-            :key="item.key"
-            :class="['topic-chip', topic === item.key && 'is-active']"
-            role="button"
-            @tap="switchTopic(item.key)"
-          >
-            {{ item.label }}
-          </view>
+          <HeritageChip v-for="item in topics" :key="item.key" :active="topic === item.key" @click="switchTopic(item.key)">{{ item.label }}</HeritageChip>
         </view>
       </scroll-view>
       <HeritageSegmented :items="tabs" :active="sort" @change="switchSort" />
@@ -157,30 +150,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   padding: 0 6rpx 4rpx;
 }
 
-.topic-chip {
-  min-height: 64rpx;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0 $heritage-space-2;
-  border: 1rpx solid rgba(95, 54, 38, 0.2);
-  border-radius: 999rpx;
-  background: rgba(255, 250, 242, 0.72);
-  color: $heritage-ink;
-  font-family: $heritage-font-display;
-  font-size: 26rpx;
-  font-weight: 800;
-  line-height: 1;
-  white-space: nowrap;
-}
 
-.topic-chip.is-active {
-  border-color: $heritage-red;
-  background: $heritage-red;
-  color: $heritage-cream;
-}
 
 .post-list {
   display: grid;

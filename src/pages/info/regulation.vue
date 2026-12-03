@@ -4,6 +4,7 @@ import { APP_SHARE_TITLE, SHARE_COVER_IMAGE } from "@/utils/share";
 import { computed, ref } from "vue";
 import { onShow } from "@dcloudio/uni-app";
 import HeritageButton from "@/components/ui/HeritageButton.vue";
+import HeritageIcon from "@/components/ui/HeritageIcon.vue";
 import HeritageShell from "@/components/ui/HeritageShell.vue";
 import HeritageState from "@/components/ui/HeritageState.vue";
 import { orders } from "@/data/mock";
@@ -64,7 +65,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
       <view class="item-list">
         <view v-for="item in items" :key="item.title" class="item">
-          <text :class="['item-icon', item.enabled && 'is-on']">{{ item.enabled ? '✓' : '!' }}</text>
+          <text :class="['item-icon', item.enabled && 'is-on']"><HeritageIcon :name="item.enabled ? 'check' : 'alert'" :size="28" /></text>
           <view>
             <text class="item-title">{{ item.title }}</text>
             <text class="item-desc">{{ item.desc }}</text>
@@ -141,7 +142,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   border-radius: $heritage-radius-pill;
   background: $heritage-teal-soft;
   color: $heritage-teal;
-  font-size: 22rpx;
+  font-size: 24rpx;
   font-weight: 800;
 }
 
@@ -302,7 +303,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   border-radius: 999rpx;
   background: $heritage-teal-soft;
   color: $heritage-teal;
-  font-size: 22rpx;
+  font-size: 24rpx;
   font-weight: 800;
 }
 

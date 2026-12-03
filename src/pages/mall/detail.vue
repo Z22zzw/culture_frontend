@@ -3,6 +3,7 @@ import { onShareAppMessage, onShareTimeline } from "@dcloudio/uni-app";
 import { APP_SHARE_TITLE, SHARE_COVER_IMAGE } from "@/utils/share";
 import { computed, onMounted, ref } from "vue";
 import { onLoad } from "@dcloudio/uni-app";
+import HeritageChip from "@/components/ui/HeritageChip.vue";
 import HeritageButton from "@/components/ui/HeritageButton.vue";
 import HeritageIcon from "@/components/ui/HeritageIcon.vue";
 import HeritageShell from "@/components/ui/HeritageShell.vue";
@@ -157,9 +158,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
       </view>
       <text class="desc">{{ product?.description }}</text>
       <view v-if="product?.skus?.length" class="sku-list">
-        <text v-for="sku in product.skus" :key="sku.id" :class="['sku', selectedSku === sku.id && 'is-active']" @tap="selectedSku = sku.id">
-          {{ sku.skuName }} · 库存 {{ sku.stock }}
-        </text>
+        <HeritageChip v-for="sku in product.skus" :key="sku.id" :active="selectedSku === sku.id" @click="selectedSku = sku.id">{{ sku.skuName }} · 库存 {{ sku.stock }}</HeritageChip>
       </view>
       <view v-if="slots.length" class="slot-list">
         <view v-for="slot in slots" :key="slot.id" :class="['slot', selectedSlot === slot.id && 'is-active']" @tap="selectedSlot = slot.id">
@@ -190,7 +189,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
           </swiper-item>
         </swiper>
       </view>
-      <view class="image-preview-modal__close" role="button" aria-label="关闭图片预览" @tap.stop="closeImagePreview" @click.stop="closeImagePreview">×</view>
+      <view class="image-preview-modal__close" role="button" aria-label="关闭图片预览" @tap.stop="closeImagePreview" @click.stop="closeImagePreview"><HeritageIcon name="close-white" :size="36" /></view>
       <text class="image-preview-modal__count">{{ previewImageIndex + 1 }} / {{ galleryImages.length }}</text>
     </view>
   </HeritageShell>
@@ -371,16 +370,6 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   margin-top: 22rpx;
 }
 
-.sku {
-  min-height: 64rpx;
-  display: inline-flex;
-  align-items: center;
-  padding: 0 $heritage-space-2;
-  border: 1rpx solid rgba(126, 79, 52, 0.24);
-  border-radius: $heritage-radius-pill;
-  color: $heritage-text;
-  font-size: 26rpx;
-}
 
 .sku.is-active,
 .slot.is-active {

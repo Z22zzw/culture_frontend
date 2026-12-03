@@ -198,7 +198,7 @@ const openDetail = () => {
   border-radius: $heritage-radius-pill;
   background: $heritage-teal-soft;
   color: $heritage-teal;
-  font-size: 22rpx;
+  font-size: 24rpx;
   font-weight: 700;
   line-height: 1.4;
 }

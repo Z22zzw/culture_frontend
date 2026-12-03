@@ -42,12 +42,12 @@ async function refreshStats() {
     return;
   }
   try {
-    const [buildingFavorites, postFavorites, unread] = await Promise.all([cultureApi.getFavorites("building"), cultureApi.getFavorites("post"), cultureApi.getUnreadCount()]);
+    const [buildingFavorites, postFavorites, unread, orders] = await Promise.all([cultureApi.getFavorites("building"), cultureApi.getFavorites("post"), cultureApi.getUnreadCount(), cultureApi.getOrders("all")]);
     const favoriteCount = buildingFavorites.total + postFavorites.total;
 
     stats.value = [
       { label: "收藏", value: favoriteCount, target: "/pages/favorites/index" },
-      { label: "订单", value: 0, target: "/pages/orders/index" },
+      { label: "订单", value: orders.list.filter((order) => order.status !== "cancelled").length, target: "/pages/orders/index" },
       { label: "消息", value: unread.unread || 0, target: "/pages/messages/index" },
     ];
   } catch {
@@ -94,7 +94,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
         <view class="profile-copy">
           <view class="name-row">
             <text class="nickname">{{ appStore.user?.nickname || '游客' }}</text>
-            <text v-if="appStore.isLoggedIn" class="heritage-tag">普通用户</text>
+            
           </view>
           <text class="login-state">{{ loginStateText }}</text>
         </view>

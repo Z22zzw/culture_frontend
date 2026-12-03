@@ -3,6 +3,7 @@ import { onShareAppMessage, onShareTimeline } from "@dcloudio/uni-app";
 import { APP_SHARE_TITLE, SHARE_COVER_IMAGE } from "@/utils/share";
 import { computed, ref } from "vue";
 import { onLoad, onShow } from "@dcloudio/uni-app";
+import HeritageChip from "@/components/ui/HeritageChip.vue";
 import HeritageButton from "@/components/ui/HeritageButton.vue";
 import HeritageIcon from "@/components/ui/HeritageIcon.vue";
 import HeritageShell from "@/components/ui/HeritageShell.vue";
@@ -12,6 +13,8 @@ import type { FeedbackItem } from "@/types/domain";
 import { cultureApi } from "@/api/culture";
 import { readMockFeedbacks } from "@/utils/mockRuntime";
 import { formatDateTime } from "@/utils/format";
+
+const statusLabel: Record<string, string> = { received: "已收到", processing: "处理中", closed: "已处理" };
 
 const appStore = useAppStore();
 const content = ref("");
@@ -88,7 +91,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
         <text>请描述需要核实的问题，避免填写敏感个人信息。</text>
       </view>
       <view class="category-row">
-        <text v-for="item in categories" :key="item" :class="['category-chip', category === item && 'is-active']" @tap="category = item">{{ item }}</text>
+        <HeritageChip v-for="item in categories" :key="item" :active="category === item" @click="category = item">{{ item }}</HeritageChip>
       </view>
       <textarea v-model="content" class="textarea" placeholder="请描述你遇到的问题或建议" :maxlength="contentLimit" />
       <text class="count">{{ content.length }}/{{ contentLimit }}</text>
@@ -112,7 +115,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
         <view v-for="record in records" :key="record.id" class="record-item">
           <view class="record-top">
             <text class="record-category">{{ record.category }}</text>
-            <text class="record-status">已收到</text>
+            <text class="record-status">{{ statusLabel[record.status] || "已收到" }}</text>
           </view>
           <text class="record-content">{{ record.content }}</text>
           <view class="record-meta">
@@ -157,24 +160,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   margin-bottom: 20rpx;
 }
 
-.category-chip {
-  min-height: 64rpx;
-  display: inline-flex;
-  align-items: center;
-  box-sizing: border-box;
-  padding: 0 $heritage-space-2;
-  border: 1rpx solid rgba(95, 54, 38, 0.22);
-  border-radius: 999rpx;
-  color: $heritage-ink;
-  font-size: 26rpx;
-}
 
-.category-chip.is-active {
-  border-color: $heritage-red;
-  background: rgba(189, 51, 37, 0.1);
-  color: $heritage-red;
-  font-weight: 800;
-}
 
 .textarea {
   width: 100%;

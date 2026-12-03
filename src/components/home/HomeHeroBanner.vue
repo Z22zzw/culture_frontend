@@ -34,6 +34,8 @@ const targetOf = (banner: HomeBanner) => {
   return "";
 };
 
+const ctaOf = (banner: HomeBanner) => (String(banner.linkType || "").toLowerCase() === "product" ? "查看商品详情" : "进入建筑详情");
+
 const openBanner = (banner: HomeBanner) => {
   const target = targetOf(banner);
   if (target) {
@@ -58,7 +60,7 @@ const handleChange = (event: { detail?: { current?: number } }) => {
           <view class="home-hero-banner__copy">
             <text class="home-hero-banner__kicker">文化遗产数字展示</text>
             <text class="home-hero-banner__title">{{ banner.title }}</text>
-            <text class="home-hero-banner__cta">进入建筑详情</text>
+            <text v-if="targetOf(banner)" class="home-hero-banner__cta">{{ ctaOf(banner) }}</text>
           </view>
         </view>
       </swiper-item>
@@ -121,7 +123,7 @@ const handleChange = (event: { detail?: { current?: number } }) => {
 
 .home-hero-banner__kicker {
   font-family: $heritage-font-ui;
-  font-size: 22rpx;
+  font-size: 24rpx;
   font-weight: 700;
   opacity: 0.86;
 }

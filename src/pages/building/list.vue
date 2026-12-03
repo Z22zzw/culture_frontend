@@ -4,9 +4,11 @@ import { APP_SHARE_TITLE, SHARE_COVER_IMAGE } from "@/utils/share";
 import { computed, reactive, ref } from "vue";
 import { onLoad, onReachBottom, onShow } from "@dcloudio/uni-app";
 import HeritageBuildingCard from "@/components/ui/HeritageBuildingCard.vue";
+import HeritageChip from "@/components/ui/HeritageChip.vue";
 import HeritageButton from "@/components/ui/HeritageButton.vue";
 import HeritageSearchBar from "@/components/ui/HeritageSearchBar.vue";
 import HeritageSegmented from "@/components/ui/HeritageSegmented.vue";
+import HeritageIcon from "@/components/ui/HeritageIcon.vue";
 import HeritageShell from "@/components/ui/HeritageShell.vue";
 import HeritageState from "@/components/ui/HeritageState.vue";
 import { cultureApi } from "@/api/culture";
@@ -233,23 +235,19 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
       <view class="filter-line region-filter-line">
         <text class="filter-label">所在地区</text>
         <picker mode="multiSelector" :range="regionRange" :value="regionIndexes" @columnchange="setRegionColumn" @change="setRegion">
-          <view :class="['region-picker', regionCodes.some(Boolean) && 'is-selected']">{{ regionLabel }} <text class="region-picker__arrow">›</text></view>
+          <view :class="['region-picker', regionCodes.some(Boolean) && 'is-selected']">{{ regionLabel }} <HeritageIcon class="region-picker__arrow" name="chevron" :size="28" /></view>
         </picker>
       </view>
       <view class="filter-line">
         <text class="filter-label">类型</text>
         <view class="filter-chips">
-          <text v-for="item in typeOptions" :key="item.value" :class="['filter-chip', filters.types === item.value && 'is-active']" @tap="setFilter('types', item.value)">
-            {{ item.label }}
-          </text>
+          <HeritageChip v-for="item in typeOptions" :key="item.value" :active="filters.types === item.value" @click="setFilter('types', item.value)">{{ item.label }}</HeritageChip>
         </view>
       </view>
       <view class="filter-line">
         <text class="filter-label">年代</text>
         <view class="filter-chips">
-          <text v-for="item in eraOptions" :key="item.value" :class="['filter-chip', filters.eraTag === item.value && 'is-active']" @tap="setFilter('eraTag', item.value)">
-            {{ item.label }}
-          </text>
+          <HeritageChip v-for="item in eraOptions" :key="item.value" :active="filters.eraTag === item.value" @click="setFilter('eraTag', item.value)">{{ item.label }}</HeritageChip>
         </view>
       </view>
       <view class="filter-actions">
@@ -260,7 +258,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
     <view class="list-head">
       <text>共 <text class="count">{{ total }}</text> 处历史建筑</text>
-      <HeritageButton variant="secondary" size="sm" @click="cycleSort">{{ sortLabel() }} ↕</HeritageButton>
+      <HeritageButton variant="secondary" size="sm" @click="cycleSort"><HeritageIcon name="sort" :size="28" /> {{ sortLabel() }}</HeritageButton>
     </view>
 
     <HeritageState v-if="loading" type="loading" title="正在整理建筑资料" description="稍等片刻，正在读取建筑清单。" />
@@ -384,32 +382,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   line-height: 1;
 }
 
-.filter-chip {
-  position: relative;
-  min-width: 112rpx;
-  height: 64rpx;
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0 $heritage-space-2;
-  border: 1rpx solid rgba(95, 54, 38, 0.2);
-  border-radius: $heritage-radius-pill;
-  color: $heritage-text;
-  background: rgba(255, 248, 236, 0.62);
-  font-family: $heritage-font-display;
-  font-size: 26rpx;
-  font-weight: 600;
-  transition: background-color 120ms ease, color 120ms ease;
-  @include heritage-hit-slop(6rpx, 4rpx);
-}
 
-.filter-chip.is-active {
-  border-color: $heritage-red;
-  background: linear-gradient(180deg, #cf3c2f, #b02a1f);
-  color: $heritage-cream;
-  font-weight: 800;
-}
 
 .filter-line:last-of-type {
   border-bottom: 0;

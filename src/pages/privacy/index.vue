@@ -4,6 +4,7 @@ import { APP_SHARE_TITLE, SHARE_COVER_IMAGE } from "@/utils/share";
 import { computed, ref } from "vue";
 import { onLoad } from "@dcloudio/uni-app";
 import HeritageButton from "@/components/ui/HeritageButton.vue";
+import HeritageIcon from "@/components/ui/HeritageIcon.vue";
 import HeritageShell from "@/components/ui/HeritageShell.vue";
 import { useAppStore } from "@/stores/app";
 import { openPage } from "@/utils/navigation";
@@ -122,7 +123,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
       <view class="check-row">
         <view class="check-row__toggle" role="checkbox" :aria-checked="agreed" hover-class="is-pressed" :hover-stay-time="60" @tap="agreed = !agreed">
-          <view :class="['radio', agreed && 'is-on']"><text v-if="agreed" class="radio__tick">✓</text></view>
+          <view :class="['radio', agreed && 'is-on']"><HeritageIcon v-if="agreed" name="check" :size="24" /></view>
           <text>我已阅读并同意</text>
         </view>
         <text class="link" @tap.stop="activeDocument = 'service'">《用户协议》</text>

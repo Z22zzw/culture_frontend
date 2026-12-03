@@ -3,6 +3,7 @@ import { onShareAppMessage, onShareTimeline } from "@dcloudio/uni-app";
 import { APP_SHARE_TITLE, SHARE_COVER_IMAGE } from "@/utils/share";
 import { computed, onMounted, ref } from "vue";
 import HeritageSegmented from "@/components/ui/HeritageSegmented.vue";
+import HeritageChip from "@/components/ui/HeritageChip.vue";
 import HeritageProductCard from "@/components/ui/HeritageProductCard.vue";
 import HeritageSearchBar from "@/components/ui/HeritageSearchBar.vue";
 import HeritageShell from "@/components/ui/HeritageShell.vue";
@@ -86,9 +87,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
     <view class="sort-row">
       <text class="sort-row__count">共 {{ list.length }} 件</text>
       <view class="sort-strip">
-        <view v-for="item in sortOptions" :key="item.key" :class="['sort-chip', sort === item.key && 'is-active']" role="button" @tap="setSort(item.key)">
-          {{ item.label }}
-        </view>
+        <HeritageChip v-for="item in sortOptions" :key="item.key" :active="sort === item.key" @click="setSort(item.key)">{{ item.label }}</HeritageChip>
       </view>
     </view>
 
@@ -131,7 +130,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
 .mall-banner__kicker {
   color: $heritage-teal;
-  font-size: 22rpx;
+  font-size: 24rpx;
   font-weight: 800;
   letter-spacing: 1rpx;
 }
@@ -193,26 +192,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   gap: 12rpx;
 }
 
-.sort-chip {
-  min-height: 58rpx;
-  display: inline-flex;
-  align-items: center;
-  box-sizing: border-box;
-  padding: 0 20rpx;
-  border: 1rpx solid rgba(95, 54, 38, 0.18);
-  border-radius: $heritage-radius-pill;
-  background: rgba(255, 251, 245, 0.78);
-  color: $heritage-text;
-  font-size: 24rpx;
-  font-weight: 700;
-}
 
-.sort-chip.is-active {
-  border-color: $heritage-red;
-  background: rgba(189, 51, 37, 0.1);
-  color: $heritage-red;
-  font-weight: 800;
-}
 
 .product-grid {
   display: grid;

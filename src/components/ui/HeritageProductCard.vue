@@ -76,7 +76,7 @@ withDefaults(
   border-radius: $heritage-radius-pill;
   background: rgba(255, 251, 245, 0.9);
   color: $heritage-ink;
-  font-size: 22rpx;
+  font-size: 24rpx;
   font-weight: 700;
   line-height: 1.3;
 }
@@ -141,7 +141,7 @@ withDefaults(
   margin-top: 4rpx;
   color: $heritage-text-muted;
   font-family: $heritage-font-ui;
-  font-size: 22rpx;
+  font-size: 24rpx;
   line-height: 1.2;
   @include heritage-ellipsis(1);
 }
