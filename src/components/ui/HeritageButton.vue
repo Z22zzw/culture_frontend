@@ -18,15 +18,17 @@ const onTap = () => {
 </script>
 
 <template>
-  <view :class="['heritage-button', `is-${variant}`, `is-${size}`, block && 'is-block', (disabled || loading) && 'is-disabled']" role="button" :aria-disabled="disabled || loading" hover-class="is-pressed" :hover-stay-time="60" @tap="onTap">
+  <button :class="['heritage-button', `is-${variant}`, `is-${size}`, block && 'is-block', (disabled || loading) && 'is-disabled']" :aria-disabled="disabled || loading" hover-class="is-pressed" :hover-stay-time="60" @tap="onTap">
     <view v-if="loading" class="heritage-button__spinner" />
     <slot />
-  </view>
+  </button>
 </template>
 
 <style scoped lang="scss">
 .heritage-button {
   position: relative;
+  margin: 0;
+  line-height: 1.2;
   display: inline-flex;
   align-items: center;
   justify-content: center;

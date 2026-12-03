@@ -99,7 +99,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
           <text class="login-state">{{ loginStateText }}</text>
         </view>
         <HeritageButton v-if="appStore.isLoggedIn" variant="secondary" size="sm" @click="openPage('/pages/profile/edit')">编辑资料</HeritageButton>
-        <HeritageButton v-else size="md" @click="login">微信登录</HeritageButton>
+        <HeritageButton v-else @click="login">微信登录</HeritageButton>
       </view>
 
       <view class="stat-grid">

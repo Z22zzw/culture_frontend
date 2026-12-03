@@ -21,6 +21,8 @@ const loadAudit = () => {
 
 onShow(loadAudit);
 
+const enabledCount = computed(() => items.value.filter((item) => item.enabled).length);
+
 const items = computed(() => [
   { title: "协议版本治理", enabled: Boolean(appStore.agreement), desc: appStore.agreement?.version || "V1.0" },
   { title: "平台服务状态", enabled: Boolean(appStore.features), desc: appStore.features?.shopPurchasable ? "商城服务可用" : "商城服务暂未开放" },
@@ -48,7 +50,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
     <view class="info-card heritage-card">
       <view class="info-top">
         <text class="kicker">合规能力</text>
-        <text class="live-badge">● 已生效</text>
+        <text :class="['live-badge', enabledCount === 0 && 'is-off']">{{ enabledCount }}/{{ items.length }} 项已开启</text>
       </view>
       <text class="title">守住上线边界</text>
       <text class="body">我们通过隐私保护、内容审核和服务规范，保障你的使用安全。资源预览、下载和商城服务会根据实际开放情况逐步提供。</text>
@@ -325,5 +327,11 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   margin-top: 10rpx;
   color: $heritage-text-muted;
   font-size: 24rpx;
+}
+
+.live-badge.is-off {
+  border-color: $heritage-gold-border;
+  background: $heritage-gold-soft;
+  color: #7a5c32;
 }
 </style>

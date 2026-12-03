@@ -285,7 +285,7 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
     <view v-if="activeTab === 'display'" class="content-card heritage-card">
       <view class="section-head-line">
         <text class="section-title">建筑记录摘要</text>
-        <text class="section-pill is-teal">数字展陈</text>
+        <text class="section-pill">{{ galleryImages.length }} 张图集</text>
       </view>
       <text class="body">{{ richText }}</text>
       <view v-if="galleryImages.length > 1" class="display-gallery">
@@ -303,7 +303,7 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
     <view v-if="activeTab === 'archive'" class="content-card heritage-card">
       <view class="section-head-line">
         <text class="section-title">数字档案资源</text>
-        <text class="section-pill is-teal">{{ resources.length }} 项资源</text>
+        <text class="section-pill">{{ resources.length }} 项资源</text>
       </view>
       <text class="body">{{ richText }}</text>
       <view class="resource-list">
@@ -353,33 +353,8 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
     <view v-if="activeTab === 'restoration'" class="content-card heritage-card">
       <view class="section-head-line">
         <text class="section-title">数智修复观察</text>
-        <text class="section-pill is-gold">修旧如旧</text>
-      </view>
-      <view v-if="galleryImages.length >= 2" class="restore-compare">
-        <view class="restore-compare__panel" @tap="previewImage(galleryImages[0])">
-          <image :src="galleryImages[0]" mode="aspectFill" class="restore-compare__img" />
-          <text class="restore-compare__tag">历史风貌</text>
-        </view>
-        <view class="restore-compare__panel" @tap="previewImage(galleryImages[1])">
-          <image :src="galleryImages[1]" mode="aspectFill" class="restore-compare__img" />
-          <text class="restore-compare__tag is-teal">现状实录</text>
-        </view>
       </view>
       <text class="body">{{ richText }}</text>
-      <view class="restore-pillars">
-        <view class="restore-pillar">
-          <text class="restore-pillar__title">现状勘察</text>
-          <text class="restore-pillar__desc">立面影像与构件留痕记录</text>
-        </view>
-        <view class="restore-pillar">
-          <text class="restore-pillar__title">工艺留档</text>
-          <text class="restore-pillar__desc">材料与传统工法可追溯</text>
-        </view>
-        <view class="restore-pillar">
-          <text class="restore-pillar__title">动态监测</text>
-          <text class="restore-pillar__desc">修缮节点持续归档更新</text>
-        </view>
-      </view>
     </view>
 
     <view v-if="previewImageIndex >= 0" class="image-preview-modal">
@@ -904,71 +879,13 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
   color: #7a5c32;
 }
 
-.restore-compare {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: $heritage-space-1;
-  margin-top: $heritage-space-2;
-}
 
-.restore-compare__panel {
-  position: relative;
-  overflow: hidden;
-  border-radius: $heritage-radius-control;
-  background: $heritage-media-placeholder;
-}
 
-.restore-compare__img {
-  display: block;
-  width: 100%;
-  height: 186rpx;
-}
 
-.restore-compare__tag {
-  position: absolute;
-  left: 12rpx;
-  top: 12rpx;
-  padding: 4rpx 12rpx;
-  border-radius: $heritage-radius-pill;
-  background: rgba(43, 24, 16, 0.72);
-  color: $heritage-cream;
-  font-size: 22rpx;
-  font-weight: 700;
-}
 
-.restore-compare__tag.is-teal {
-  background: rgba(47, 111, 104, 0.88);
-}
 
-.restore-pillars {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12rpx;
-  margin-top: $heritage-space-2;
-}
 
-.restore-pillar {
-  padding: 16rpx 12rpx;
-  border: 1rpx solid rgba(132, 83, 54, 0.12);
-  border-radius: $heritage-radius-control;
-  background: rgba(255, 251, 245, 0.85);
-}
 
-.restore-pillar__title,
-.restore-pillar__desc {
-  display: block;
-}
 
-.restore-pillar__title {
-  color: $heritage-ink;
-  font-size: 24rpx;
-  font-weight: 800;
-}
 
-.restore-pillar__desc {
-  margin-top: 6rpx;
-  color: $heritage-text-muted;
-  font-size: 22rpx;
-  line-height: 1.35;
-}
 </style>
