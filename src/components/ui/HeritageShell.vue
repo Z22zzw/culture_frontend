@@ -264,7 +264,7 @@ onMounted(readNavMetrics);
   border: 1rpx solid rgba(122, 65, 44, 0.22);
   border-radius: 999rpx;
   background: rgba(255, 248, 239, 0.78);
-  color: #6a1d13;
+  color: $heritage-red-deep;
   box-shadow: 0 8rpx 18rpx rgba(79, 43, 29, 0.1);
   backdrop-filter: blur(8rpx);
   box-sizing: border-box;

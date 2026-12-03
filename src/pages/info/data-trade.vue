@@ -126,7 +126,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
 .body {
   margin-top: 20rpx;
-  color: #51453d;
+  color: $heritage-text-body;
   font-size: 28rpx;
   line-height: 1.65;
 }
@@ -158,7 +158,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 }
 
 .item.is-limit .item-title {
-  color: #7a5c32;
+  color: $heritage-brown;
 }
 
 .item-title {
@@ -241,7 +241,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
 .record-body {
   margin-top: 10rpx;
-  color: #51453d;
+  color: $heritage-text-body;
   font-size: 25rpx;
   line-height: 1.5;
 }

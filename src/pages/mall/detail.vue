@@ -6,6 +6,7 @@ import { onLoad } from "@dcloudio/uni-app";
 import HeritageChip from "@/components/ui/HeritageChip.vue";
 import HeritageButton from "@/components/ui/HeritageButton.vue";
 import HeritageIcon from "@/components/ui/HeritageIcon.vue";
+import HeritagePreviewModal from "@/components/ui/HeritagePreviewModal.vue";
 import HeritageShell from "@/components/ui/HeritageShell.vue";
 import HeritageState from "@/components/ui/HeritageState.vue";
 import { cultureApi } from "@/api/culture";
@@ -20,9 +21,9 @@ const selectedSku = ref<number>();
 const selectedSlot = ref<number>();
 const favorited = ref(false);
 const loading = ref(false);
+const loadError = ref("");
 const activeImageIndex = ref(0);
 const previewImageIndex = ref(-1);
-const previewImageScale = ref(1);
 const galleryImages = computed(() => product.value?.images || []);
 const imageMetrics = ref<Record<number, { width: number; height: number }>>({});
 const viewport = (() => {
@@ -64,14 +65,22 @@ onLoad((query) => {
   id.value = Number(query?.id || 1);
 });
 
-onMounted(async () => {
+const load = async () => {
   loading.value = true;
-  product.value = await cultureApi.getProductDetail(id.value);
-  favorited.value = Boolean(product.value.isFavorited);
-  activeImageIndex.value = 0;
-  selectedSku.value = product.value.skus?.[0]?.id;
-  loading.value = false;
-});
+  loadError.value = "";
+  try {
+    product.value = await cultureApi.getProductDetail(id.value);
+    favorited.value = Boolean(product.value.isFavorited);
+    activeImageIndex.value = 0;
+    selectedSku.value = product.value.skus?.[0]?.id;
+  } catch (error) {
+    loadError.value = error instanceof Error ? error.message : "网络开小差了";
+  } finally {
+    loading.value = false;
+  }
+};
+
+onMounted(load);
 
 const toggleFavorite = () => {
   favorited.value = !favorited.value;
@@ -95,21 +104,6 @@ const handleImageLoad = (index: number, event: any) => {
 
 const previewImage = (index: number) => {
   previewImageIndex.value = index;
-  previewImageScale.value = 1;
-};
-
-const closeImagePreview = () => {
-  previewImageIndex.value = -1;
-  previewImageScale.value = 1;
-};
-
-const togglePreviewImageScale = () => {
-  previewImageScale.value = previewImageScale.value === 1 ? 2 : 1;
-};
-
-const handlePreviewChange = (event: { detail?: { current?: number } }) => {
-  previewImageIndex.value = event.detail?.current || 0;
-  previewImageScale.value = 1;
 };
 
 const submit = () => {
@@ -126,6 +120,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 <template>
   <HeritageShell title="商品详情" show-back no-tab-bar compact :overlay-active="previewImageIndex >= 0">
     <HeritageState v-if="loading" type="loading" title="正在读取商品详情" description="正在加载商品图片、规格和服务时段。" />
+    <HeritageState v-else-if="loadError" type="error" title="商品加载失败" :description="loadError" action-text="重试" @action="load" />
 
     <template v-else>
     <swiper class="media-swiper" :style="galleryFrameStyle" circular indicator-dots indicator-color="rgba(255, 248, 239, 0.55)" indicator-active-color="#fff8ef" :current="activeImageIndex" @change="handleImageChange">
@@ -176,22 +171,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
     </view>
     <view class="bottom-spacer" />
     </template>
-    <view v-if="previewImageIndex >= 0" class="image-preview-modal" @tap="closeImagePreview">
-      <view class="image-preview-modal__backdrop" />
-      <view class="image-preview-modal__content">
-        <swiper class="image-preview-modal__swiper" :current="previewImageIndex" :duration="240" :disable-touch="previewImageScale > 1" @change="handlePreviewChange">
-          <swiper-item v-for="(image, index) in galleryImages" :key="`preview-${image}-${index}`">
-            <movable-area class="image-preview-modal__zoom-area">
-              <movable-view class="image-preview-modal__zoom-view" direction="all" scale :scale-min="1" :scale-max="4" :scale-value="previewImageScale">
-                <image :src="image" mode="aspectFit" class="image-preview-modal__image" :style="previewImageStyle" @tap.stop @click.stop @dbltap.stop="togglePreviewImageScale" @dblclick.stop="togglePreviewImageScale" />
-              </movable-view>
-            </movable-area>
-          </swiper-item>
-        </swiper>
-      </view>
-      <view class="image-preview-modal__close" role="button" aria-label="关闭图片预览" @tap.stop="closeImagePreview"><HeritageIcon name="close-white" :size="36" /></view>
-      <text class="image-preview-modal__count">{{ previewImageIndex + 1 }} / {{ galleryImages.length }}</text>
-    </view>
+    <HeritagePreviewModal v-model:index="previewImageIndex" :images="galleryImages" :image-style="previewImageStyle" />
   </HeritageShell>
 </template>
 
@@ -228,71 +208,13 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   height: 100%;
 }
 
-.image-preview-modal {
-  position: fixed;
-  z-index: 1000;
-  inset: 0;
-}
 
-.image-preview-modal__backdrop {
-  position: absolute;
-  inset: 0;
-  background: rgba(5, 10, 8, 0.78);
-  backdrop-filter: blur(8px);
-}
 
-.image-preview-modal__content {
-  position: absolute;
-  inset: 90rpx 0 120rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
 
-.image-preview-modal__swiper,
-.image-preview-modal__swiper swiper-item {
-  width: 100%;
-  height: 100%;
-}
 
-.image-preview-modal__zoom-area,
-.image-preview-modal__zoom-view {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
 
-.image-preview-modal__image {
-  flex: none;
-  max-width: 100%;
-  max-height: 100%;
-}
 
-.image-preview-modal__close {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: absolute;
-  top: calc(env(safe-area-inset-top) + 112rpx);
-  right: 30rpx;
-  width: 88rpx;
-  height: 88rpx;
-  border: 1rpx solid rgba(255, 255, 255, 0.55);
-  border-radius: 50%;
-  color: #fff;
-}
 
-.image-preview-modal__count {
-  position: absolute;
-  bottom: 52rpx;
-  left: 0;
-  width: 100%;
-  color: rgba(255, 255, 255, 0.85);
-  font-size: 24rpx;
-  text-align: center;
-}
 
 .thumb-scroll {
   width: 100%;

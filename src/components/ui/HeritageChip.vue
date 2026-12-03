@@ -33,7 +33,7 @@ const emit = defineEmits<{ click: [] }>();
 
 .heritage-chip.is-active {
   border-color: $heritage-red;
-  background: linear-gradient(180deg, #cf3c2f, #b02a1f);
+  background: linear-gradient(180deg, $heritage-red-light, #b02a1f);
   color: $heritage-cream;
   font-weight: 800;
 }

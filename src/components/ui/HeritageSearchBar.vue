@@ -94,7 +94,7 @@ const updateValue = (event: InputEvent) => {
   margin: 0;
   padding: 0 $heritage-space-2;
   border-radius: $heritage-radius-pill;
-  background: linear-gradient(180deg, #cf3c2f 0%, #a82419 100%);
+  background: linear-gradient(180deg, $heritage-red-light 0%, $heritage-red-dark 100%);
   color: $heritage-cream;
   font-family: $heritage-font-ui;
   font-size: 28rpx;

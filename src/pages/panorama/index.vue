@@ -267,7 +267,7 @@ web-view {
   padding: 10rpx 12rpx;
   border-radius: 8rpx;
   background: rgba(255, 248, 237, 0.82);
-  color: #6a1d13;
+  color: $heritage-red-deep;
   text-align: center;
   font-size: 24rpx;
   font-weight: 800;
@@ -342,7 +342,7 @@ web-view {
 
 .body {
   margin-top: 14rpx;
-  color: #51453d;
+  color: $heritage-text-body;
   font-size: 27rpx;
   line-height: 1.6;
 }
@@ -410,7 +410,7 @@ web-view {
   width: 100%;
   margin-top: 20rpx;
   border-radius: 12rpx;
-  background: #6a1d13;
+  background: $heritage-red-deep;
   color: #fff8e8;
   font-size: 27rpx;
   font-weight: 700;
@@ -428,7 +428,7 @@ web-view {
 }
 
 .hotspot-item__title {
-  color: #6a1d13;
+  color: $heritage-red-deep;
   font-size: 27rpx;
   font-weight: 800;
 }

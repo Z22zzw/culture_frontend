@@ -13,12 +13,21 @@ import { formatDateTime } from "@/utils/format";
 
 const list = ref<MessageItem[]>([]);
 const loading = ref(false);
+const loadError = ref("");
 
-onMounted(async () => {
+const load = async () => {
   loading.value = true;
-  list.value = (await cultureApi.getMessages()).list;
-  loading.value = false;
-});
+  loadError.value = "";
+  try {
+    list.value = (await cultureApi.getMessages()).list;
+  } catch (error) {
+    loadError.value = error instanceof Error ? error.message : "网络开小差了";
+  } finally {
+    loading.value = false;
+  }
+};
+
+onMounted(load);
 
 const markRead = (item: MessageItem) => {
   markMockMessageRead(item.id);
@@ -64,6 +73,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
       <HeritageButton variant="secondary" size="sm" :disabled="!list.some((item) => !item.isRead)" @click="markAllRead">全部已读</HeritageButton>
     </view>
     <HeritageState v-if="loading" type="loading" title="正在读取消息" description="系统消息和本地消息正在合并。" />
+    <HeritageState v-else-if="loadError" type="error" title="消息加载失败" :description="loadError" action-text="重试" @action="load" />
     <HeritageState v-else-if="!list.length" type="empty" title="暂无消息" description="发布、回复或反馈后会在这里看到通知。" />
 
     <view v-else class="message-list">

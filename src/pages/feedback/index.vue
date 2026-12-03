@@ -301,7 +301,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
 .record-content {
   margin-top: 12rpx;
-  color: #51453d;
+  color: $heritage-text-body;
   font-family: $heritage-font-ui;
   font-size: 26rpx;
   line-height: 1.5;

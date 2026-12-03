@@ -185,7 +185,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   justify-content: center;
   border: 4rpx solid $heritage-cream;
   border-radius: 50%;
-  background: linear-gradient(180deg, #cf3c2f 0%, #a82419 100%);
+  background: linear-gradient(180deg, $heritage-red-light 0%, $heritage-red-dark 100%);
   color: $heritage-cream;
   box-shadow: $heritage-shadow-primary;
   font-family: $heritage-font-ui;

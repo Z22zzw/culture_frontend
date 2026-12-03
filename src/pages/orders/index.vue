@@ -15,6 +15,7 @@ import { formatDateTime } from "@/utils/format";
 const active = ref<"all" | OrderStatus>("all");
 const list = ref<OrderItem[]>([]);
 const loading = ref(false);
+const loadError = ref("");
 const tabs = [
   { key: "all", label: "全部" },
   { key: "reserved", label: "商品提醒" },
@@ -24,8 +25,14 @@ const tabs = [
 
 const load = async () => {
   loading.value = true;
-  list.value = (await cultureApi.getOrders(active.value)).list;
-  loading.value = false;
+  loadError.value = "";
+  try {
+    list.value = (await cultureApi.getOrders(active.value)).list;
+  } catch (error) {
+    loadError.value = error instanceof Error ? error.message : "网络开小差了";
+  } finally {
+    loading.value = false;
+  }
 };
 
 const switchTab = async (key: string) => {
@@ -64,6 +71,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
     <HeritageSegmented class="tabs" :items="tabs" :active="active" @change="switchTab" />
 
     <HeritageState v-if="loading" type="loading" title="正在读取订单" description="正在合并默认订单和本地登记记录。" />
+    <HeritageState v-else-if="loadError" type="error" title="订单加载失败" :description="loadError" action-text="重试" @action="load" />
     <HeritageState v-else-if="!list.length" type="empty" title="暂无订单记录" description="在商品详情页登记提醒或预约后会出现在这里。" action-text="去商城" @action="openPage('/pages/mall/index')" />
 
     <view v-else class="order-list">

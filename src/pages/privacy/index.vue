@@ -164,7 +164,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   align-items: center;
   justify-content: center;
   border-radius: 18rpx;
-  background: linear-gradient(180deg, #cf3c2f 0%, #a82419 100%);
+  background: linear-gradient(180deg, $heritage-red-light 0%, $heritage-red-dark 100%);
   color: $heritage-cream;
   box-shadow: $heritage-shadow-primary;
   font-family: $heritage-font-display;
@@ -188,7 +188,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   border: 1rpx solid $heritage-gold-border;
   border-radius: $heritage-radius-pill;
   background: $heritage-gold-soft;
-  color: #7a5c32;
+  color: $heritage-brown;
   text-align: center;
   font-size: 24rpx;
 }

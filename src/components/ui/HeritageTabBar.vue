@@ -74,7 +74,7 @@ defineProps<{
 }
 
 .heritage-tabbar__item.is-active::before {
-  background: linear-gradient(180deg, #cf3c2f 0%, #a82419 100%);
+  background: linear-gradient(180deg, $heritage-red-light 0%, $heritage-red-dark 100%);
   box-shadow: 0 6rpx 14rpx rgba(150, 36, 24, 0.24), inset 0 0 0 2rpx rgba(255, 248, 239, 0.26);
   opacity: 1;
   transform: translateX(-50%) scale(1);

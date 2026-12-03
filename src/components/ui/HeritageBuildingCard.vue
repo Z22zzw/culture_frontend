@@ -138,7 +138,7 @@ const openDetail = () => {
 .heritage-tag--era {
   border-color: $heritage-gold-border;
   background: $heritage-gold-soft;
-  color: #7a5c32;
+  color: $heritage-brown;
 }
 
 .heritage-building-card__loc {

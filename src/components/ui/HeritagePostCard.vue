@@ -116,7 +116,7 @@ withDefaults(
 .heritage-post-card__status {
   border-color: $heritage-gold-border;
   background: $heritage-gold-soft;
-  color: #7a5c32;
+  color: $heritage-brown;
 }
 
 .heritage-post-card__main {

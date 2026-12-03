@@ -4,6 +4,7 @@ import { onLoad, onShareAppMessage, onShareTimeline } from "@dcloudio/uni-app";
 import HeritageAvatar from "@/components/ui/HeritageAvatar.vue";
 import HeritageButton from "@/components/ui/HeritageButton.vue";
 import HeritageIcon from "@/components/ui/HeritageIcon.vue";
+import HeritageState from "@/components/ui/HeritageState.vue";
 import HeritageShell from "@/components/ui/HeritageShell.vue";
 import { cultureApi } from "@/api/culture";
 import type { PostSummary, Reply } from "@/types/domain";
@@ -51,12 +52,23 @@ const shareQuery = () => `id=${id.value}`;
 onShareAppMessage(() => ({ title: shareTitle(), path: `/pages/forum/detail?${shareQuery()}`, imageUrl: SHARE_COVER_IMAGE }));
 onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHARE_COVER_IMAGE }));
 
-onMounted(async () => {
-  post.value = await cultureApi.getPostDetail(id.value);
-  liked.value = Boolean(post.value.isLiked);
-  favorited.value = Boolean(post.value.isFavorited);
-  replies.value = sortReplies((await cultureApi.getReplies(id.value)).list);
-});
+const loading = ref(false);
+const loadError = ref("");
+const load = async () => {
+  loading.value = true;
+  loadError.value = "";
+  try {
+    post.value = await cultureApi.getPostDetail(id.value);
+    liked.value = Boolean(post.value.isLiked);
+    favorited.value = Boolean(post.value.isFavorited);
+    replies.value = sortReplies((await cultureApi.getReplies(id.value)).list);
+  } catch (error) {
+    loadError.value = error instanceof Error ? error.message : "网络开小差了";
+  } finally {
+    loading.value = false;
+  }
+};
+onMounted(load);
 
 const toggleLike = async () => {
   if (!appStore.ensureLogin()) return;
@@ -137,6 +149,9 @@ const sendComment = async () => {
 
 <template>
   <HeritageShell title="帖子详情" show-back no-tab-bar compact background-variant="plain">
+    <HeritageState v-if="loading" type="loading" title="正在读取帖子" description="请稍候" />
+    <HeritageState v-else-if="loadError" type="error" title="帖子加载失败" :description="loadError" action-text="重试" @action="load" />
+    <template v-else>
     <view class="post-detail heritage-card">
       <view class="author">
         <HeritageAvatar :src="post?.user.avatar" :name="post?.user.nickname || '用户'" />
@@ -212,6 +227,7 @@ const sendComment = async () => {
       <input v-model="comment" class="comment-input" :placeholder="commentPlaceholder" confirm-type="send" @confirm="sendComment" />
       <HeritageButton class="send-btn" size="md" @click="sendComment">{{ replyTarget ? '回复' : '发送' }}</HeritageButton>
     </view>
+    </template>
   </HeritageShell>
 </template>
 

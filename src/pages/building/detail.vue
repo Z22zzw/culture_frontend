@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from "vue";
 import { onLoad, onShareAppMessage, onShareTimeline } from "@dcloudio/uni-app";
 import HeritageButton from "@/components/ui/HeritageButton.vue";
 import HeritageSegmented from "@/components/ui/HeritageSegmented.vue";
+import HeritagePreviewModal from "@/components/ui/HeritagePreviewModal.vue";
 import HeritageIcon from "@/components/ui/HeritageIcon.vue";
 import HeritageShell from "@/components/ui/HeritageShell.vue";
 import HeritageState from "@/components/ui/HeritageState.vue";
@@ -26,7 +27,6 @@ const activeImageIndex = ref(0);
 const playingVideoID = ref<number>();
 const activeVideoSize = ref({ width: 0, height: 0 });
 const previewImageIndex = ref(-1);
-const previewImageScale = ref(1);
 
 const tabs = [
   { key: "display", label: "数字展示" },
@@ -50,7 +50,6 @@ const loadTab = async () => {
   playingVideoID.value = undefined;
   activeVideoSize.value = { width: 0, height: 0 };
   previewImageIndex.value = -1;
-  previewImageScale.value = 1;
   if (activeTab.value === "archive") {
     const [historyData, resourceData] = await Promise.all([cultureApi.getBuildingHistory(id.value), cultureApi.getBuildingResources(id.value)]);
     history.value = historyData;
@@ -110,15 +109,6 @@ const previewImage = (url: string) => {
     current: url,
     urls: galleryImages.value,
   });
-};
-
-const closeImagePreview = () => {
-  previewImageIndex.value = -1;
-  previewImageScale.value = 1;
-};
-
-const togglePreviewImageScale = () => {
-  previewImageScale.value = previewImageScale.value === 1 ? 2 : 1;
 };
 
 const videoPlayerStyle = computed(() => {
@@ -358,18 +348,7 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
       <text class="body">{{ richText }}</text>
     </view>
 
-    <view v-if="previewImageIndex >= 0" class="image-preview-modal">
-      <view class="image-preview-modal__backdrop" @tap="closeImagePreview" />
-      <view class="image-preview-modal__content" @tap.stop @click.stop>
-        <movable-area class="image-preview-modal__zoom-area">
-          <movable-view class="image-preview-modal__zoom-view" direction="all" scale :scale-min="1" :scale-max="4" :scale-value="previewImageScale">
-            <image :src="galleryImages[previewImageIndex]" mode="aspectFit" class="image-preview-modal__image" @dbltap.stop="togglePreviewImageScale" @dblclick.stop="togglePreviewImageScale" />
-          </movable-view>
-        </movable-area>
-      </view>
-      <view class="image-preview-modal__close" role="button" aria-label="关闭图片预览" @tap.stop="closeImagePreview"><HeritageIcon name="close-white" :size="36" /></view>
-      <text class="image-preview-modal__count">{{ previewImageIndex + 1 }} / {{ galleryImages.length }}</text>
-    </view>
+    <HeritagePreviewModal v-model:index="previewImageIndex" :images="galleryImages" />
     </template>
   </HeritageShell>
 </template>
@@ -388,75 +367,13 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
   background: $heritage-media-placeholder;
 }
 
-.image-preview-modal {
-  position: fixed;
-  z-index: 1000;
-  inset: 0;
-  display: grid;
-  place-items: center;
-}
 
-.image-preview-modal__backdrop {
-  position: absolute;
-  z-index: 0;
-  inset: 0;
-  background: rgba(12, 15, 18, .62);
-  backdrop-filter: blur(12rpx);
-}
 
-.image-preview-modal__content {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  width: 88vw;
-  height: 78vh;
-  overflow: hidden;
-}
 
-.image-preview-modal__zoom-area,
-.image-preview-modal__zoom-view,
-.image-preview-modal__image {
-  width: 100%;
-  height: 100%;
-}
 
-.image-preview-modal__zoom-area,
-.image-preview-modal__zoom-view {
-  background: transparent;
-}
 
-.image-preview-modal__image {
-  transition: transform .22s ease;
-}
 
-.image-preview-modal__close {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: fixed;
-  z-index: 3;
-  top: calc(env(safe-area-inset-top) + 22rpx);
-  right: 24rpx;
-  width: 88rpx;
-  height: 88rpx;
-  margin: 0;
-  padding: 0;
-  border: 1rpx solid rgba(255, 255, 255, .55);
-  border-radius: 50%;
-  color: #fff;
-  background: rgba(0, 0, 0, .34);
-}
 
-.image-preview-modal__count {
-  position: absolute;
-  right: 0;
-  bottom: calc(env(safe-area-inset-bottom) + 30rpx);
-  left: 0;
-  color: rgba(255, 255, 255, .82);
-  font-size: 25rpx;
-  text-align: center;
-}
 
 .media-strip {
   width: 100%;
@@ -664,7 +581,7 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
 .section-pill.is-gold {
   border-color: $heritage-gold-border;
   background: $heritage-gold-soft;
-  color: #7a5c32;
+  color: $heritage-brown;
 }
 
 .display-gallery {
@@ -724,7 +641,7 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
   padding: 2rpx 12rpx;
   border-radius: $heritage-radius-pill;
   background: $heritage-gold-soft;
-  color: #7a5c32;
+  color: $heritage-brown;
   font-size: 24rpx;
   font-weight: 700;
 }
@@ -774,7 +691,7 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
 .resource-card.is-locked .resource-badge {
   border-color: $heritage-gold-border;
   background: $heritage-gold-soft;
-  color: #7a5c32;
+  color: $heritage-brown;
 }
 
 .resource-main {
@@ -816,7 +733,7 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
 .resource-status.is-auth {
   border: 1rpx solid $heritage-gold-border;
   background: $heritage-gold-soft;
-  color: #7a5c32;
+  color: $heritage-brown;
 }
 
 .resource-desc {
@@ -876,7 +793,7 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
   border: 1rpx solid $heritage-gold-border;
   border-radius: $heritage-radius-control;
   background: $heritage-gold-soft;
-  color: #7a5c32;
+  color: $heritage-brown;
 }
 
 

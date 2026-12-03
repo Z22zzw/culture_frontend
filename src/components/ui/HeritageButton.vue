@@ -52,7 +52,7 @@ const onTap = () => {
 
 .heritage-button.is-primary {
   color: $heritage-cream;
-  background: linear-gradient(180deg, #cf3c2f 0%, #a82419 100%);
+  background: linear-gradient(180deg, $heritage-red-light 0%, $heritage-red-dark 100%);
   box-shadow: $heritage-shadow-primary, inset 0 0 0 2rpx rgba(255, 226, 170, 0.34);
 }
 
