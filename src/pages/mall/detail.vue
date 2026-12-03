@@ -176,7 +176,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
     </view>
     <view class="bottom-spacer" />
     </template>
-    <view v-if="previewImageIndex >= 0" class="image-preview-modal" @tap="closeImagePreview" @click="closeImagePreview">
+    <view v-if="previewImageIndex >= 0" class="image-preview-modal" @tap="closeImagePreview">
       <view class="image-preview-modal__backdrop" />
       <view class="image-preview-modal__content">
         <swiper class="image-preview-modal__swiper" :current="previewImageIndex" :duration="240" :disable-touch="previewImageScale > 1" @change="handlePreviewChange">
@@ -189,7 +189,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
           </swiper-item>
         </swiper>
       </view>
-      <view class="image-preview-modal__close" role="button" aria-label="关闭图片预览" @tap.stop="closeImagePreview" @click.stop="closeImagePreview"><HeritageIcon name="close-white" :size="36" /></view>
+      <view class="image-preview-modal__close" role="button" aria-label="关闭图片预览" @tap.stop="closeImagePreview"><HeritageIcon name="close-white" :size="36" /></view>
       <text class="image-preview-modal__count">{{ previewImageIndex + 1 }} / {{ galleryImages.length }}</text>
     </view>
   </HeritageShell>
@@ -271,6 +271,9 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 }
 
 .image-preview-modal__close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   position: absolute;
   top: calc(env(safe-area-inset-top) + 112rpx);
   right: 30rpx;
@@ -279,9 +282,6 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   border: 1rpx solid rgba(255, 255, 255, 0.55);
   border-radius: 50%;
   color: #fff;
-  font-size: 48rpx;
-  line-height: 84rpx;
-  text-align: center;
 }
 
 .image-preview-modal__count {

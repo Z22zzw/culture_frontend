@@ -259,7 +259,7 @@ onMounted(readNavMetrics);
   gap: 4rpx;
   min-width: 110rpx;
   height: var(--shell-back-height, 32px);
-  min-height: 54rpx;
+  min-height: 72rpx;
   padding: 0 18rpx 0 12rpx;
   border: 1rpx solid rgba(122, 65, 44, 0.22);
   border-radius: 999rpx;

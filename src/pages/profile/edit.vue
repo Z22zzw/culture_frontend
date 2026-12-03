@@ -329,7 +329,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
 .nickname-input {
   flex: 1;
-  height: 64rpx;
+  height: 72rpx;
   padding: 0 18rpx;
   border: 1rpx solid rgba(95, 54, 38, 0.22);
   border-radius: 8rpx;

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onLoad, onShareAppMessage, onShareTimeline } from "@dcloudio/uni-app";
 import { computed, onMounted, ref } from "vue";
+import HeritageIcon from "@/components/ui/HeritageIcon.vue";
 import HeritageShell from "@/components/ui/HeritageShell.vue";
 import { cultureApi } from "@/api/culture";
 import type { LanternFestivalArticle } from "@/types/domain";
@@ -32,7 +33,32 @@ const shareTitle=()=>article.value?.title||APP_SHARE_TITLE;
 onShareAppMessage(()=>({title:shareTitle(),path:`/pages/lantern-festival/detail?id=${id}`,imageUrl:SHARE_COVER_IMAGE}));
 onShareTimeline(()=>({title:shareTitle(),query:`id=${id}`,imageUrl:SHARE_COVER_IMAGE}));
 </script>
-<template><HeritageShell title="非遗灯会" show-back no-tab-bar compact :overlay-active="previewImageIndex >= 0"><view v-if="article" class="article"><text class="kicker">非遗灯会</text><text class="title">{{article.title}}</text><text class="date">{{date(article.publishedAt)}}　汉嘉数字文保</text><image v-if="article.coverURL" :src="article.coverURL" mode="widthFix" class="cover" @tap="previewCover"/><rich-text class="rich" :nodes="renderedContent" @tap="handleRichTextTap"/></view><view v-else class="empty">{{failed?'文章不存在或暂未发布':'正在打开文章…'}}</view><view v-if="previewImageIndex >= 0" class="image-preview-modal"><view class="image-preview-modal__backdrop" @tap="closeImagePreview" @click="closeImagePreview"/><view class="image-preview-modal__content" @tap.stop @click.stop><movable-area class="image-preview-modal__zoom-area"><movable-view class="image-preview-modal__zoom-view" direction="all" scale :scale-min="1" :scale-max="4" :scale-value="previewImageScale"><image :src="galleryImages[previewImageIndex]" mode="aspectFit" class="image-preview-modal__image" @dbltap.stop="togglePreviewImageScale" @dblclick.stop="togglePreviewImageScale"/></movable-view></movable-area></view><view class="image-preview-modal__close" role="button" aria-label="关闭图片预览" @tap.stop="closeImagePreview" @click.stop="closeImagePreview">×</view><text class="image-preview-modal__count">{{previewImageIndex+1}} / {{galleryImages.length}}</text></view></HeritageShell></template>
+<template>
+  <HeritageShell title="非遗灯会" show-back no-tab-bar compact :overlay-active="previewImageIndex >= 0">
+    <view v-if="article" class="article">
+      <text class="kicker">非遗灯会</text>
+      <text class="title">{{ article.title }}</text>
+      <text class="date">{{ date(article.publishedAt) }}　汉嘉数字文保</text>
+      <image v-if="article.coverURL" :src="article.coverURL" mode="widthFix" class="cover" @tap="previewCover" />
+      <rich-text class="rich" :nodes="renderedContent" @tap="handleRichTextTap" />
+    </view>
+    <view v-else class="empty">{{ failed ? "文章不存在或暂未发布" : "正在打开文章…" }}</view>
+    <view v-if="previewImageIndex >= 0" class="image-preview-modal">
+      <view class="image-preview-modal__backdrop" @tap="closeImagePreview" />
+      <view class="image-preview-modal__content" @tap.stop>
+        <movable-area class="image-preview-modal__zoom-area">
+          <movable-view class="image-preview-modal__zoom-view" direction="all" scale :scale-min="1" :scale-max="4" :scale-value="previewImageScale">
+            <image :src="galleryImages[previewImageIndex]" mode="aspectFit" class="image-preview-modal__image" @dbltap.stop="togglePreviewImageScale" @dblclick.stop="togglePreviewImageScale" />
+          </movable-view>
+        </movable-area>
+      </view>
+      <view class="image-preview-modal__close" role="button" aria-label="关闭图片预览" @tap.stop="closeImagePreview">
+        <HeritageIcon name="close-white" :size="36" />
+      </view>
+      <text class="image-preview-modal__count">{{ previewImageIndex + 1 }} / {{ galleryImages.length }}</text>
+    </view>
+  </HeritageShell>
+</template>
 <style scoped lang="scss">
 .article {
   box-sizing: border-box;
@@ -149,6 +175,9 @@ onShareTimeline(()=>({title:shareTitle(),query:`id=${id}`,imageUrl:SHARE_COVER_I
 }
 
 .image-preview-modal__close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   position: absolute;
   top: 36rpx;
   right: 30rpx;
@@ -157,9 +186,6 @@ onShareTimeline(()=>({title:shareTitle(),query:`id=${id}`,imageUrl:SHARE_COVER_I
   border: 1rpx solid rgba(255,255,255,.55);
   border-radius: 50%;
   color: #fff;
-  font-size: 48rpx;
-  line-height: 84rpx;
-  text-align: center;
 }
 
 .image-preview-modal__count {

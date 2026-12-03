@@ -359,7 +359,7 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
     </view>
 
     <view v-if="previewImageIndex >= 0" class="image-preview-modal">
-      <view class="image-preview-modal__backdrop" @tap="closeImagePreview" @click="closeImagePreview" />
+      <view class="image-preview-modal__backdrop" @tap="closeImagePreview" />
       <view class="image-preview-modal__content" @tap.stop @click.stop>
         <movable-area class="image-preview-modal__zoom-area">
           <movable-view class="image-preview-modal__zoom-view" direction="all" scale :scale-min="1" :scale-max="4" :scale-value="previewImageScale">
@@ -367,7 +367,7 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
           </movable-view>
         </movable-area>
       </view>
-      <view class="image-preview-modal__close" role="button" aria-label="关闭图片预览" @tap.stop="closeImagePreview" @click.stop="closeImagePreview"><HeritageIcon name="close-white" :size="36" /></view>
+      <view class="image-preview-modal__close" role="button" aria-label="关闭图片预览" @tap.stop="closeImagePreview"><HeritageIcon name="close-white" :size="36" /></view>
       <text class="image-preview-modal__count">{{ previewImageIndex + 1 }} / {{ galleryImages.length }}</text>
     </view>
     </template>
@@ -431,12 +431,13 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
 }
 
 .image-preview-modal__close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   position: fixed;
   z-index: 3;
   top: calc(env(safe-area-inset-top) + 22rpx);
   right: 24rpx;
-  display: grid;
-  place-items: center;
   width: 88rpx;
   height: 88rpx;
   margin: 0;
@@ -445,8 +446,6 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
   border-radius: 50%;
   color: #fff;
   background: rgba(0, 0, 0, .34);
-  font-size: 48rpx;
-  line-height: 1;
 }
 
 .image-preview-modal__count {
@@ -558,7 +557,7 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
   bottom: 18rpx;
   z-index: 2;
   margin: 0;
-  min-height: 64rpx;
+  min-height: 72rpx;
   padding: 0 24rpx;
   display: inline-flex;
   align-items: center;

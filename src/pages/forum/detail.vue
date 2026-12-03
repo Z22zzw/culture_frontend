@@ -357,7 +357,7 @@ const sendComment = async () => {
   display: flex;
   align-items: center;
   gap: 8rpx;
-  min-height: 64rpx;
+  min-height: 72rpx;
   padding: 0 $heritage-space-2;
   border: 1rpx solid rgba(126, 79, 52, 0.18);
   border-radius: 999rpx;
@@ -437,7 +437,7 @@ const sendComment = async () => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 56rpx;
+  min-height: 72rpx;
   padding: 0 8rpx;
   color: $heritage-ink;
   font-size: 24rpx;

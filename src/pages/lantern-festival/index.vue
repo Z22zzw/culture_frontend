@@ -2,6 +2,7 @@
 import { onShareAppMessage, onShareTimeline } from "@dcloudio/uni-app";
 import { APP_SHARE_TITLE, SHARE_COVER_IMAGE } from "@/utils/share";
 import { onMounted, ref } from "vue";
+import HeritageIcon from "@/components/ui/HeritageIcon.vue";
 import HeritageShell from "@/components/ui/HeritageShell.vue";
 import { cultureApi } from "@/api/culture";
 import type { LanternFestivalArticle } from "@/types/domain";
@@ -21,7 +22,23 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
     <view class="hero"><text class="copy">一盏灯，照见城市记忆与代代相传的匠心。</text></view>
     <view v-if="loading" class="empty">正在加载灯会故事…</view>
     <view v-else-if="!articles.length" class="empty">非遗灯会内容筹备中，敬请期待。</view>
-    <view v-else class="article-list"><view v-for="article in articles" :key="article.id" class="article-card" @tap="open(article.id)"><image :src="article.coverURL" mode="aspectFill" class="cover"/><view class="article-copy"><view><text v-if="article.isPinned" class="pinned">置顶</text><text class="article-title">{{ article.title }}</text></view><text class="summary">{{ article.summary }}</text><text class="date">{{ date(article.publishedAt) }}　阅读全文 →</text></view></view></view>
+    <view v-else class="article-list">
+      <view v-for="article in articles" :key="article.id" class="article-card" hover-class="is-pressed" :hover-stay-time="60" @tap="open(article.id)">
+        <image :src="article.coverURL" mode="aspectFill" class="cover" />
+        <view class="article-copy">
+          <view>
+            <text v-if="article.isPinned" class="pinned">置顶</text>
+            <text class="article-title">{{ article.title }}</text>
+          </view>
+          <text class="summary">{{ article.summary }}</text>
+          <view class="article-foot">
+            <text class="date">{{ date(article.publishedAt) }}</text>
+            <text class="article-more">阅读全文</text>
+            <HeritageIcon name="chevron" :size="28" />
+          </view>
+        </view>
+      </view>
+    </view>
   </HeritageShell>
 </template>
 <style scoped lang="scss">
@@ -65,9 +82,10 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   gap: 22rpx;
   margin-bottom: 20rpx;
   padding: 18rpx;
-  border-radius: 14rpx;
+  border-radius: $heritage-radius-card;
   background: #fffaf2;
-  box-shadow: 0 8rpx 25rpx rgba(77,42,19,.08);
+  box-shadow: $heritage-shadow-rest;
+  @include heritage-pressable(0.99, 0.94);
 }
 
 .cover {
@@ -112,11 +130,24 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   -webkit-line-clamp: 2;
 }
 
-.date {
+.article-foot {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
   margin-top: auto;
   padding-top: 9rpx;
+}
+
+.date {
+  flex: 1;
   color: #8a6a50;
   font-size: 24rpx;
+}
+
+.article-more {
+  color: $heritage-red;
+  font-size: 24rpx;
+  font-weight: 700;
 }
 
 .empty {

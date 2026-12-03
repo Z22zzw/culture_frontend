@@ -2,6 +2,7 @@
 import { onShareAppMessage, onShareTimeline } from "@dcloudio/uni-app";
 import { APP_SHARE_TITLE, SHARE_COVER_IMAGE } from "@/utils/share";
 import { computed, onMounted, ref } from "vue";
+import HeritageIcon from "@/components/ui/HeritageIcon.vue";
 import HeritageShell from "@/components/ui/HeritageShell.vue";
 import { request } from "@/api/request";
 import { cultureApi } from "@/api/culture";
@@ -31,8 +32,26 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   <HeritageShell title="3D全景和非遗灯会" active-tab="home" show-back compact>
     <view class="panorama-list-page">
       <view class="entry-grid">
-        <button class="entry-card panorama-entry" @tap="openPanorama"><image v-if="panoramaCover" :src="panoramaCover" mode="aspectFill" class="entry-photo" /><view v-if="panoramaCover" class="entry-shade" /><view class="entry-icon">360°</view><view class="entry-copy"><text class="entry-title">3D全景</text><text class="entry-desc">进入建筑空间导览</text></view><text class="entry-arrow">›</text></button>
-        <button class="entry-card lantern-entry" @tap="openPage('/pages/lantern-festival/index')"><image v-if="lanternCover" :src="lanternCover" mode="aspectFill" class="entry-photo" /><view v-if="lanternCover" class="entry-shade" /><view class="entry-icon">灯</view><view class="entry-copy"><text class="entry-title">非遗灯会</text><text class="entry-desc">阅读灯彩技艺与文化故事</text></view><text class="entry-arrow">›</text></button>
+        <button class="entry-card panorama-entry" hover-class="is-pressed" :hover-stay-time="60" @tap="openPanorama">
+          <image v-if="panoramaCover" :src="panoramaCover" mode="aspectFill" class="entry-photo" />
+          <view v-if="panoramaCover" class="entry-shade" />
+          <view class="entry-icon">360°</view>
+          <view class="entry-copy">
+            <text class="entry-title">3D全景</text>
+            <text class="entry-desc">进入建筑空间导览</text>
+          </view>
+          <HeritageIcon class="entry-arrow" name="chevron" :size="36" />
+        </button>
+        <button class="entry-card lantern-entry" hover-class="is-pressed" :hover-stay-time="60" @tap="openPage('/pages/lantern-festival/index')">
+          <image v-if="lanternCover" :src="lanternCover" mode="aspectFill" class="entry-photo" />
+          <view v-if="lanternCover" class="entry-shade" />
+          <view class="entry-icon">灯</view>
+          <view class="entry-copy">
+            <text class="entry-title">非遗灯会</text>
+            <text class="entry-desc">阅读灯彩技艺与文化故事</text>
+          </view>
+          <HeritageIcon class="entry-arrow" name="chevron" :size="36" />
+        </button>
       </view>
     </view>
   </HeritageShell>
@@ -152,8 +171,11 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   position: absolute;
   right: 24rpx;
   bottom: 22rpx;
-  font-size: 52rpx;
-  font-weight: 200;
-  opacity: 0.82;
+  opacity: 0.9;
+  filter: brightness(0) invert(1);
+}
+
+.entry-card {
+  @include heritage-pressable(0.99, 0.94);
 }
 </style>

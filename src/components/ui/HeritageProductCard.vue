@@ -148,8 +148,8 @@ withDefaults(
 
 .heritage-product-card__action {
   flex: 0 0 auto;
-  width: 56rpx;
-  height: 56rpx;
+  width: 72rpx;
+  height: 72rpx;
   display: flex;
   align-items: center;
   justify-content: center;

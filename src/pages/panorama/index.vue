@@ -224,7 +224,7 @@ web-view {
   align-items: center;
   gap: 8rpx;
   width: auto;
-  height: 60rpx;
+  height: 72rpx;
   margin: 0;
   padding: 0 18rpx 0 12rpx;
   border: 1rpx solid rgba(255, 247, 232, 0.72);
@@ -233,7 +233,7 @@ web-view {
   color: #fff7e8;
   font-size: 24rpx;
   font-weight: 800;
-  line-height: 60rpx;
+  line-height: 72rpx;
   transform: translate(-18rpx, -18rpx);
   backdrop-filter: blur(8rpx);
 }

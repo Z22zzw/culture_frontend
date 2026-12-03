@@ -19,7 +19,17 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
       <view class="intro heritage-card"><text class="desc">这里汇集已上线的建筑全景导览，带你沉浸式了解建筑空间。</text></view>
       <HeritageState v-if="loading" type="loading" title="正在加载全景建筑" description="请稍候" />
       <HeritageState v-else-if="!list.length" type="empty" title="暂时还没有建筑全景" description="全景导览正在准备中，敬请期待。" />
-      <view v-else class="list"><button v-for="item in list" :key="item.id" class="card heritage-card" @tap="openPage(`/pages/panorama/index?id=${item.id}`)"><image :src="item.thumbnail || item.coverImage" mode="aspectFill"/><view class="shade"/><view class="copy"><text class="play">360°</text><text class="name">{{ item.name }}</text><text class="address">{{ item.address }}</text></view></button></view>
+      <view v-else class="list">
+        <button v-for="item in list" :key="item.id" class="card heritage-card" hover-class="is-pressed" :hover-stay-time="60" @tap="openPage(`/pages/panorama/index?id=${item.id}`)">
+          <image :src="item.thumbnail || item.coverImage" mode="aspectFill" />
+          <view class="shade" />
+          <view class="copy">
+            <text class="play">360°</text>
+            <text class="name">{{ item.name }}</text>
+            <text class="address">{{ item.address }}</text>
+          </view>
+        </button>
+      </view>
     </view>
   </HeritageShell>
 </template>
@@ -111,5 +121,8 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   font-size: 24rpx;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.card {
+  @include heritage-pressable(0.99, 0.94);
 }
 </style>
