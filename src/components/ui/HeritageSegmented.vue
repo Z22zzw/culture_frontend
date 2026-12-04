@@ -59,7 +59,7 @@ const emit = defineEmits<{
 
 .heritage-segmented__item.is-active {
   border-color: $heritage-red;
-  background: linear-gradient(180deg, $heritage-red-light, #b02a1f);
+  background: linear-gradient(180deg, $heritage-red-light, $heritage-red-dark);
   color: $heritage-cream;
   font-weight: 800;
   box-shadow: 0 8rpx 18rpx rgba(114, 29, 19, 0.14);

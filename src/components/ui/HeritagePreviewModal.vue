@@ -101,7 +101,7 @@ const onChange = (event: { detail?: { current?: number } }) => {
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1rpx solid rgba(255, 255, 255, 0.55);
+  border: 1rpx solid rgba($heritage-white, 0.55);
   border-radius: 50%;
   @include heritage-pressable(0.94, 0.8);
 }
@@ -111,7 +111,7 @@ const onChange = (event: { detail?: { current?: number } }) => {
   bottom: 52rpx;
   left: 0;
   width: 100%;
-  color: rgba(255, 255, 255, 0.85);
+  color: rgba($heritage-white, 0.85);
   font-size: 24rpx;
   text-align: center;
 }

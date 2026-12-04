@@ -259,7 +259,7 @@ const sendComment = async () => {
 
 .time {
   margin-top: 2rpx;
-  color: #827268;
+  color: $heritage-text-soft;
   font-size: 24rpx;
 }
 
@@ -275,7 +275,7 @@ const sendComment = async () => {
 
 .content {
   margin-top: 16rpx;
-  color: #43352e;
+  color: $heritage-text-body;
   font-family: $heritage-font-ui;
   font-size: 26rpx;
   line-height: 1.58;

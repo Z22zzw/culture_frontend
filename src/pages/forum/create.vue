@@ -282,7 +282,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   right: 34rpx;
   top: 58rpx;
   height: 2rpx;
-  background: #8a3125;
+  background: $heritage-red-brown;
 }
 
 .textarea {

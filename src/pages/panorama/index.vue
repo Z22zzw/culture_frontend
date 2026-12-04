@@ -4,6 +4,8 @@ import { APP_SHARE_TITLE, SHARE_COVER_IMAGE } from "@/utils/share";
 import { computed, onMounted, ref } from "vue";
 import { onLoad } from "@dcloudio/uni-app";
 import HeritageButton from "@/components/ui/HeritageButton.vue";
+import HeritageChip from "@/components/ui/HeritageChip.vue";
+import HeritageState from "@/components/ui/HeritageState.vue";
 import HeritageShell from "@/components/ui/HeritageShell.vue";
 import { cultureApi } from "@/api/culture";
 
@@ -103,13 +105,20 @@ const showHotspot = (hotspot: PanoramaHotspot) => {
 
 const enterExternalPanorama = () => { viewingExternalPanorama.value = true; };
 
-onMounted(async () => {
-  const detail = await cultureApi.getBuildingDetail(id.value);
-  url.value = detail.panorama?.url || "";
-  thumbnail.value = detail.panorama?.thumbnail || detail.coverImage;
-  gallery.value = [detail.coverImage, ...(detail.galleryImages || []), detail.panorama?.thumbnail].filter(Boolean) as string[];
-  name.value = detail.name;
-});
+const loadError = ref("");
+const load = async () => {
+  loadError.value = "";
+  try {
+    const detail = await cultureApi.getBuildingDetail(id.value);
+    url.value = detail.panorama?.url || "";
+    thumbnail.value = detail.panorama?.thumbnail || detail.coverImage;
+    gallery.value = [detail.coverImage, ...(detail.galleryImages || []), detail.panorama?.thumbnail].filter(Boolean) as string[];
+    name.value = detail.name;
+  } catch (error) {
+    loadError.value = error instanceof Error ? error.message : "网络开小差了";
+  }
+};
+onMounted(load);
 onShareAppMessage(() => ({ title: APP_SHARE_TITLE, path: "/pages/home/index", imageUrl: SHARE_COVER_IMAGE }));
 onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVER_IMAGE }));
 </script>
@@ -118,6 +127,8 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   <view class="panorama-page">
     <web-view v-if="url && viewingExternalPanorama" :src="url" />
     <HeritageShell v-else title="3D全景" show-back no-tab-bar compact>
+      <HeritageState v-if="loadError" type="error" title="全景加载失败" :description="loadError" action-text="重试" @action="load" />
+      <template v-else>
       <view class="viewer heritage-card">
         <view class="viewer-frame">
           <image :src="activeScene?.image || thumbnail" mode="aspectFill" class="viewer-image" :style="viewerImageStyle" />
@@ -139,21 +150,14 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
         </view>
 
         <view class="control-row">
-          <button class="control" hover-class="is-pressed" :hover-stay-time="60" @tap="rotate(-30)">左转</button>
-          <button class="control" hover-class="is-pressed" :hover-stay-time="60" @tap="zoomed = !zoomed">{{ zoomed ? '还原' : '放大' }}</button>
-          <button class="control" hover-class="is-pressed" :hover-stay-time="60" @tap="rotate(30)">右转</button>
+          <HeritageButton variant="secondary" block @click="rotate(-30)">左转</HeritageButton>
+          <HeritageButton variant="secondary" block @click="zoomed = !zoomed">{{ zoomed ? '还原' : '放大' }}</HeritageButton>
+          <HeritageButton variant="secondary" block @click="rotate(30)">右转</HeritageButton>
         </view>
 
         <scroll-view class="scene-strip" scroll-x :show-scrollbar="false">
           <view class="scene-track">
-            <button
-              v-for="(scene, index) in scenes"
-              :key="scene.key"
-              :class="['scene-pill', index === activeSceneIndex && 'is-active']"
-              @tap="selectScene(index)"
-            >
-              <text>{{ scene.title }}</text>
-            </button>
+            <HeritageChip v-for="(scene, index) in scenes" :key="scene.key" :active="index === activeSceneIndex" @click="selectScene(index)">{{ scene.title }}</HeritageChip>
           </view>
         </scroll-view>
 
@@ -174,7 +178,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
           <text class="hotspot-item__body">{{ hotspot.body }}</text>
         </view>
       </view>
-
+      </template>
     </HeritageShell>
   </view>
 </template>
@@ -198,7 +202,7 @@ web-view {
   height: 560rpx;
   overflow: hidden;
   border-radius: 10rpx 10rpx 0 0;
-  background: #2b2a27;
+  background: $heritage-dark;
 }
 
 .viewer-image {
@@ -239,16 +243,12 @@ web-view {
 }
 
 .hotspot::after,
-.control::after,
-.scene-pill::after {
-  border: 0;
-}
 
 .hotspot-dot {
   width: 14rpx;
   height: 14rpx;
   border-radius: 50%;
-  background: #f9d36c;
+  background: $heritage-gold;
   box-shadow: 0 0 0 8rpx rgba(249, 211, 108, 0.18);
 }
 
@@ -280,16 +280,6 @@ web-view {
   padding: 18rpx 20rpx 0;
 }
 
-.control {
-  height: $heritage-tap-min;
-  border-radius: $heritage-radius-pill;
-  background: rgba($heritage-red, 0.1);
-  color: $heritage-red-dark;
-  font-size: 28rpx;
-  font-weight: 800;
-  line-height: $heritage-tap-min;
-  @include heritage-pressable(0.97, 0.85);
-}
 
 .scene-strip {
   width: 100%;
@@ -304,24 +294,7 @@ web-view {
   padding: 0 20rpx;
 }
 
-.scene-pill {
-  width: auto;
-  height: 72rpx;
-  margin: 0;
-  padding: 0 $heritage-space-2;
-  border: 1rpx solid rgba(119, 69, 41, 0.18);
-  border-radius: 999rpx;
-  background: rgba(255, 249, 239, 0.66);
-  color: $heritage-ink;
-  font-size: 24rpx;
-  font-weight: 800;
-  line-height: 72rpx;
-}
 
-.scene-pill.is-active {
-  background: linear-gradient(180deg, #c43b2a 0%, #981f18 100%);
-  color: $heritage-paper;
-}
 
 .fallback-copy {
   padding: 22rpx 24rpx 28rpx;
@@ -361,7 +334,7 @@ web-view {
   gap: 18rpx;
   margin-top: 20rpx;
   padding: 24rpx;
-  background: linear-gradient(120deg,#701f16,#b94728);
+  background: linear-gradient(120deg,$heritage-red-deep,$heritage-red);
   color: $heritage-paper;
 }
 
@@ -371,7 +344,7 @@ web-view {
   place-items: center;
   width: 82rpx;
   height: 82rpx;
-  border: 1rpx solid rgba(255,255,255,.55);
+  border: 1rpx solid rgba($heritage-white, .55);
   border-radius: 50%;
   font-family: "FengYaSong","STKaiti","KaiTi","Songti SC",serif;
   font-size: 42rpx;

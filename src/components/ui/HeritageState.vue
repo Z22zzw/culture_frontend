@@ -61,7 +61,7 @@ const emit = defineEmits<{
 }
 
 .heritage-state.is-loading .heritage-state__mark {
-  color: #b9863f;
+  color: $heritage-gold;
   background: rgba(185, 134, 63, 0.1);
   animation: heritage-state-pulse 1.6s ease-in-out infinite;
 }

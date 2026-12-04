@@ -3,6 +3,7 @@ import { onShareAppMessage, onShareTimeline } from "@dcloudio/uni-app";
 import { APP_SHARE_TITLE, SHARE_COVER_IMAGE } from "@/utils/share";
 import { computed, onMounted, ref } from "vue";
 import HeritageIcon from "@/components/ui/HeritageIcon.vue";
+import HeritageButton from "@/components/ui/HeritageButton.vue";
 import HeritageShell from "@/components/ui/HeritageShell.vue";
 import { request } from "@/api/request";
 import { cultureApi } from "@/api/culture";
@@ -10,11 +11,13 @@ import { openPage } from "@/utils/navigation";
 
 interface PanoramaBuilding { id: number; name: string; address: string; coverImage: string; thumbnail: string; panoramaUrl: string }
 const loading = ref(true);
+const loadError = ref(false);
 const list = ref<PanoramaBuilding[]>([]);
 const buildingCover = ref("");
 const lanternCover = ref("");
 const load = async () => {
-  try { list.value = await request<PanoramaBuilding[]>({ url: "/panoramas", method: "GET" }); } catch { list.value = []; } finally { loading.value = false; }
+  loadError.value = false;
+  try { list.value = await request<PanoramaBuilding[]>({ url: "/panoramas", method: "GET" }); } catch { list.value = []; loadError.value = true; } finally { loading.value = false; }
   // 暂无已发布全景建筑时，底图先借用建筑列表首建筑的普通封面，后续有全景内容再替换
   try { buildingCover.value = (await cultureApi.getBuildings({ page: 1, pageSize: 1 })).list[0]?.coverImage || ""; } catch { buildingCover.value = ""; }
   try { lanternCover.value = (await cultureApi.getLanternFestivalArticles(1, 1)).list[0]?.coverURL || ""; } catch { lanternCover.value = ""; }
@@ -31,6 +34,10 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 <template>
   <HeritageShell title="3D全景和非遗灯会" active-tab="home" show-back compact>
     <view class="panorama-list-page">
+      <view v-if="loadError" class="load-error">
+        <text>全景列表暂时没有加载出来</text>
+        <HeritageButton variant="text" size="sm" @click="load">重试</HeritageButton>
+      </view>
       <view class="entry-grid">
         <button class="entry-card panorama-entry" hover-class="is-pressed" :hover-stay-time="60" @tap="openPanorama">
           <image v-if="panoramaCover" :src="panoramaCover" mode="aspectFill" class="entry-photo" />
@@ -141,7 +148,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   height: 84rpx;
   place-items: center;
   margin-bottom: auto;
-  border: 1rpx solid rgba(255, 255, 255, 0.58);
+  border: 1rpx solid rgba($heritage-white, 0.58);
   border-radius: 50%;
   font-family: FengYaSong, "KaiTi", serif;
   font-size: 30rpx;
@@ -177,5 +184,14 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
 .entry-card {
   @include heritage-pressable(0.99, 0.94);
+}
+
+.load-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 $heritage-space-2 $heritage-space-1;
+  color: $heritage-text-muted;
+  font-size: 26rpx;
 }
 </style>

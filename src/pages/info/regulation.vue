@@ -228,7 +228,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
 .item-desc {
   margin-top: 4rpx;
-  color: #77675d;
+  color: $heritage-text-muted;
   font-size: 24rpx;
   font-weight: 600;
 }
@@ -314,7 +314,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
 .audit-status.is-muted {
   background: rgba(95, 84, 78, 0.12);
-  color: #6f625c;
+  color: $heritage-text-muted;
 }
 
 .audit-desc {

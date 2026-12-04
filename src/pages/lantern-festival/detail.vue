@@ -66,7 +66,7 @@ onShareTimeline(()=>({title:shareTitle(),query:`id=${id}`,imageUrl:SHARE_COVER_I
 }
 
 .kicker {
-  color: #b44428;
+  color: $heritage-red;
   font-size: 24rpx;
   font-weight: 700;
   letter-spacing: 3rpx;
@@ -75,7 +75,7 @@ onShareTimeline(()=>({title:shareTitle(),query:`id=${id}`,imageUrl:SHARE_COVER_I
 .title {
   display: block;
   margin: 15rpx 0;
-  color: #3e201a;
+  color: $heritage-text;
   font-family: "FengYaSong","STKaiti","KaiTi","Songti SC",serif;
   font-size: 46rpx;
   font-weight: 700;
@@ -86,7 +86,7 @@ onShareTimeline(()=>({title:shareTitle(),query:`id=${id}`,imageUrl:SHARE_COVER_I
 .date {
   display: block;
   padding-bottom: 28rpx;
-  color: #a59080;
+  color: $heritage-text-soft;
   font-size: 24rpx;
 }
 
@@ -104,7 +104,7 @@ onShareTimeline(()=>({title:shareTitle(),query:`id=${id}`,imageUrl:SHARE_COVER_I
   width: 100%;
   max-width: 100%;
   overflow: hidden;
-  color: #523b30;
+  color: $heritage-text-body;
   font-size: 30rpx;
   line-height: 1.9;
   overflow-wrap: anywhere;

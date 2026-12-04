@@ -58,7 +58,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 }
 
 .eyebrow {
-  color: #967341;
+  color: $heritage-brown;
   font-size: 24rpx;
   font-weight: 700;
   letter-spacing: .12em;
@@ -72,7 +72,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 }
 
 .desc {
-  color: #6e6259;
+  color: $heritage-text-muted;
   font-size: 24rpx;
   line-height: 1.65;
 }
@@ -90,7 +90,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   padding: 0;
   border: 0;
   text-align: left;
-  background: #2b211d;
+  background: $heritage-dark-warm;
 }
 
 .card image,
@@ -102,7 +102,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 }
 
 .shade {
-  background: linear-gradient(0deg,rgba(0,0,0,.72),rgba(0,0,0,.04) 65%);
+  background: linear-gradient(0deg,rgba($heritage-black, .72),rgba($heritage-black, .04) 65%);
 }
 
 .copy {
@@ -112,13 +112,13 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   left: 24rpx;
   display: grid;
   gap: 8rpx;
-  color: #fff;
+  color: $heritage-white;
 }
 
 .play {
   justify-self: start;
   padding: 5rpx 12rpx;
-  border: 1rpx solid rgba(255,255,255,.7);
+  border: 1rpx solid rgba($heritage-white, .7);
   border-radius: 99rpx;
   font-size: 24rpx;
 }
@@ -130,7 +130,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
 .address {
   overflow: hidden;
-  color: rgba(255,255,255,.8);
+  color: rgba($heritage-white, .8);
   font-size: 24rpx;
   text-overflow: ellipsis;
   white-space: nowrap;

@@ -142,7 +142,7 @@ onBackPress(() => {
   width: 9rpx;
   height: 9rpx;
   border-radius: 50%;
-  background: #bd8069;
+  background: $heritage-bronze;
   animation: typing-dot 1.2s infinite ease-in-out;
 }
 
@@ -300,7 +300,7 @@ onBackPress(() => {
 }
 
 .generated-label {
-  color: #7d5b4f;
+  color: $heritage-text-soft;
   font-size: 24rpx;
   line-height: 1.4;
 }

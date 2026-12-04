@@ -71,7 +71,7 @@ const updateValue = (event: InputEvent) => {
 /* #endif */
 
 .heritage-search__icon {
-  color: #382a22;
+  color: $heritage-text;
   font-size: 36rpx;
   line-height: 1;
 }

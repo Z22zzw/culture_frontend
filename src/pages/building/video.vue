@@ -54,9 +54,9 @@ onShareTimeline(() => ({ title: title.value || APP_SHARE_TITLE, query: "", image
 </template>
 
 <style scoped lang="scss">
-.video-page { display: grid; gap: 18rpx; min-height: calc(100vh - 160rpx); background: #080808; }
+.video-page { display: grid; gap: 18rpx; min-height: calc(100vh - 160rpx); background: $heritage-black; }
 .video-page--portrait { align-items: stretch; }
-.building-video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; }
+.building-video { display: block; width: 100%; aspect-ratio: 16 / 9; background: $heritage-black; }
 .building-video--portrait { height: calc(100vh - 160rpx); aspect-ratio: auto; }
 .video-hint { display: flex; align-items: center; justify-content: space-between; gap: 16rpx; padding: 0 22rpx 22rpx; color: #d9d9d9; font-size: 24rpx; }
 .video-fullscreen {
@@ -65,9 +65,9 @@ onShareTimeline(() => ({ title: title.value || APP_SHARE_TITLE, query: "", image
   padding: 0 $heritage-space-2;
   display: flex;
   align-items: center;
-  border: 1rpx solid rgba(255, 255, 255, 0.45);
+  border: 1rpx solid rgba($heritage-white, 0.45);
   border-radius: $heritage-radius-pill;
-  color: #fff;
+  color: $heritage-white;
   font-size: 26rpx;
   background: transparent;
   @include heritage-pressable(0.97, 0.8);

@@ -26,7 +26,12 @@ const favoriteBuildings = ref<BuildingSummary[]>([]);
 const favoriteProducts = ref<ProductSummary[]>([]);
 const favoritePosts = ref<PostSummary[]>([]);
 
+const loading = ref(false);
+const loadError = ref("");
+
 const loadFavorites = async () => {
+  loading.value = true;
+  loadError.value = "";
   try {
     const [buildingRefs, productRefs, postRefs] = await Promise.all([
       cultureApi.getFavorites("building"), cultureApi.getFavorites("product"), cultureApi.getFavorites("post"),
@@ -36,7 +41,9 @@ const loadFavorites = async () => {
     favoritePosts.value = (await Promise.all(postRefs.list.map((item) => cultureApi.getPostDetail(Number(item.targetId)).catch(() => null)))).filter(Boolean).map((item) => ({ ...item!, isFavorited: true }));
   } catch (error) {
     favoriteBuildings.value = []; favoriteProducts.value = []; favoritePosts.value = [];
-    uni.showToast({ title: error instanceof Error ? error.message : "收藏加载失败", icon: "none" });
+    loadError.value = error instanceof Error ? error.message : "收藏加载失败";
+  } finally {
+    loading.value = false;
   }
 };
 
@@ -66,11 +73,14 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   <HeritageShell title="我的收藏" active-tab="mine" show-back compact background-variant="plain">
     <HeritageSegmented :items="tabs" :active="active" @change="active = $event as FavoriteTab" />
 
-    <view class="toolbar">
+    <HeritageState v-if="loading" type="loading" title="正在读取收藏" description="请稍候" />
+    <HeritageState v-else-if="loadError" type="error" title="收藏加载失败" :description="loadError" action-text="重试" @action="loadFavorites" />
+
+    <view v-if="!loading && !loadError" class="toolbar">
       <text>共 <text class="toolbar__count">{{ active === 'building' ? favoriteBuildings.length : active === 'product' ? favoriteProducts.length : favoritePosts.length }}</text> 条收藏</text>
     </view>
 
-    <view v-if="active === 'building'" class="favorite-list">
+    <view v-if="!loading && !loadError && active === 'building'" class="favorite-list">
       <view v-for="item in favoriteBuildings" :key="item.id" class="favorite-item">
         <HeritageBuildingCard :item="item" compact />
         <view class="favorite-item__bar"><HeritageButton variant="text" size="sm" @click="removeFavorite('building', item.id)">取消收藏</HeritageButton></view>

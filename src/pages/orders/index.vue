@@ -169,7 +169,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
 .status.is-cancelled {
   background: rgba(92, 82, 75, 0.1);
-  color: #6f625a;
+  color: $heritage-text-muted;
 }
 
 .product-row {

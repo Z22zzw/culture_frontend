@@ -29,4 +29,4 @@ problems.smallFont.slice(0, 20).forEach((l) => console.log("  " + l));
 console.log(`样式中写死的 #hex：${problems.hex.length} 处（目标：改用 uni.scss 令牌）`);
 Object.entries(hexByFile).sort((a, b) => b[1] - a[1]).slice(0, 10).forEach(([f, n]) => console.log(`  ${n}  ${f}`));
 console.log(`页面内原生 <button>：${problems.rawButton} 处（仅 open-type / 表单场景可保留）`);
-process.exit(problems.smallFont.length ? 1 : 0);
+process.exit(problems.smallFont.length || problems.hex.length > 5 ? 1 : 0);

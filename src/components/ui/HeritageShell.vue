@@ -243,7 +243,7 @@ onMounted(readNavMetrics);
 .heritage-shell__subtitle {
   display: block;
   margin-top: 16rpx;
-  color: #4f2a1e;
+  color: $heritage-text;
   font-family: $heritage-font-ui;
   font-size: 26rpx;
   font-weight: 600;

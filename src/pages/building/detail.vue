@@ -424,8 +424,8 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
   height: 34rpx;
   margin: auto;
   border-radius: 50%;
-  color: #fff;
-  background: rgba(0, 0, 0, .62);
+  color: $heritage-white;
+  background: rgba($heritage-black, .62);
   font-size: 24rpx;
 }
 
@@ -434,7 +434,7 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
   inset: 0;
   width: 100%;
   height: 100%;
-  background: #000;
+  background: $heritage-black;
 }
 
 .carousel-video__cover,
@@ -450,10 +450,10 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
 .carousel-video__cover {
   padding: 0;
   border: 0;
-  background: #000;
+  background: $heritage-black;
 }
 
-.carousel-video__shade { background: rgba(0, 0, 0, .28); }
+.carousel-video__shade { background: rgba($heritage-black, .28); }
 
 .carousel-video__play {
   position: absolute;
@@ -464,10 +464,10 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
   width: 94rpx;
   height: 94rpx;
   transform: translate(-50%, -50%);
-  border: 2rpx solid rgba(255, 255, 255, .9);
+  border: 2rpx solid rgba($heritage-white, .9);
   border-radius: 50%;
-  color: #fff;
-  background: rgba(0, 0, 0, .48);
+  color: $heritage-white;
+  background: rgba($heritage-black, .48);
   font-size: 40rpx;
 }
 
@@ -481,10 +481,10 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
   padding: 0 24rpx;
   display: inline-flex;
   align-items: center;
-  border: 1rpx solid rgba(255, 255, 255, .65);
+  border: 1rpx solid rgba($heritage-white, .65);
   border-radius: $heritage-radius-control;
-  color: #fff;
-  background: rgba(0, 0, 0, .48);
+  color: $heritage-white;
+  background: rgba($heritage-black, .48);
   font-size: 24rpx;
 }
 
@@ -758,7 +758,7 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
   padding: 4rpx 12rpx;
   border-radius: 999rpx;
   background: rgba(110, 70, 45, 0.08);
-  color: #6a4a38;
+  color: $heritage-text-body;
   font-size: 24rpx;
   font-weight: 700;
 }
