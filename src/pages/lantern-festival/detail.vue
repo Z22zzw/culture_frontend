@@ -2,6 +2,7 @@
 import { onLoad, onShareAppMessage, onShareTimeline } from "@dcloudio/uni-app";
 import { computed, onMounted, ref } from "vue";
 import HeritagePreviewModal from "@/components/ui/HeritagePreviewModal.vue";
+import HeritageState from "@/components/ui/HeritageState.vue";
 import HeritageShell from "@/components/ui/HeritageShell.vue";
 import { cultureApi } from "@/api/culture";
 import type { LanternFestivalArticle } from "@/types/domain";
@@ -17,7 +18,16 @@ const renderedContent = computed(() => String(article.value?.content || "").repl
   const cleanAttrs = String(attrs).replace(/\sstyle\s*=\s*("[^"]*"|'[^']*')/i, "");
   return `<img${cleanAttrs} style="display:block;max-width:100%;width:auto;height:auto;object-fit:contain;">`;
 }));
-onLoad(q=>{id=Number(q?.id||0)}); onMounted(async()=>{try{article.value=await cultureApi.getLanternFestivalArticle(id)}catch(_){failed.value=true}});
+onLoad((q) => { id = Number(q?.id || 0); });
+const load = async () => {
+  failed.value = false;
+  try {
+    article.value = await cultureApi.getLanternFestivalArticle(id);
+  } catch (_) {
+    failed.value = true;
+  }
+};
+onMounted(load);
 const previewImage = (index: number) => { previewImageIndex.value = index; };
 const previewCover = () => { if (article.value?.coverURL) previewImage(0); };
 const handleRichTextTap = (event: any) => {
@@ -40,7 +50,8 @@ onShareTimeline(()=>({title:shareTitle(),query:`id=${id}`,imageUrl:SHARE_COVER_I
       <image v-if="article.coverURL" :src="article.coverURL" mode="widthFix" class="cover" @tap="previewCover" />
       <rich-text class="rich" :nodes="renderedContent" @tap="handleRichTextTap" />
     </view>
-    <view v-else class="empty">{{ failed ? "文章不存在或暂未发布" : "正在打开文章…" }}</view>
+    <HeritageState v-else-if="failed" type="error" title="文章暂时打不开" description="文章可能暂未发布，或网络不稳定。" action-text="重试" @action="load" />
+    <HeritageState v-else type="loading" title="正在打开文章" description="请稍候" />
     <HeritagePreviewModal v-model:index="previewImageIndex" :images="galleryImages" />
   </HeritageShell>
 </template>
@@ -51,7 +62,7 @@ onShareTimeline(()=>({title:shareTitle(),query:`id=${id}`,imageUrl:SHARE_COVER_I
   max-width: 100%;
   overflow: hidden;
   padding: 42rpx 38rpx 78rpx;
-  background: #fffdf8;
+  background: $heritage-paper;
 }
 
 .kicker {

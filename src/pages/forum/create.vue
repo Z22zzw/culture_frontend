@@ -135,7 +135,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
       <view class="media-grid">
         <view v-for="(item, index) in mediaItems" :key="`${item.preview}-${index}`" class="media-box">
           <image :src="item.preview" mode="aspectFill" class="media-preview" />
-          <view class="media-remove" role="button" aria-label="删除图片" @tap.stop="removeMedia(index)"><HeritageIcon name="close" :size="28" /></view>
+          <view class="media-remove" role="button" aria-label="删除图片" hover-class="is-pressed" :hover-stay-time="60" @tap.stop="removeMedia(index)"><HeritageIcon name="close" :size="28" /></view>
         </view>
         <view v-if="mediaItems.length < 9" class="media-add" role="button" hover-class="is-pressed" :hover-stay-time="60" @tap="addMedia"><HeritageIcon name="image" :size="48" /><text>添加图片</text></view>
       </view>
@@ -176,7 +176,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
 .field-icon {
   color: $heritage-text-muted;
-  font-size: 34rpx;
+  font-size: 32rpx;
 }
 
 .title-input {
@@ -184,7 +184,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   margin-left: 16rpx;
   color: $heritage-text;
   font-family: $heritage-font-ui;
-  font-size: 31rpx;
+  font-size: 30rpx;
 }
 
 .count,
@@ -258,7 +258,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 .building-chip__name {
   color: $heritage-ink;
   font-family: $heritage-font-display;
-  font-size: 25rpx;
+  font-size: 24rpx;
   font-weight: 800;
   line-height: 1.2;
 }
@@ -392,5 +392,9 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
 .submit-spacer {
   height: calc(136rpx + env(safe-area-inset-bottom));
+}
+
+.media-remove {
+  @include heritage-pressable(0.985, 0.88);
 }
 </style>

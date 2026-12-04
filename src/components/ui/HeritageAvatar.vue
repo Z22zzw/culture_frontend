@@ -58,7 +58,7 @@ watch(() => props.src, () => { imageFailed.value = false; });
 .heritage-avatar.is-medium {
   width: 86rpx;
   height: 86rpx;
-  font-size: 34rpx;
+  font-size: 32rpx;
 }
 
 .heritage-avatar.is-profile {

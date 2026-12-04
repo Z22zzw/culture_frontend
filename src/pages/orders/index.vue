@@ -80,7 +80,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
           <text class="order-no">{{ item.orderNo }}</text>
           <text :class="['status', `is-${item.status}`]">{{ item.statusText }}</text>
         </view>
-        <view class="product-row" @tap="openPage(`/pages/mall/detail?id=${item.product.id}`)">
+        <view class="product-row" role="button" hover-class="is-pressed" :hover-stay-time="60" @tap="openPage(`/pages/mall/detail?id=${item.product.id}`)">
           <image :src="item.product.coverImage" mode="aspectFill" class="product-image" />
           <view class="product-copy">
             <text class="product-name">{{ item.product.name }}</text>
@@ -208,12 +208,16 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
 .amount {
   color: $heritage-red;
-  font-size: 34rpx;
+  font-size: 32rpx;
   font-weight: 800;
 }
 
 .actions {
   display: flex;
   gap: $heritage-space-1;
+}
+
+.product-row {
+  @include heritage-pressable(0.985, 0.88);
 }
 </style>

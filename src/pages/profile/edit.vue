@@ -299,7 +299,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   margin-top: 26rpx;
   color: $heritage-ink;
   font-family: $heritage-font-display;
-  font-size: 34rpx;
+  font-size: 32rpx;
   font-weight: 800;
 }
 
@@ -381,7 +381,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   margin-top: 30rpx;
   padding: 34rpx;
   color: $heritage-ink;
-  font-size: 27rpx;
+  font-size: 26rpx;
   font-weight: 800;
 }
 
@@ -391,7 +391,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   border-color: rgba(189, 51, 37, 0.26);
   background: rgba(189, 51, 37, 0.08);
   color: $heritage-red;
-  font-size: 25rpx;
+  font-size: 24rpx;
   font-weight: 800;
 }
 </style>

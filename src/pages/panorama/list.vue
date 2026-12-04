@@ -14,7 +14,7 @@ const list = ref<PanoramaBuilding[]>([]);
 const buildingCover = ref("");
 const lanternCover = ref("");
 const load = async () => {
-  try { list.value = await request<PanoramaBuilding[]>({ url: "/panoramas", method: "GET" }); } finally { loading.value = false; }
+  try { list.value = await request<PanoramaBuilding[]>({ url: "/panoramas", method: "GET" }); } catch { list.value = []; } finally { loading.value = false; }
   // 暂无已发布全景建筑时，底图先借用建筑列表首建筑的普通封面，后续有全景内容再替换
   try { buildingCover.value = (await cultureApi.getBuildings({ page: 1, pageSize: 1 })).list[0]?.coverImage || ""; } catch { buildingCover.value = ""; }
   try { lanternCover.value = (await cultureApi.getLanternFestivalArticles(1, 1)).list[0]?.coverURL || ""; } catch { lanternCover.value = ""; }
@@ -94,7 +94,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   border: 0;
   border-radius: 18rpx;
   overflow: hidden;
-  color: #fff8e8;
+  color: $heritage-paper;
   text-align: left;
   box-shadow: 0 12rpx 24rpx rgba(67, 30, 20, 0.14);
 }

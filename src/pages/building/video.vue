@@ -47,7 +47,7 @@ onShareTimeline(() => ({ title: title.value || APP_SHARE_TITLE, query: "", image
       />
       <view class="video-hint">
         <text>{{ isPortrait ? '竖屏视频已铺满画面' : '横屏视频以 16:9 黑底播放' }}</text>
-        <button class="video-fullscreen" @tap="requestFullscreen">全屏播放</button>
+        <button class="video-fullscreen" hover-class="is-pressed" :hover-stay-time="60" @tap="requestFullscreen">全屏播放</button>
       </view>
     </view>
   </HeritageShell>
@@ -59,5 +59,17 @@ onShareTimeline(() => ({ title: title.value || APP_SHARE_TITLE, query: "", image
 .building-video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; }
 .building-video--portrait { height: calc(100vh - 160rpx); aspect-ratio: auto; }
 .video-hint { display: flex; align-items: center; justify-content: space-between; gap: 16rpx; padding: 0 22rpx 22rpx; color: #d9d9d9; font-size: 24rpx; }
-.video-fullscreen { margin: 0; padding: 10rpx 18rpx; border: 1rpx solid rgba(255,255,255,.45); border-radius: 8rpx; color: #fff; font-size: 24rpx; background: transparent; }
+.video-fullscreen {
+  min-height: $heritage-button-md;
+  margin: 0;
+  padding: 0 $heritage-space-2;
+  display: flex;
+  align-items: center;
+  border: 1rpx solid rgba(255, 255, 255, 0.45);
+  border-radius: $heritage-radius-pill;
+  color: #fff;
+  font-size: 26rpx;
+  background: transparent;
+  @include heritage-pressable(0.97, 0.8);
+}
 </style>

@@ -139,9 +139,9 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
         </view>
 
         <view class="control-row">
-          <button class="control" @tap="rotate(-30)">左转</button>
-          <button class="control" @tap="zoomed = !zoomed">{{ zoomed ? '还原' : '放大' }}</button>
-          <button class="control" @tap="rotate(30)">右转</button>
+          <button class="control" hover-class="is-pressed" :hover-stay-time="60" @tap="rotate(-30)">左转</button>
+          <button class="control" hover-class="is-pressed" :hover-stay-time="60" @tap="zoomed = !zoomed">{{ zoomed ? '还原' : '放大' }}</button>
+          <button class="control" hover-class="is-pressed" :hover-stay-time="60" @tap="rotate(30)">右转</button>
         </view>
 
         <scroll-view class="scene-strip" scroll-x :show-scrollbar="false">
@@ -230,7 +230,7 @@ web-view {
   border: 1rpx solid rgba(255, 247, 232, 0.72);
   border-radius: 999rpx;
   background: rgba(105, 23, 13, 0.72);
-  color: #fff7e8;
+  color: $heritage-paper;
   font-size: 24rpx;
   font-weight: 800;
   line-height: 72rpx;
@@ -281,13 +281,14 @@ web-view {
 }
 
 .control {
-  height: 80rpx;
-  border-radius: 999rpx;
+  height: $heritage-tap-min;
+  border-radius: $heritage-radius-pill;
   background: rgba(189, 51, 37, 0.1);
-  color: #8e251b;
+  color: $heritage-red-dark;
   font-size: 28rpx;
   font-weight: 800;
-  line-height: 80rpx;
+  line-height: $heritage-tap-min;
+  @include heritage-pressable(0.97, 0.85);
 }
 
 .scene-strip {
@@ -319,7 +320,7 @@ web-view {
 
 .scene-pill.is-active {
   background: linear-gradient(180deg, #c43b2a 0%, #981f18 100%);
-  color: #fff8ea;
+  color: $heritage-paper;
 }
 
 .fallback-copy {
@@ -343,7 +344,7 @@ web-view {
 .body {
   margin-top: 14rpx;
   color: $heritage-text-body;
-  font-size: 27rpx;
+  font-size: 26rpx;
   line-height: 1.6;
 }
 
@@ -361,7 +362,7 @@ web-view {
   margin-top: 20rpx;
   padding: 24rpx;
   background: linear-gradient(120deg,#701f16,#b94728);
-  color: #fff8e8;
+  color: $heritage-paper;
 }
 
 .lantern-mark {
@@ -411,8 +412,8 @@ web-view {
   margin-top: 20rpx;
   border-radius: 12rpx;
   background: $heritage-red-deep;
-  color: #fff8e8;
-  font-size: 27rpx;
+  color: $heritage-paper;
+  font-size: 26rpx;
   font-weight: 700;
 }
 
@@ -429,13 +430,13 @@ web-view {
 
 .hotspot-item__title {
   color: $heritage-red-deep;
-  font-size: 27rpx;
+  font-size: 26rpx;
   font-weight: 800;
 }
 
 .hotspot-item__body {
   margin-top: 6rpx;
-  color: #5b5048;
+  color: $heritage-text-body;
   font-size: 24rpx;
   line-height: 1.5;
 }

@@ -134,7 +134,7 @@ const openEntry = (entry: HomeEntry) => {
   margin-top: 10rpx;
   color: $heritage-ink;
   font-family: $heritage-font-ui;
-  font-size: 31rpx;
+  font-size: 30rpx;
   font-weight: 800;
   line-height: 1.14;
   text-align: center;

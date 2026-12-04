@@ -125,7 +125,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
     <template v-else>
     <swiper class="media-swiper" :style="galleryFrameStyle" circular indicator-dots indicator-color="rgba(255, 248, 239, 0.55)" indicator-active-color="#fff8ef" :current="activeImageIndex" @change="handleImageChange">
       <swiper-item v-for="(image, index) in product?.images" :key="`${image}-${index}`">
-        <view class="media-frame" @tap="previewImage(index)">
+        <view class="media-frame" role="button" aria-label="查看大图" hover-class="is-pressed" :hover-stay-time="60" @tap="previewImage(index)">
           <image :src="image" class="media-frame__blur" mode="aspectFill" aria-hidden="true" />
           <image :src="image" class="media" mode="aspectFit" @load="handleImageLoad(index, $event)" />
         </view>
@@ -156,7 +156,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
         <HeritageChip v-for="sku in product.skus" :key="sku.id" :active="selectedSku === sku.id" @click="selectedSku = sku.id">{{ sku.skuName }} · 库存 {{ sku.stock }}</HeritageChip>
       </view>
       <view v-if="slots.length" class="slot-list">
-        <view v-for="slot in slots" :key="slot.id" :class="['slot', selectedSlot === slot.id && 'is-active']" @tap="selectedSlot = slot.id">
+        <view v-for="slot in slots" :key="slot.id" :class="['slot', selectedSlot === slot.id && 'is-active']" role="button" hover-class="is-pressed" :hover-stay-time="60" @tap="selectedSlot = slot.id">
           <text>{{ slot.slotStart }}</text>
           <text>剩余 {{ slot.remaining }}/{{ slot.capacity }}</text>
         </view>
@@ -182,7 +182,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   min-height: 220px;
   overflow: hidden;
   border-radius: 10rpx;
-  background: #f3e7d2;
+  background: $heritage-paper-line;
 }
 
 .media-frame {
@@ -190,7 +190,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: #f3e7d2;
+  background: $heritage-paper-line;
 }
 
 .media-frame__blur {
@@ -280,7 +280,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 .desc {
   margin-top: 18rpx;
   color: #50443c;
-  font-size: 27rpx;
+  font-size: 26rpx;
   line-height: 1.65;
 }
 
@@ -358,5 +358,13 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
 .bottom-spacer {
   height: calc(144rpx + env(safe-area-inset-bottom));
+}
+
+.media-frame {
+  @include heritage-pressable(0.985, 0.88);
+}
+
+.slot {
+  @include heritage-pressable(0.985, 0.88);
 }
 </style>

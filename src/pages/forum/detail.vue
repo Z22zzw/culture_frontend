@@ -472,7 +472,7 @@ const sendComment = async () => {
   height: 72rpx;
   border-radius: $heritage-radius-pill;
   padding: 0 26rpx;
-  background: #efe5db;
+  background: $heritage-paper-line;
   color: $heritage-text;
   font-family: $heritage-font-ui;
   font-size: 26rpx;

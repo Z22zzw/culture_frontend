@@ -148,7 +148,7 @@ withDefaults(
   margin-top: 10rpx;
   color: $heritage-text;
   font-family: $heritage-font-ui;
-  font-size: 25rpx;
+  font-size: 24rpx;
   line-height: 1.55;
   @include heritage-ellipsis(3);
 }

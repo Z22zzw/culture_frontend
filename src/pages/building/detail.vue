@@ -23,6 +23,7 @@ const resources = ref<BuildingResource[]>([]);
 const resourceRequests = ref<ResourceAccessRequest[]>([]);
 const favorited = ref(false);
 const loading = ref(false);
+const loadError = ref("");
 const activeImageIndex = ref(0);
 const playingVideoID = ref<number>();
 const activeVideoSize = ref({ width: 0, height: 0 });
@@ -64,13 +65,14 @@ const loadTab = async () => {
 
 const load = async () => {
   loading.value = true;
+  loadError.value = "";
   try {
     detail.value = await cultureApi.getBuildingDetail(id.value);
     favorited.value = Boolean(detail.value.isFavorited);
     await loadTab();
   } catch (error) {
     richText.value = "建筑资料暂时无法加载，请稍后重试。";
-    uni.showToast({ title: error instanceof Error ? error.message : "建筑资料加载失败", icon: "none" });
+    loadError.value = error instanceof Error ? error.message : "建筑资料加载失败";
   } finally {
     loading.value = false;
   }
@@ -213,6 +215,7 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
 <template>
   <HeritageShell title="建筑详情" active-tab="building" show-back fixed-back compact :overlay-active="previewImageIndex >= 0" :background-variant="activeTab === 'restoration' ? 'sun' : 'plain'">
     <HeritageState v-if="loading" type="loading" title="正在读取建筑详情" description="正在加载建筑资料、图片和数字档案。" />
+    <HeritageState v-else-if="loadError" type="error" title="建筑资料加载失败" :description="loadError" action-text="重试" @action="load" />
 
     <template v-else>
     <swiper class="media-swiper" :style="carouselStyle" circular indicator-dots indicator-color="rgba(255, 248, 239, 0.55)" indicator-active-color="#fff8ef" :current="activeImageIndex" @change="handleImageChange">

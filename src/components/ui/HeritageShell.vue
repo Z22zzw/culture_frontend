@@ -157,7 +157,7 @@ onMounted(readNavMetrics);
   position: relative;
   min-height: 100vh;
   overflow-x: hidden;
-  background-color: #ead9c5;
+  background-color: $heritage-paper-line;
   color: $heritage-text;
   font-family: $heritage-font-ui;
 }
@@ -195,12 +195,12 @@ onMounted(readNavMetrics);
   bottom: 0;
   z-index: 0;
   height: 320rpx;
-  background: linear-gradient(180deg, rgba(234, 217, 197, 0), #ead9c5 85%);
+  background: linear-gradient(180deg, rgba(234, 217, 197, 0), $heritage-paper-line 85%);
   pointer-events: none;
 }
 
 .heritage-shell.is-home-bg {
-  background-color: #ead9c5;
+  background-color: $heritage-paper-line;
 }
 
 .heritage-shell.is-home-bg .heritage-shell__hero {

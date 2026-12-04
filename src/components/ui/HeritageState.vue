@@ -95,9 +95,9 @@ const emit = defineEmits<{
   display: block;
   max-width: 520rpx;
   margin-top: 10rpx;
-  color: #6d5c51;
+  color: $heritage-text-soft;
   font-family: $heritage-font-ui;
-  font-size: 25rpx;
+  font-size: 24rpx;
   line-height: 1.5;
 }
 

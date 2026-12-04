@@ -69,7 +69,7 @@ const onTap = () => {
 }
 
 .heritage-button.is-danger {
-  color: #8f2b20;
+  color: $heritage-red-brown;
   border-color: rgba(143, 43, 32, 0.32);
   background: rgba(255, 250, 243, 0.62);
 }

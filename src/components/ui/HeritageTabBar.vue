@@ -46,7 +46,7 @@ defineProps<{
   gap: 4rpx;
   min-width: 0;
   padding: 6rpx 0 4rpx;
-  color: #5b4535;
+  color: $heritage-text-body;
   user-select: none;
   transition: color 180ms ease, opacity 120ms ease;
 }

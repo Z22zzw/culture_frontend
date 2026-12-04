@@ -54,7 +54,7 @@ const emit = defineEmits<{ click: [] }>();
   justify-content: center;
   border: 1rpx solid rgba(168, 95, 46, 0.28);
   border-radius: 50%;
-  background: linear-gradient(180deg, #fffaf2, #f6e8d6);
+  background: linear-gradient(180deg, $heritage-paper, $heritage-paper-line);
   box-shadow: 0 4rpx 12rpx rgba(73, 42, 27, 0.1);
 }
 

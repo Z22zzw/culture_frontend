@@ -98,7 +98,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
       <view class="upload-grid">
         <view v-for="(image, index) in images" :key="`${image}-${index}`" class="upload-thumb">
           <image :src="image" mode="aspectFill" />
-          <view class="upload-thumb__remove" role="button" aria-label="删除图片" @tap.stop="removeImage(index)"><HeritageIcon name="close" :size="28" /></view>
+          <view class="upload-thumb__remove" role="button" aria-label="删除图片" hover-class="is-pressed" :hover-stay-time="60" @tap.stop="removeImage(index)"><HeritageIcon name="close" :size="28" /></view>
         </view>
         <view class="upload" role="button" hover-class="is-pressed" :hover-stay-time="60" @tap="addImage"><HeritageIcon name="image" :size="44" /><text>添加示意图</text></view>
       </view>
@@ -311,5 +311,9 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   margin-top: 12rpx;
   color: $heritage-text-muted;
   font-size: 24rpx;
+}
+
+.upload-thumb__remove {
+  @include heritage-pressable(0.985, 0.88);
 }
 </style>

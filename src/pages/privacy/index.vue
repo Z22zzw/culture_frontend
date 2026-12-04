@@ -195,9 +195,9 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
 .intro {
   margin-top: 30rpx;
-  color: #5b5048;
+  color: $heritage-text-body;
   font-family: $heritage-font-ui;
-  font-size: 25rpx;
+  font-size: 24rpx;
   line-height: 1.65;
 }
 
@@ -239,7 +239,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
 .section-content {
   margin-top: 6rpx;
-  color: #4e4038;
+  color: $heritage-text-body;
   font-family: $heritage-font-ui;
   font-size: 24rpx;
   line-height: 1.5;
@@ -282,7 +282,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
 .document-card__title {
   color: $heritage-ink;
-  font-size: 29rpx;
+  font-size: 28rpx;
   font-weight: 800;
 }
 
@@ -295,14 +295,14 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   display: block;
   margin-top: 14rpx;
   color: $heritage-ink;
-  font-size: 27rpx;
+  font-size: 26rpx;
   font-weight: 800;
 }
 
 .document-card__content {
   display: block;
   margin-top: 10rpx;
-  color: #4e4038;
+  color: $heritage-text-body;
   font-size: 24rpx;
   line-height: 1.65;
 }

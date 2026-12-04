@@ -180,7 +180,7 @@ onBackPress(() => {
   justify-content: center;
   gap: 18rpx;
   color: $heritage-text-muted;
-  font-size: 25rpx;
+  font-size: 24rpx;
 }
 
 .message {
@@ -203,7 +203,7 @@ onBackPress(() => {
   justify-content: center;
   border: 1rpx solid rgba(122,65,44,.2);
   border-radius: 50%;
-  background: #ead9c5;
+  background: $heritage-paper-line;
   object-fit: cover;
 }
 
@@ -213,13 +213,13 @@ onBackPress(() => {
   border-radius: 16rpx;
   background: rgba(255,248,239,.94);
   color: $heritage-text;
-  font-size: 27rpx;
+  font-size: 26rpx;
   line-height: 1.65;
   box-shadow: 0 4rpx 12rpx rgba(79,43,29,.08);
 }
 
 .user .bubble {
-  background: #8f2e20;
+  background: $heritage-red-brown;
   color: $heritage-cream;
 }
 
@@ -265,7 +265,7 @@ onBackPress(() => {
   height: 80rpx;
   padding: 0 $heritage-space-3;
   border-radius: 12rpx;
-  background: #8f2e20;
+  background: $heritage-red-brown;
   color: $heritage-cream;
   font-size: 28rpx;
   line-height: 80rpx;
@@ -338,7 +338,7 @@ onBackPress(() => {
   padding: 0;
   border: 0;
   background: transparent;
-  color: #8f2e20;
+  color: $heritage-red-brown;
   font-size: 24rpx;
   line-height: 1.4;
 }
@@ -358,7 +358,7 @@ onBackPress(() => {
   max-width: 680rpx;
   color: $heritage-text;
   font-family: $heritage-font-ui;
-  font-size: 27rpx;
+  font-size: 26rpx;
   line-height: 1.65;
   text-align: left;
 }

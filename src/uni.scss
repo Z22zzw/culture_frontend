@@ -175,10 +175,20 @@ $heritage-surface: #fffbf5;
 $heritage-surface-soft: rgba(255, 251, 245, 0.86);
 $heritage-border: #e6dfd4;
 $heritage-media-placeholder: #e8ddd0;
+/* 字号阶梯：辅助 24 / 次要 26 / 正文 28 / 小标题 30-32 / 标题 36-40+ */
+$heritage-fs-xs: 24rpx;
+$heritage-fs-sm: 26rpx;
+$heritage-fs-md: 28rpx;
+$heritage-fs-lg: 32rpx;
+$heritage-fs-xl: 40rpx;
+
 /* 补充色阶：主红的明暗两端、深红、棕金与正文次级色 */
 $heritage-red-light: #cf3c2f;
 $heritage-red-dark: #a82419;
 $heritage-red-deep: #6a1d13;
 $heritage-brown: #7a5c32;
 $heritage-text-body: #51453d;
+$heritage-red-brown: #8f2b20;
+$heritage-paper: #fff8e8; // 浅米纸面
+$heritage-paper-line: #ead9c5; // 纸面分割/占位
 

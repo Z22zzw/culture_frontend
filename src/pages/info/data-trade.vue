@@ -75,7 +75,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
       </view>
       <text v-if="!resourceRequests.length" class="empty-record">在建筑详情的数字档案中申请授权后会出现在这里。</text>
       <view v-else class="record-list">
-        <view v-for="item in resourceRequests" :key="item.id" class="record-item" @tap="openPage(`/pages/building/detail?id=${item.buildingId}&tab=archive`)">
+        <view v-for="item in resourceRequests" :key="item.id" class="record-item" role="button" hover-class="is-pressed" :hover-stay-time="60" @tap="openPage(`/pages/building/detail?id=${item.buildingId}&tab=archive`)">
           <view class="record-top">
             <text class="record-name">{{ item.resourceName }}</text>
             <text class="record-status">待审核</text>
@@ -169,8 +169,8 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
 .item-body {
   margin-top: 8rpx;
-  color: #5b5048;
-  font-size: 25rpx;
+  color: $heritage-text-body;
+  font-size: 24rpx;
   line-height: 1.5;
 }
 
@@ -209,8 +209,8 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 .empty-record {
   display: block;
   padding: 32rpx 0 10rpx;
-  color: #6d5c51;
-  font-size: 25rpx;
+  color: $heritage-text-soft;
+  font-size: 24rpx;
   line-height: 1.5;
 }
 
@@ -224,7 +224,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 .record-name {
   flex: 1;
   color: $heritage-ink;
-  font-size: 27rpx;
+  font-size: 26rpx;
   font-weight: 800;
   line-height: 1.35;
 }
@@ -242,7 +242,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 .record-body {
   margin-top: 10rpx;
   color: $heritage-text-body;
-  font-size: 25rpx;
+  font-size: 24rpx;
   line-height: 1.5;
 }
 
@@ -250,5 +250,9 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   margin-top: 12rpx;
   color: $heritage-text-muted;
   font-size: 24rpx;
+}
+
+.record-item {
+  @include heritage-pressable(0.985, 0.88);
 }
 </style>
