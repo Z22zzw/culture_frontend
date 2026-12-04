@@ -74,7 +74,7 @@ withDefaults(
   padding: 4rpx 14rpx;
   border: 1rpx solid rgba(255, 248, 239, 0.52);
   border-radius: $heritage-radius-pill;
-  background: rgba(255, 251, 245, 0.9);
+  background: rgba($heritage-surface, 0.9);
   color: $heritage-ink;
   font-size: 24rpx;
   font-weight: 700;
@@ -153,8 +153,8 @@ withDefaults(
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1rpx solid rgba(189, 51, 37, 0.2);
+  border: 1rpx solid rgba($heritage-red, 0.2);
   border-radius: 50%;
-  background: rgba(189, 51, 37, 0.08);
+  background: rgba($heritage-red, 0.08);
 }
 </style>

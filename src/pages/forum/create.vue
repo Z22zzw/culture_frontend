@@ -160,7 +160,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 .field,
 .building-link,
 .textarea-wrap {
-  border: 1rpx solid rgba(95, 54, 38, 0.22);
+  border: 1rpx solid rgba($heritage-line-base, 0.22);
   border-radius: 10rpx;
   background: rgba(255, 250, 242, 0.4);
 }
@@ -233,14 +233,14 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   grid-template-columns: 96rpx 1fr;
   gap: 14rpx;
   padding: 12rpx;
-  border: 1rpx solid rgba(95, 54, 38, 0.18);
+  border: 1rpx solid rgba($heritage-line-base, 0.18);
   border-radius: $heritage-radius-control;
   background: rgba(255, 250, 242, 0.62);
 }
 
 .building-chip.is-active {
   border-color: $heritage-red;
-  background: rgba(189, 51, 37, 0.08);
+  background: rgba($heritage-red, 0.08);
 }
 
 .building-chip__image {
@@ -363,7 +363,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 .media-add {
   flex-direction: column;
   gap: 10rpx;
-  border: 1rpx dashed rgba(95, 54, 38, 0.32);
+  border: 1rpx dashed rgba($heritage-line-base, 0.32);
   color: $heritage-text-muted;
   font-size: 24rpx;
 }
@@ -372,7 +372,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   margin-top: $heritage-space-3;
   padding: $heritage-space-1 $heritage-space-2;
   border-radius: $heritage-radius-control;
-  background: rgba(189, 51, 37, 0.07);
+  background: rgba($heritage-red, 0.07);
   color: $heritage-text;
   font-size: 24rpx;
   line-height: 1.6;

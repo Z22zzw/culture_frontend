@@ -283,7 +283,7 @@ web-view {
 .control {
   height: $heritage-tap-min;
   border-radius: $heritage-radius-pill;
-  background: rgba(189, 51, 37, 0.1);
+  background: rgba($heritage-red, 0.1);
   color: $heritage-red-dark;
   font-size: 28rpx;
   font-weight: 800;
@@ -425,7 +425,7 @@ web-view {
 
 .hotspot-item {
   padding: 18rpx 0 18rpx 22rpx;
-  border-left: 4rpx solid rgba(189, 51, 37, 0.38);
+  border-left: 4rpx solid rgba($heritage-red, 0.38);
 }
 
 .hotspot-item__title {

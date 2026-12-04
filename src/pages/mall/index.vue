@@ -114,7 +114,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   margin-top: $heritage-space-2;
   padding: 24rpx;
   border-color: $heritage-gold-border;
-  background: linear-gradient(135deg, rgba(255, 251, 245, 0.96) 0%, rgba(253, 244, 228, 0.92) 100%);
+  background: linear-gradient(135deg, rgba($heritage-surface, 0.96) 0%, rgba(253, 244, 228, 0.92) 100%);
 }
 
 .mall-banner__copy {
@@ -158,9 +158,9 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 2rpx solid rgba(189, 51, 37, 0.28);
+  border: 2rpx solid rgba($heritage-red, 0.28);
   border-radius: 20rpx;
-  background: rgba(189, 51, 37, 0.08);
+  background: rgba($heritage-red, 0.08);
   color: $heritage-red;
   font-family: $heritage-font-display;
   font-size: 28rpx;

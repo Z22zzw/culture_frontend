@@ -138,7 +138,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
 .live-badge {
   padding: 4rpx 16rpx;
-  border: 1rpx solid rgba(47, 111, 104, 0.24);
+  border: 1rpx solid rgba($heritage-teal, 0.24);
   border-radius: $heritage-radius-pill;
   background: $heritage-teal-soft;
   color: $heritage-teal;
@@ -169,7 +169,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
 .metric {
   padding: 18rpx 8rpx;
-  border: 1rpx solid rgba(47, 111, 104, 0.14);
+  border: 1rpx solid rgba($heritage-teal, 0.14);
   border-radius: $heritage-radius-control;
   background: rgba(212, 232, 228, 0.35);
   text-align: center;

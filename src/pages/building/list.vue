@@ -296,7 +296,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   min-height: 80rpx;
   margin-top: $heritage-space-1;
   padding: 0 $heritage-space-2;
-  border: 1rpx solid rgba(189, 51, 37, 0.24);
+  border: 1rpx solid rgba($heritage-red, 0.24);
   border-radius: $heritage-radius-control;
   background: rgba(255, 248, 236, 0.7);
   @include heritage-pressable(0.99, 0.92);
@@ -363,7 +363,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   min-width: 380rpx;
   min-height: 72rpx;
   padding: 0 $heritage-space-1;
-  border: 1rpx solid rgba(95, 54, 38, 0.2);
+  border: 1rpx solid rgba($heritage-line-base, 0.2);
   border-radius: $heritage-radius-control;
   color: $heritage-text-muted;
   background: rgba(255, 248, 236, 0.62);
@@ -371,7 +371,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 }
 
 .region-picker.is-selected {
-  border-color: rgba(189, 51, 37, 0.5);
+  border-color: rgba($heritage-red, 0.5);
   color: $heritage-ink;
 }
 

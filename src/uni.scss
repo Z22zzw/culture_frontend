@@ -160,7 +160,8 @@ $heritage-shadow-rest: 0 8rpx 22rpx rgba(78, 45, 28, 0.07);
 $heritage-shadow-raised: 0 12rpx 32rpx rgba(72, 38, 24, 0.16);
 $heritage-shadow-primary: 0 10rpx 24rpx rgba(150, 36, 24, 0.28);
 
-$heritage-line: rgba(95, 54, 38, 0.14);
+$heritage-line-base: #5f3626; // 线条/描边的基色（配合 rgba() 使用）
+$heritage-line: rgba($heritage-line-base, 0.14);
 $heritage-bronze: #a85f2e;
 
 /* 语义辅助色：打破单一红棕调，用于档案 / 可预览 / 已完成 / 合规 / 暖金点缀 */

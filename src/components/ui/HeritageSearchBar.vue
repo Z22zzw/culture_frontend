@@ -65,8 +65,8 @@ const updateValue = (event: InputEvent) => {
 
 /* #ifdef H5 */
 .heritage-search__field:focus-within {
-  border-color: rgba(189, 51, 37, 0.36);
-  box-shadow: 0 8rpx 20rpx rgba(72, 42, 26, 0.07), 0 0 0 4rpx rgba(189, 51, 37, 0.08);
+  border-color: rgba($heritage-red, 0.36);
+  box-shadow: 0 8rpx 20rpx rgba(72, 42, 26, 0.07), 0 0 0 4rpx rgba($heritage-red, 0.08);
 }
 /* #endif */
 

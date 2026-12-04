@@ -576,7 +576,7 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
 }
 
 .section-pill.is-teal {
-  border-color: rgba(47, 111, 104, 0.24);
+  border-color: rgba($heritage-teal, 0.24);
   background: $heritage-teal-soft;
   color: $heritage-teal;
 }
@@ -613,7 +613,7 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
 .timeline-item {
   position: relative;
   padding: 6rpx 0 26rpx 36rpx;
-  border-left: 2rpx solid rgba(189, 51, 37, 0.26);
+  border-left: 2rpx solid rgba($heritage-red, 0.26);
 }
 
 .timeline-item:last-child {
@@ -667,7 +667,7 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
   padding: 20rpx;
   border: 1rpx solid rgba(115, 54, 35, 0.14);
   border-radius: $heritage-radius-control;
-  background: rgba(255, 251, 245, 0.9);
+  background: rgba($heritage-surface, 0.9);
   box-shadow: $heritage-shadow-rest;
 }
 
@@ -683,7 +683,7 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1rpx solid rgba(47, 111, 104, 0.22);
+  border: 1rpx solid rgba($heritage-teal, 0.22);
   border-radius: $heritage-radius-control;
   background: $heritage-teal-soft;
   color: $heritage-teal;

@@ -166,7 +166,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   width: 100%;
   height: 360rpx;
   padding: 24rpx;
-  border: 1rpx solid rgba(95, 54, 38, 0.18);
+  border: 1rpx solid rgba($heritage-line-base, 0.18);
   border-radius: 8rpx;
   background: rgba(255, 250, 242, 0.48);
   color: $heritage-text;
@@ -200,7 +200,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   padding: 0 8rpx;
   box-sizing: border-box;
   @include heritage-pressable(0.97, 0.9);
-  border: 1rpx dashed rgba(95, 54, 38, 0.24);
+  border: 1rpx dashed rgba($heritage-line-base, 0.24);
   border-radius: 8rpx;
   color: $heritage-text-muted;
   text-align: center;
@@ -274,7 +274,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 .record-item {
   padding: 20rpx;
   border-radius: 8rpx;
-  background: rgba(189, 51, 37, 0.07);
+  background: rgba($heritage-red, 0.07);
 }
 
 .record-category,
@@ -293,7 +293,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 .record-status {
   padding: 4rpx 12rpx;
   border-radius: 999rpx;
-  background: rgba(189, 51, 37, 0.12);
+  background: rgba($heritage-red, 0.12);
   color: $heritage-red;
   font-size: 24rpx;
   font-weight: 800;

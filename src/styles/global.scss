@@ -83,7 +83,7 @@ text {
 .heritage-card {
   border: 1rpx solid rgba(132, 83, 54, 0.14);
   border-radius: 24rpx;
-  background: rgba(255, 251, 245, 0.86);
+  background: rgba($heritage-surface, 0.86);
   box-shadow: 0 8rpx 22rpx rgba(78, 45, 28, 0.07);
 }
 
@@ -175,7 +175,7 @@ text {
 
 .btn.secondary {
   color: $heritage-red;
-  border: 1rpx solid rgba(189, 51, 37, 0.55);
+  border: 1rpx solid rgba($heritage-red, 0.55);
   background: rgba(255, 250, 243, 0.78);
 }
 
@@ -200,7 +200,7 @@ text {
   gap: 8rpx;
   padding: 8rpx;
   border-radius: 24rpx;
-  background: rgba(255, 251, 245, 0.72);
+  background: rgba($heritage-surface, 0.72);
 }
 
 .segmented-item {

@@ -160,7 +160,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   min-height: 44rpx;
   padding: 0 16rpx;
   border-radius: 999rpx;
-  background: rgba(189, 51, 37, 0.1);
+  background: rgba($heritage-red, 0.1);
   color: $heritage-red;
   font-size: 24rpx;
   font-weight: 800;

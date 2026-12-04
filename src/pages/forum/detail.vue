@@ -313,7 +313,7 @@ const sendComment = async () => {
 }
 
 .location.is-pressed {
-  background-color: rgba(189, 51, 37, 0.06);
+  background-color: rgba($heritage-red, 0.06);
 }
 
 .location__name {
@@ -350,7 +350,7 @@ const sendComment = async () => {
 }
 
 .action.is-pressed {
-  background-color: rgba(189, 51, 37, 0.07);
+  background-color: rgba($heritage-red, 0.07);
 }
 
 .actions .is-on {

@@ -29,7 +29,7 @@ defineProps<{
   height: 114rpx;
   border: 1rpx solid rgba(132, 83, 54, 0.16);
   border-radius: 57rpx;
-  background: rgba(255, 251, 245, 0.96);
+  background: rgba($heritage-surface, 0.96);
   box-shadow: $heritage-shadow-raised;
   overflow: hidden;
   /* #ifdef H5 */
@@ -63,7 +63,7 @@ defineProps<{
   width: 68rpx;
   height: 54rpx;
   border-radius: 27rpx;
-  background: rgba(189, 51, 37, 0);
+  background: rgba($heritage-red, 0);
   opacity: 0;
   transform: translateX(-50%) scale(0.92);
   transition: opacity 180ms ease, background 180ms ease, box-shadow 180ms ease, transform 180ms ease;

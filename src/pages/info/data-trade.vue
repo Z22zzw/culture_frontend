@@ -140,11 +140,11 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 .item {
   padding: 20rpx;
   border-radius: $heritage-radius-control;
-  background: rgba(189, 51, 37, 0.08);
+  background: rgba($heritage-red, 0.08);
 }
 
 .item.is-allow {
-  border: 1rpx solid rgba(47, 111, 104, 0.22);
+  border: 1rpx solid rgba($heritage-teal, 0.22);
   background: rgba(212, 232, 228, 0.42);
 }
 
@@ -233,7 +233,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   flex: none;
   padding: 4rpx 12rpx;
   border-radius: 999rpx;
-  background: rgba(189, 51, 37, 0.12);
+  background: rgba($heritage-red, 0.12);
   color: $heritage-red;
   font-size: 24rpx;
   font-weight: 800;

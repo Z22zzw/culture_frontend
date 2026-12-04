@@ -52,9 +52,9 @@ const emit = defineEmits<{
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1rpx solid rgba(189, 51, 37, 0.18);
+  border: 1rpx solid rgba($heritage-red, 0.18);
   border-radius: 50%;
-  background: rgba(189, 51, 37, 0.08);
+  background: rgba($heritage-red, 0.08);
   color: $heritage-red;
   font-size: 30rpx;
   font-weight: 800;

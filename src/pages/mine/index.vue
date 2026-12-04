@@ -197,7 +197,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 }
 
 .stat.is-pressed {
-  background-color: rgba(189, 51, 37, 0.07);
+  background-color: rgba($heritage-red, 0.07);
 }
 
 .stat-value {

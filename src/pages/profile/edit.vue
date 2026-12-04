@@ -312,7 +312,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   display: flex;
   align-items: center;
   min-height: 118rpx;
-  border-bottom: 1rpx solid rgba(95, 54, 38, 0.16);
+  border-bottom: 1rpx solid rgba($heritage-line-base, 0.16);
 }
 
 .form-row:last-child {
@@ -331,7 +331,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   flex: 1;
   height: 72rpx;
   padding: 0 18rpx;
-  border: 1rpx solid rgba(95, 54, 38, 0.22);
+  border: 1rpx solid rgba($heritage-line-base, 0.22);
   border-radius: 8rpx;
   color: $heritage-text;
   font-family: $heritage-font-ui;
@@ -350,7 +350,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 }
 
 .clear.is-pressed {
-  background-color: rgba(189, 51, 37, 0.08);
+  background-color: rgba($heritage-red, 0.08);
 }
 
 .row-value {
@@ -361,8 +361,8 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 }
 
 .auth-tag {
-  border-color: rgba(189, 51, 37, 0.22);
-  background: rgba(189, 51, 37, 0.1);
+  border-color: rgba($heritage-red, 0.22);
+  background: rgba($heritage-red, 0.1);
   color: $heritage-red;
 }
 
@@ -388,8 +388,8 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 .unsaved-tip {
   margin-top: 24rpx;
   padding: 20rpx 24rpx;
-  border-color: rgba(189, 51, 37, 0.26);
-  background: rgba(189, 51, 37, 0.08);
+  border-color: rgba($heritage-red, 0.26);
+  background: rgba($heritage-red, 0.08);
   color: $heritage-red;
   font-size: 24rpx;
   font-weight: 800;

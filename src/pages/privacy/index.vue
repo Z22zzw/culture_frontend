@@ -143,7 +143,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   padding: 38rpx 30rpx 32rpx;
   border: 1rpx solid $heritage-gold-border;
   border-radius: $heritage-radius-card;
-  background: rgba(255, 251, 245, 0.96);
+  background: rgba($heritage-surface, 0.96);
   box-shadow: $heritage-shadow-raised;
 }
 
@@ -204,7 +204,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 .section-list {
   margin-top: 24rpx;
   padding: 22rpx 20rpx;
-  border: 1rpx solid rgba(95, 54, 38, 0.18);
+  border: 1rpx solid rgba($heritage-line-base, 0.18);
   border-radius: 8rpx;
 }
 
@@ -269,7 +269,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 .document-card {
   margin-top: 18rpx;
   padding: 22rpx;
-  border: 1rpx solid rgba(189, 51, 37, 0.24);
+  border: 1rpx solid rgba($heritage-red, 0.24);
   border-radius: 8rpx;
   background: rgba(255, 247, 235, 0.82);
 }
@@ -333,7 +333,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 }
 
 .check-row__toggle.is-pressed {
-  background-color: rgba(189, 51, 37, 0.07);
+  background-color: rgba($heritage-red, 0.07);
 }
 
 .radio {

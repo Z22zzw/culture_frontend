@@ -58,7 +58,7 @@ const onTap = () => {
 
 .heritage-button.is-secondary {
   color: $heritage-red;
-  border-color: rgba(189, 51, 37, 0.55);
+  border-color: rgba($heritage-red, 0.55);
   background: rgba(255, 250, 243, 0.62);
 }
 

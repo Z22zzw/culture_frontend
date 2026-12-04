@@ -43,7 +43,7 @@ const emit = defineEmits<{ click: [] }>();
 }
 
 .heritage-cell:last-child { border-bottom: 0; }
-.heritage-cell.is-pressed { background-color: rgba(189, 51, 37, 0.07); }
+.heritage-cell.is-pressed { background-color: rgba($heritage-red, 0.07); }
 
 .heritage-cell__icon {
   flex: 0 0 auto;
@@ -52,7 +52,7 @@ const emit = defineEmits<{ click: [] }>();
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1rpx solid rgba(168, 95, 46, 0.28);
+  border: 1rpx solid rgba($heritage-bronze, 0.28);
   border-radius: 50%;
   background: linear-gradient(180deg, $heritage-paper, $heritage-paper-line);
   box-shadow: 0 4rpx 12rpx rgba(73, 42, 27, 0.1);

@@ -296,7 +296,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 .sku.is-active,
 .slot.is-active {
   border-color: $heritage-red;
-  background: rgba(189, 51, 37, 0.1);
+  background: rgba($heritage-red, 0.1);
   color: $heritage-red;
 }
 
@@ -310,7 +310,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   padding: 0 $heritage-space-2;
   border: 1rpx solid transparent;
   border-radius: $heritage-radius-control;
-  background: rgba(189, 51, 37, 0.08);
+  background: rgba($heritage-red, 0.08);
   color: $heritage-text;
   font-size: 26rpx;
 }
@@ -324,7 +324,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   align-items: center;
   gap: $heritage-space-2;
   padding: $heritage-space-1 $heritage-space-3 calc(#{$heritage-space-1} + env(safe-area-inset-bottom));
-  border-top: 1rpx solid rgba(95, 54, 38, 0.16);
+  border-top: 1rpx solid rgba($heritage-line-base, 0.16);
   background: rgba(255, 250, 242, 0.96);
   box-shadow: 0 -8rpx 24rpx rgba(72, 38, 24, 0.08);
 }
@@ -347,7 +347,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 }
 
 .favorite-btn.is-pressed {
-  background-color: rgba(189, 51, 37, 0.07);
+  background-color: rgba($heritage-red, 0.07);
 }
 
 .favorite-btn__label {

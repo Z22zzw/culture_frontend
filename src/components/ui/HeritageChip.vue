@@ -18,7 +18,7 @@ const emit = defineEmits<{ click: [] }>();
   min-height: 72rpx;
   box-sizing: border-box;
   padding: 0 $heritage-space-2;
-  border: 1rpx solid rgba(95, 54, 38, 0.2);
+  border: 1rpx solid rgba($heritage-line-base, 0.2);
   border-radius: $heritage-radius-pill;
   background: rgba(255, 248, 236, 0.66);
   color: $heritage-text;

@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, nextTick, ref } from "vue";
 import { onBackPress, onUnload } from "@dcloudio/uni-app";
+import HeritageButton from "@/components/ui/HeritageButton.vue";
+import HeritageChip from "@/components/ui/HeritageChip.vue";
 import HeritageShell from "@/components/ui/HeritageShell.vue";
 import { cultureApi } from "@/api/culture";
 import { useAppStore } from "@/stores/app";
@@ -106,9 +108,9 @@ onBackPress(() => {
             <rich-text class="bubble rich-bubble" :nodes="renderAssistant(item.content)" />
             <view class="assistant-actions">
               <!-- #ifdef H5 -->
-              <button v-if="item.status === 'pass' && item.markedText?.content" class="feedback-link" @tap="saveAnswer(item)">保存回答（含AI标识）</button>
+              <HeritageButton v-if="item.status === 'pass' && item.markedText?.content" variant="text" size="sm" @click="saveAnswer(item)">保存回答（含AI标识）</HeritageButton>
               <!-- #endif -->
-              <button class="feedback-link" @tap="goFeedback(item)">反馈/纠错</button>
+              <HeritageButton variant="text" size="sm" @click="goFeedback(item)">反馈/纠错</HeritageButton>
             </view>
           </view>
           <text v-else class="bubble">{{ item.content }}</text>
@@ -116,8 +118,8 @@ onBackPress(() => {
         </template>
         <view v-if="sending && !messages[messages.length - 1]?.content" id="typing" class="message assistant"><view class="avatar"><image :src="aiAssets.avatar" mode="aspectFill" /></view><text class="bubble typing-bubble"><text>正在生成</text><i></i><i></i><i></i></text></view>
       </scroll-view>
-      <scroll-view class="suggestions" scroll-x :show-scrollbar="false"><view class="suggestion-track"><button v-for="item in suggestions" :key="item" class="suggestion" @tap="send(item)">{{ item }}</button></view></scroll-view>
-      <view class="composer"><input v-model="input" class="input" maxlength="1000" confirm-type="send" placeholder="问问建筑、活动或平台功能" @confirm="send()" /><button class="send" :disabled="!input.trim() || sending" @tap="send()">发送</button></view>
+      <scroll-view class="suggestions" scroll-x :show-scrollbar="false"><view class="suggestion-track"><HeritageChip v-for="item in suggestions" :key="item" @click="send(item)">{{ item }}</HeritageChip></view></scroll-view>
+      <view class="composer"><input v-model="input" class="input" maxlength="1000" confirm-type="send" placeholder="问问建筑、活动或平台功能" @confirm="send()" /><HeritageButton class="send" :disabled="!input.trim() || sending" :loading="sending" @click="send()">发送</HeritageButton></view>
       <text class="notice">AI生成，仅供参考；离开本页面后，本次对话将自动清空</text>
     </view>
   </HeritageShell>
@@ -232,18 +234,6 @@ onBackPress(() => {
   gap: 12rpx;
 }
 
-.suggestion {
-  min-height: 72rpx;
-  display: inline-flex;
-  align-items: center;
-  box-sizing: border-box;
-  padding: 0 $heritage-space-2;
-  border: 1rpx solid rgba(143,46,32,.24);
-  border-radius: 999rpx;
-  background: $heritage-cream;
-  color: #7d271d;
-  font-size: 26rpx;
-}
 
 .composer {
   display: flex;
@@ -253,27 +243,19 @@ onBackPress(() => {
 
 .input {
   flex: 1;
-  height: 80rpx;
-  padding: 0 20rpx;
+  height: $heritage-tap-min;
+  padding: 0 $heritage-space-2;
   border: 1rpx solid rgba(122,65,44,.24);
-  border-radius: 12rpx;
+  border-radius: $heritage-radius-control;
   background: rgba(255,248,239,.94);
   font-size: 26rpx;
 }
 
 .send {
-  height: 80rpx;
-  padding: 0 $heritage-space-3;
-  border-radius: 12rpx;
-  background: $heritage-red-brown;
-  color: $heritage-cream;
-  font-size: 28rpx;
-  line-height: 80rpx;
+  flex: none;
+  min-width: 144rpx;
 }
 
-.send[disabled] {
-  opacity: .45;
-}
 
 /* Keep the page fixed; only the conversation area should scroll. */
 .assistant-page {
@@ -330,22 +312,7 @@ onBackPress(() => {
   gap: 22rpx;
 }
 
-.feedback-link {
-  min-height: 72rpx;
-  display: inline-flex;
-  align-items: center;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: $heritage-red-brown;
-  font-size: 24rpx;
-  line-height: 1.4;
-}
 
-.feedback-link::after {
-  border: 0;
-}
 
 .empty-dialog__welcome {
   width: 48%;
