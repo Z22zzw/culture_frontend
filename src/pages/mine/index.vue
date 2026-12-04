@@ -5,6 +5,8 @@ import { computed, ref } from "vue";
 import { onShow } from "@dcloudio/uni-app";
 import HeritageAvatar from "@/components/ui/HeritageAvatar.vue";
 import HeritageShell from "@/components/ui/HeritageShell.vue";
+import HeritageButton from "@/components/ui/HeritageButton.vue";
+import HeritageCell from "@/components/ui/HeritageCell.vue";
 import { cultureApi } from "@/api/culture";
 import { useAppStore } from "@/stores/app";
 import { openPage } from "@/utils/navigation";
@@ -17,23 +19,22 @@ const agreementVersion = computed(() => (appStore.agreement?.version || "1.0.0")
 const isH5Development = import.meta.env.DEV && uni.getSystemInfoSync().uniPlatform !== "mp-weixin";
 const loginStateText = computed(() => {
   if (appStore.isLoggedIn) return isH5Development ? "已登录（H5 测试环境）" : "已登录";
-  return isH5Development ? "未登录（H5 可使用测试登录）" : "未登录";
+  return isH5Development ? "未登录（H5 可使用测试登录）" : "登录后同步收藏、订单和消息";
 });
 
 const stats = ref([
-  { label: "收藏", value: 0, target: "/pages/favorites/index", icon: "☆" },
-  { label: "订单", value: 0, target: "/pages/orders/index", icon: "▣" },
-  { label: "消息", value: 0, target: "/pages/messages/index", icon: "◔" },
+  { label: "收藏", value: 0, target: "/pages/favorites/index" },
+  { label: "订单", value: 0, target: "/pages/orders/index" },
+  { label: "消息", value: 0, target: "/pages/messages/index" },
 ]);
 
-const menu = [
-  { title: "我的订单", icon: "▤", url: "/pages/orders/index" },
-  { title: "我的收藏", icon: "☆", url: "/pages/favorites/index" },
-  { title: "消息中心", icon: "◔", url: "/pages/messages/index" },
-  { title: "意见反馈", icon: "✎", url: "/pages/feedback/index" },
-  { title: "用户协议", icon: "▧", url: "/pages/privacy/index" },
-  { title: "退出登录", icon: "↩", action: "logout" },
-];
+const menu = computed(() => [
+  { title: "我的订单", icon: "order" as const, url: "/pages/orders/index", badge: 0 },
+  { title: "我的收藏", icon: "star" as const, url: "/pages/favorites/index", badge: 0 },
+  { title: "消息中心", icon: "message" as const, url: "/pages/messages/index", badge: stats.value[2]?.value || 0 },
+  { title: "意见反馈", icon: "edit" as const, url: "/pages/feedback/index", badge: 0 },
+  { title: "数字监管", icon: "doc" as const, url: "/pages/info/regulation", badge: 0 },
+]);
 
 async function refreshStats() {
   if (!appStore.isLoggedIn) {
@@ -41,13 +42,13 @@ async function refreshStats() {
     return;
   }
   try {
-    const [buildingFavorites, postFavorites, unread] = await Promise.all([cultureApi.getFavorites("building"), cultureApi.getFavorites("post"), cultureApi.getUnreadCount()]);
+    const [buildingFavorites, postFavorites, unread, orders] = await Promise.all([cultureApi.getFavorites("building"), cultureApi.getFavorites("post"), cultureApi.getUnreadCount(), cultureApi.getOrders("all")]);
     const favoriteCount = buildingFavorites.total + postFavorites.total;
 
     stats.value = [
-      { label: "收藏", value: favoriteCount, target: "/pages/favorites/index", icon: "☆" },
-      { label: "订单", value: 0, target: "/pages/orders/index", icon: "▣" },
-      { label: "消息", value: unread.unread || 0, target: "/pages/messages/index", icon: "◔" },
+      { label: "收藏", value: favoriteCount, target: "/pages/favorites/index" },
+      { label: "订单", value: orders.list.filter((order) => order.status !== "cancelled").length, target: "/pages/orders/index" },
+      { label: "消息", value: unread.unread || 0, target: "/pages/messages/index" },
     ];
   } catch {
     stats.value = stats.value.map((item) => ({ ...item, value: 0 }));
@@ -58,21 +59,26 @@ const login = async () => {
   try {
     if (await appStore.loginWithWeChat()) {
       await refreshStats();
-      uni.showToast({ title: "登录成功", icon: "success" });
+      uni.showToast({ title: "登录成功" });
     }
   } catch {
-    uni.showToast({ title: "登录失败，请重试", icon: "none" });
+    uni.showToast({ title: "登录失败，请重试" });
   }
 };
 
-const openMenu = (item: (typeof menu)[number]) => {
-  if (item.action === "logout") {
-    appStore.logout();
-    refreshStats();
-    uni.showToast({ title: "已退出登录", icon: "none" });
-    return;
-  }
-  if (item.url) openPage(item.url);
+const confirmLogout = () => {
+  uni.showModal({
+    title: "退出登录",
+    content: "退出后将无法查看收藏、订单和消息，确定退出吗？",
+    confirmText: "退出",
+    confirmColor: "#8f2b20",
+    success: (res) => {
+      if (!res.confirm) return;
+      appStore.logout();
+      refreshStats();
+      uni.showToast({ title: "已退出登录", icon: "none" });
+    },
+  });
 };
 
 onShow(refreshStats);
@@ -88,39 +94,32 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
         <view class="profile-copy">
           <view class="name-row">
             <text class="nickname">{{ appStore.user?.nickname || '游客' }}</text>
-            <text v-if="appStore.isLoggedIn" class="heritage-tag">普通用户</text>
+            
           </view>
           <text class="login-state">{{ loginStateText }}</text>
         </view>
-        <button class="edit" @tap="appStore.isLoggedIn ? openPage('/pages/profile/edit') : login()">{{ appStore.isLoggedIn ? '编辑资料 ›' : '登录 ›' }}</button>
+        <HeritageButton v-if="appStore.isLoggedIn" variant="secondary" size="sm" @click="openPage('/pages/profile/edit')">编辑资料</HeritageButton>
+        <HeritageButton v-else @click="login">微信登录</HeritageButton>
       </view>
 
       <view class="stat-grid">
-        <view v-for="item in stats" :key="item.label" class="stat" @tap="openPage(item.target)">
-          <view class="stat-icon">{{ item.icon }}</view>
-          <view>
-            <text class="stat-label">{{ item.label }}</text>
-            <text class="stat-value">{{ item.value }}</text>
-          </view>
+        <view v-for="item in stats" :key="item.label" class="stat" hover-class="is-pressed" :hover-stay-time="60" @tap="openPage(item.target)">
+          <text :class="['stat-value', item.value > 0 && item.label === '消息' && 'is-alert']">{{ item.value }}</text>
+          <text class="stat-label">{{ item.label }}</text>
         </view>
       </view>
     </view>
 
     <view class="menu-card heritage-card">
-      <view v-for="item in menu" :key="item.title" class="menu-item" @tap="openMenu(item)">
-        <text class="menu-icon">{{ item.icon }}</text>
-        <text class="menu-title">{{ item.title }}</text>
-        <text class="menu-arrow">›</text>
-      </view>
+      <HeritageCell v-for="item in menu" :key="item.title" :title="item.title" :icon="item.icon" :badge="item.badge" @click="openPage(item.url)" />
     </view>
 
-    <view class="privacy-card heritage-card" hover-class="is-pressed" :hover-stay-time="60" @tap="openPage('/pages/privacy/index')">
-      <text class="privacy-icon">盾</text>
-      <view class="privacy-copy">
-        <text class="privacy-title">服务与隐私保护</text>
-        <text class="privacy-text">合规说明与保障，守护文化遗产数字安全</text>
-      </view>
-      <text class="privacy-version">协议版本 {{ agreementVersion }} ›</text>
+    <view class="privacy-card heritage-card">
+      <HeritageCell title="用户协议与隐私保护" desc="合规说明与保障，守护文化遗产数字安全" icon="shield" :value="`v${agreementVersion}`" @click="openPage('/pages/privacy/index')" />
+    </view>
+
+    <view v-if="appStore.isLoggedIn" class="logout-wrap">
+      <HeritageButton variant="danger" block @click="confirmLogout">退出登录</HeritageButton>
     </view>
   </HeritageShell>
 </template>
@@ -128,15 +127,16 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 <style scoped lang="scss">
 .profile-card {
   margin-top: 44rpx;
-  padding: 26rpx 26rpx 22rpx;
+  padding: $heritage-space-2 $heritage-space-2 0;
+  border-radius: $heritage-radius-card;
 }
 
 .profile-row {
   display: flex;
   align-items: center;
-  gap: 20rpx;
-  padding-bottom: 24rpx;
-  border-bottom: 1rpx solid rgba(95, 54, 38, 0.18);
+  gap: $heritage-space-1;
+  padding-bottom: $heritage-space-2;
+  border-bottom: 1rpx solid $heritage-line;
 }
 
 .profile-copy {
@@ -150,150 +150,82 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   gap: 14rpx;
 }
 
-.nickname,
-.stat-value,
-.privacy-title {
-  color: #5d160c;
-  font-weight: 800;
-}
-
 .nickname {
+  color: $heritage-ink;
   font-family: $heritage-font-display;
   font-size: 38rpx;
+  font-weight: 800;
 }
 
 .login-state {
   display: block;
   margin-top: 8rpx;
-  color: #7c695f;
-  font-size: 25rpx;
-}
-
-.edit {
-  color: #9c2f24;
+  color: $heritage-text-muted;
   font-size: 24rpx;
-  font-weight: 700;
+  line-height: 1.4;
 }
 
 .stat-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  padding-top: 20rpx;
 }
 
 .stat {
   display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 14rpx;
-}
-
-.stat-icon,
-.menu-icon {
-  width: 54rpx;
-  height: 54rpx;
-  display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  border-radius: 50%;
-  border: 1rpx solid rgba(189, 51, 37, 0.18);
-  color: #bd3325;
-  background: #fff8ef;
-  box-shadow: 0 4rpx 12rpx rgba(73, 42, 27, 0.08);
+  gap: 6rpx;
+  min-height: 128rpx;
+  border-radius: $heritage-radius-control;
+  transition: background-color 120ms ease;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.stat-label,
+.stat + .stat {
+  position: relative;
+}
+
+.stat + .stat::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 32rpx;
+  bottom: 32rpx;
+  width: 1rpx;
+  background: $heritage-line;
+}
+
+.stat.is-pressed {
+  background-color: rgba($heritage-red, 0.07);
+}
+
 .stat-value {
-  display: block;
-}
-
-.stat-label {
-  color: #5d160c;
-  font-size: 24rpx;
-}
-
-.stat-value {
+  color: $heritage-ink;
   font-family: $heritage-font-ui;
-  font-size: 34rpx;
+  font-size: 40rpx;
+  font-weight: 800;
   line-height: 1;
 }
 
-.menu-card {
-  margin-top: 18rpx;
-  padding: 10rpx 26rpx;
+.stat-value.is-alert {
+  color: $heritage-red;
 }
 
-.menu-item {
-  display: flex;
-  align-items: center;
-  min-height: 80rpx;
-  border-bottom: 1rpx solid rgba(95, 54, 38, 0.16);
-}
-
-.menu-item:last-child {
-  border-bottom: 0;
-}
-
-.menu-title {
-  flex: 1;
-  margin-left: 22rpx;
-  color: #5d160c;
-  font-family: $heritage-font-display;
-  font-size: 29rpx;
-  font-weight: 800;
-}
-
-.menu-arrow {
-  color: #766a60;
-  font-size: 38rpx;
-}
-
-.privacy-card {
-  display: flex;
-  align-items: center;
-  gap: 22rpx;
-  margin-top: 20rpx;
-  padding: 28rpx;
-  @include heritage-pressable(0.99, 0.94);
-}
-
-.privacy-icon {
-  width: 78rpx;
-  height: 78rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #b9863f;
-  font-size: 28rpx;
-  font-weight: 800;
-}
-
-.privacy-copy {
-  flex: 1;
-  min-width: 0;
-}
-
-.privacy-version {
-  flex: 0 0 auto;
+.stat-label {
   color: $heritage-text-muted;
-  font-size: 22rpx;
-  white-space: nowrap;
+  font-size: 24rpx;
 }
 
-.privacy-title,
-.privacy-text {
-  display: block;
+.menu-card,
+.privacy-card {
+  margin-top: $heritage-space-2;
+  padding: 0 $heritage-space-1;
+  border-radius: $heritage-radius-card;
 }
 
-.privacy-title {
-  font-family: $heritage-font-display;
-  font-size: 28rpx;
-}
-
-.privacy-text {
-  margin-top: 6rpx;
-  color: #7c695f;
-  font-size: 22rpx;
-  text-wrap: pretty;
+.logout-wrap {
+  margin-top: $heritage-space-4;
+  padding: 0 $heritage-space-1;
 }
 </style>

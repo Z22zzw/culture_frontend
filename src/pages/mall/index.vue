@@ -3,6 +3,7 @@ import { onShareAppMessage, onShareTimeline } from "@dcloudio/uni-app";
 import { APP_SHARE_TITLE, SHARE_COVER_IMAGE } from "@/utils/share";
 import { computed, onMounted, ref } from "vue";
 import HeritageSegmented from "@/components/ui/HeritageSegmented.vue";
+import HeritageChip from "@/components/ui/HeritageChip.vue";
 import HeritageProductCard from "@/components/ui/HeritageProductCard.vue";
 import HeritageSearchBar from "@/components/ui/HeritageSearchBar.vue";
 import HeritageShell from "@/components/ui/HeritageShell.vue";
@@ -26,11 +27,6 @@ const sortOptions = [
   { key: "priceAsc", label: "价格升序" },
   { key: "priceDesc", label: "价格降序" },
 ] as const;
-
-const searchButtonText = computed(() => {
-  const current = sortOptions.find((item) => item.key === sort.value);
-  return current?.label || "默认";
-});
 
 const applyFilters = () => {
   const value = keyword.value.trim();
@@ -64,12 +60,6 @@ const switchType = async (key: string) => {
   await load();
 };
 
-const cycleSort = () => {
-  const index = sortOptions.findIndex((item) => item.key === sort.value);
-  sort.value = sortOptions[(index + 1) % sortOptions.length].key;
-  applyFilters();
-};
-
 const setSort = (key: (typeof sortOptions)[number]["key"]) => {
   sort.value = key;
   applyFilters();
@@ -81,15 +71,24 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 </script>
 
 <template>
-  <HeritageShell title="商城" subtitle="文旅融合" active-tab="mall">
+  <HeritageShell title="商城" subtitle="文旅融合 · 周边与导览" active-tab="mall">
     <view class="mall-tools">
-      <HeritageSearchBar v-model="keyword" placeholder="搜索文创、导览或建筑" :button-text="searchButtonText" @search="applyFilters" @action="cycleSort" />
+      <HeritageSearchBar v-model="keyword" placeholder="搜索文创、导览或建筑" button-text="搜索" @search="applyFilters" @action="applyFilters" />
+    </view>
+    <view class="mall-banner heritage-card">
+      <view class="mall-banner__copy">
+        <text class="mall-banner__kicker">文保文创展陈</text>
+        <text class="mall-banner__title">把城市建筑记忆带回家</text>
+        <text class="mall-banner__desc">当前处于展示登记阶段，可先浏览详情并登记心仪好物提醒</text>
+      </view>
+      <text class="mall-banner__seal">文创</text>
     </view>
     <HeritageSegmented class="tabs" :items="tabs" :active="active" @change="switchType" />
-    <view class="sort-strip">
-      <button v-for="item in sortOptions" :key="item.key" :class="['sort-chip', sort === item.key && 'is-active']" @tap="setSort(item.key)">
-        {{ item.label }}
-      </button>
+    <view class="sort-row">
+      <text class="sort-row__count">共 {{ list.length }} 件</text>
+      <view class="sort-strip">
+        <HeritageChip v-for="item in sortOptions" :key="item.key" :active="sort === item.key" @click="setSort(item.key)">{{ item.label }}</HeritageChip>
+      </view>
     </view>
 
     <HeritageState v-if="loading" type="loading" title="正在读取商城内容" description="正在加载商品内容。" />
@@ -103,55 +102,102 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 </template>
 
 <style scoped lang="scss">
-.notice {
-  padding: 20rpx 24rpx;
-  color: #6a4030;
-  font-size: 25rpx;
-  line-height: 1.55;
+.mall-tools {
+  margin-top: $heritage-space-1;
 }
 
-.mall-tools {
-  margin-top: 18rpx;
+.mall-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $heritage-space-2;
+  margin-top: $heritage-space-2;
+  padding: 24rpx;
+  border-color: $heritage-gold-border;
+  background: linear-gradient(135deg, rgba($heritage-surface, 0.96) 0%, rgba(253, 244, 228, 0.92) 100%);
+}
+
+.mall-banner__copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.mall-banner__kicker,
+.mall-banner__title,
+.mall-banner__desc {
+  display: block;
+}
+
+.mall-banner__kicker {
+  color: $heritage-teal;
+  font-size: 24rpx;
+  font-weight: 800;
+  letter-spacing: 1rpx;
+}
+
+.mall-banner__title {
+  margin-top: 6rpx;
+  color: $heritage-ink;
+  font-family: $heritage-font-display;
+  font-size: 32rpx;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.mall-banner__desc {
+  margin-top: 8rpx;
+  color: $heritage-text-muted;
+  font-size: 24rpx;
+  line-height: 1.45;
+}
+
+.mall-banner__seal {
+  flex: 0 0 auto;
+  width: 78rpx;
+  height: 78rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2rpx solid rgba($heritage-red, 0.28);
+  border-radius: 20rpx;
+  background: rgba($heritage-red, 0.08);
+  color: $heritage-red;
+  font-family: $heritage-font-display;
+  font-size: 28rpx;
+  font-weight: 800;
 }
 
 .tabs {
-  margin-top: 20rpx;
+  margin-top: $heritage-space-2;
+}
+
+.sort-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $heritage-space-1;
+  margin-top: $heritage-space-2;
+}
+
+.sort-row__count {
+  color: $heritage-text-muted;
+  font-size: 24rpx;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 .sort-strip {
   display: flex;
+  flex-wrap: wrap;
   gap: 12rpx;
-  margin-top: 16rpx;
 }
 
-.sort-chip {
-  width: auto;
-  height: 52rpx;
-  margin: 0;
-  padding: 0 18rpx;
-  border: 1rpx solid rgba(95, 54, 38, 0.2);
-  border-radius: 999rpx;
-  background: rgba(255, 250, 242, 0.72);
-  color: #5d160c;
-  font-size: 23rpx;
-  font-weight: 800;
-  line-height: 52rpx;
-}
 
-.sort-chip.is-active {
-  border-color: #bd3325;
-  background: rgba(189, 51, 37, 0.1);
-  color: #bd3325;
-}
-
-.sort-chip::after {
-  border: 0;
-}
 
 .product-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 18rpx;
-  margin-top: 22rpx;
+  gap: $heritage-space-2;
+  margin-top: $heritage-space-2;
 }
 </style>

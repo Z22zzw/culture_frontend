@@ -3,6 +3,7 @@
   "version": "1.0.4",
   "private": true,
   "scripts": {
+    "lint:ui": "node scripts/check-ui.mjs",
     "dev:custom": "uni -p",
     "dev:h5": "uni",
     "dev:h5:ssr": "uni --ssr",

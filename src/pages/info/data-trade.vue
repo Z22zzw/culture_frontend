@@ -3,6 +3,7 @@ import { onShareAppMessage, onShareTimeline } from "@dcloudio/uni-app";
 import { APP_SHARE_TITLE, SHARE_COVER_IMAGE } from "@/utils/share";
 import { ref } from "vue";
 import { onShow } from "@dcloudio/uni-app";
+import HeritageButton from "@/components/ui/HeritageButton.vue";
 import HeritageShell from "@/components/ui/HeritageShell.vue";
 import type { AuthorizationConsultation, ResourceAccessRequest } from "@/types/domain";
 import { addMockDataConsultation, readMockDataConsultations, readMockResourceAccessRequests } from "@/utils/mockRuntime";
@@ -34,18 +35,18 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
       <text class="title">数字资源在线预览</text>
       <text class="body">当前支持在建筑详情中在线预览 BIM/CAD、高清图等数字资源，下载、付费和授权服务将在完善后开放。</text>
       <view class="grid">
-        <view class="item">
+        <view class="item is-allow">
           <text class="item-title">可做</text>
           <text class="item-body">建筑详情内预览资料、查看修缮记录、提交授权咨询。</text>
         </view>
-        <view class="item">
+        <view class="item is-limit">
           <text class="item-title">受控事项</text>
           <text class="item-body">数字资产售卖、直链下载、未授权传播。</text>
         </view>
       </view>
       <view class="actions">
-        <button class="heritage-primary-button" @tap="openPage('/pages/building/detail?id=1&tab=archive')">查看数字档案</button>
-        <button class="heritage-secondary-button" @tap="consult">授权咨询</button>
+        <HeritageButton @click="openPage('/pages/building/detail?id=1&tab=archive')">查看数字档案</HeritageButton>
+        <HeritageButton variant="secondary" @click="consult">授权咨询</HeritageButton>
       </view>
     </view>
 
@@ -74,7 +75,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
       </view>
       <text v-if="!resourceRequests.length" class="empty-record">在建筑详情的数字档案中申请授权后会出现在这里。</text>
       <view v-else class="record-list">
-        <view v-for="item in resourceRequests" :key="item.id" class="record-item" @tap="openPage(`/pages/building/detail?id=${item.buildingId}&tab=archive`)">
+        <view v-for="item in resourceRequests" :key="item.id" class="record-item" role="button" hover-class="is-pressed" :hover-stay-time="60" @tap="openPage(`/pages/building/detail?id=${item.buildingId}&tab=archive`)">
           <view class="record-top">
             <text class="record-name">{{ item.resourceName }}</text>
             <text class="record-status">待审核</text>
@@ -111,21 +112,21 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 }
 
 .kicker {
-  color: #bd3325;
+  color: $heritage-red;
   font-size: 24rpx;
   font-weight: 800;
 }
 
 .title {
   margin-top: 10rpx;
-  color: #5d160c;
+  color: $heritage-ink;
   font-size: 40rpx;
   font-weight: 800;
 }
 
 .body {
   margin-top: 20rpx;
-  color: #51453d;
+  color: $heritage-text-body;
   font-size: 28rpx;
   line-height: 1.65;
 }
@@ -138,20 +139,38 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
 .item {
   padding: 20rpx;
-  border-radius: 8rpx;
-  background: rgba(189, 51, 37, 0.08);
+  border-radius: $heritage-radius-control;
+  background: rgba($heritage-red, 0.08);
+}
+
+.item.is-allow {
+  border: 1rpx solid rgba($heritage-teal, 0.22);
+  background: rgba(212, 232, 228, 0.42);
+}
+
+.item.is-allow .item-title {
+  color: $heritage-teal;
+}
+
+.item.is-limit {
+  border: 1rpx solid $heritage-gold-border;
+  background: $heritage-gold-soft;
+}
+
+.item.is-limit .item-title {
+  color: $heritage-brown;
 }
 
 .item-title {
-  color: #5d160c;
+  color: $heritage-ink;
   font-size: 28rpx;
   font-weight: 800;
 }
 
 .item-body {
   margin-top: 8rpx;
-  color: #5b5048;
-  font-size: 25rpx;
+  color: $heritage-text-body;
+  font-size: 24rpx;
   line-height: 1.5;
 }
 
@@ -171,13 +190,13 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 }
 
 .record-title {
-  color: #5d160c;
+  color: $heritage-ink;
   font-size: 32rpx;
   font-weight: 800;
 }
 
 .record-count {
-  color: #7d6a5e;
+  color: $heritage-text-muted;
   font-size: 24rpx;
 }
 
@@ -190,8 +209,8 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 .empty-record {
   display: block;
   padding: 32rpx 0 10rpx;
-  color: #6d5c51;
-  font-size: 25rpx;
+  color: $heritage-text-soft;
+  font-size: 24rpx;
   line-height: 1.5;
 }
 
@@ -204,8 +223,8 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
 .record-name {
   flex: 1;
-  color: #5d160c;
-  font-size: 27rpx;
+  color: $heritage-ink;
+  font-size: 26rpx;
   font-weight: 800;
   line-height: 1.35;
 }
@@ -214,22 +233,26 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   flex: none;
   padding: 4rpx 12rpx;
   border-radius: 999rpx;
-  background: rgba(189, 51, 37, 0.12);
-  color: #bd3325;
-  font-size: 22rpx;
+  background: rgba($heritage-red, 0.12);
+  color: $heritage-red;
+  font-size: 24rpx;
   font-weight: 800;
 }
 
 .record-body {
   margin-top: 10rpx;
-  color: #51453d;
-  font-size: 25rpx;
+  color: $heritage-text-body;
+  font-size: 24rpx;
   line-height: 1.5;
 }
 
 .record-time {
   margin-top: 12rpx;
-  color: #766a60;
-  font-size: 22rpx;
+  color: $heritage-text-muted;
+  font-size: 24rpx;
+}
+
+.record-item {
+  @include heritage-pressable(0.985, 0.88);
 }
 </style>

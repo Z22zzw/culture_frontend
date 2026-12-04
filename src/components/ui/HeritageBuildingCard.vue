@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import HeritageIcon from "@/components/ui/HeritageIcon.vue";
 import { displayType } from "@/data/mock";
 import type { BuildingSection, BuildingSummary } from "@/types/domain";
 import { openPage } from "@/utils/navigation";
@@ -20,6 +21,16 @@ const props = withDefaults(
 
 const coverImage = computed(() => props.item.coverImage || props.item.galleryImages?.find(Boolean) || "");
 const region = computed(() => [props.item.province, props.item.city, props.item.district].filter(Boolean).join(" · "));
+const locationText = computed(() => props.item.address || region.value || "位置信息待补充");
+const levelLabel = computed(() => {
+  const map: Record<string, string> = {
+    national: "国家级",
+    province: "省级",
+    city: "市级",
+    district: "区级",
+  };
+  return map[props.item.protectionLevel] || "";
+});
 
 const openDetail = () => {
   openPage(`/pages/building/detail?id=${props.item.id}&tab=${props.section}&from=list`);
@@ -34,14 +45,23 @@ const openDetail = () => {
     <view class="heritage-building-card__body">
       <view class="heritage-building-card__top">
         <text class="heritage-building-card__title">{{ item.name }}</text>
+        <HeritageIcon v-if="item.isFavorited" name="heart-fill" :size="30" class="heritage-building-card__fav" />
       </view>
       <view class="heritage-building-card__tags">
         <text v-for="type in item.types" :key="type" class="heritage-tag">{{ displayType(type) }}</text>
-        <text v-if="item.eraTag" class="heritage-tag">{{ item.eraTag }}</text>
+        <text v-if="item.eraTag" class="heritage-tag heritage-tag--era">{{ item.eraTag }}</text>
       </view>
-      <text v-if="region" class="heritage-building-card__meta">{{ region }}</text>
-      <text class="heritage-building-card__meta">{{ item.address }}</text>
-      <text v-if="item.year && item.year > 0" class="heritage-building-card__year">建于{{ item.year }}年</text>
+      <view class="heritage-building-card__loc">
+        <HeritageIcon name="pin" :size="26" />
+        <text class="heritage-building-card__meta">{{ locationText }}</text>
+      </view>
+      <view v-if="(item.year && item.year > 0) || levelLabel" class="heritage-building-card__foot">
+        <view v-if="item.year && item.year > 0" class="heritage-building-card__year-wrap">
+          <HeritageIcon name="calendar" :size="24" />
+          <text class="heritage-building-card__year">建于{{ item.year }}年</text>
+        </view>
+        <text v-if="levelLabel" class="heritage-building-card__level">{{ levelLabel }}</text>
+      </view>
       <text v-if="item.description" class="heritage-building-card__desc">{{ item.description }}</text>
     </view>
   </view>
@@ -51,47 +71,36 @@ const openDetail = () => {
 .heritage-building-card {
   position: relative;
   display: grid;
-  grid-template-columns: 288rpx 1fr;
-  gap: 28rpx;
-  min-height: 202rpx;
+  grid-template-columns: 244rpx minmax(0, 1fr);
+  gap: $heritage-space-2;
   padding: 20rpx;
-  border: 1rpx solid rgba(126, 79, 52, 0.14);
-  border-radius: 12rpx;
-  background: rgba(255, 248, 236, 0.8);
-  box-shadow: 0 10rpx 24rpx rgba(73, 42, 27, 0.07);
+  border: 1rpx solid rgba(132, 83, 54, 0.14);
+  border-radius: $heritage-radius-card;
+  background: $heritage-surface-soft;
+  box-shadow: $heritage-shadow-rest;
   @include heritage-pressable(0.99, 0.92);
 }
 
 .heritage-building-card.is-compact {
-  grid-template-columns: 266rpx 1fr;
-  min-height: 258rpx;
-  padding: 18rpx;
+  grid-template-columns: 236rpx minmax(0, 1fr);
 }
 
 .heritage-building-card__media {
   width: 100%;
-  height: 152rpx;
-  align-self: center;
-  border-radius: 6rpx;
-  background: #69170d;
+  aspect-ratio: 4 / 3;
+  align-self: start;
+  border-radius: $heritage-radius-control;
+  background: $heritage-media-placeholder;
   overflow: hidden;
   white-space: nowrap;
-}
-
-.heritage-building-card.is-compact .heritage-building-card__media {
-  height: 240rpx;
 }
 
 .heritage-building-card__image {
   display: block;
   width: 100%;
   height: 100%;
-  border-radius: 6rpx;
-  background: #69170d;
-}
-
-.heritage-building-card.is-compact .heritage-building-card__image {
-  width: 100%;
+  border-radius: $heritage-radius-control;
+  background: $heritage-media-placeholder;
 }
 
 .heritage-building-card__body {
@@ -106,85 +115,97 @@ const openDetail = () => {
 }
 
 .heritage-building-card__title {
-  color: #5d160c;
+  color: $heritage-ink;
   font-family: $heritage-font-display;
   min-width: 0;
-  font-size: 42rpx;
+  font-size: 36rpx;
   font-weight: 700;
-  line-height: 1.1;
+  line-height: 1.22;
   @include heritage-ellipsis(2);
+}
+
+.heritage-building-card__fav {
+  margin-top: 4rpx;
 }
 
 .heritage-building-card__tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 10rpx;
-  margin-top: 14rpx;
+  gap: 8rpx;
+  margin-top: 12rpx;
+}
+
+.heritage-tag--era {
+  border-color: $heritage-gold-border;
+  background: $heritage-gold-soft;
+  color: $heritage-brown;
+}
+
+.heritage-building-card__loc {
+  display: flex;
+  align-items: flex-start;
+  gap: 8rpx;
+  margin-top: 12rpx;
+}
+
+.heritage-building-card__loc :deep(.heritage-icon) {
+  margin-top: 4rpx;
+  opacity: 0.72;
 }
 
 .heritage-building-card__meta,
 .heritage-building-card__year,
 .heritage-building-card__desc {
   display: block;
-  color: #4f463d;
+  color: $heritage-text;
   font-family: $heritage-font-ui;
   font-size: 24rpx;
-  line-height: 1.45;
+  line-height: 1.42;
 }
 
 .heritage-building-card__meta {
-  margin-top: 12rpx;
+  flex: 1;
+  min-width: 0;
+  color: $heritage-text-muted;
   @include heritage-ellipsis(2);
 }
 
-.heritage-building-card__desc {
+.heritage-building-card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
   margin-top: 10rpx;
-  color: #51453b;
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
 }
 
-/* #ifdef H5 */
-@media (max-width: 480px) {
-  .heritage-building-card,
-  .heritage-building-card.is-compact {
-    grid-template-columns: 206rpx minmax(0, 1fr);
-    gap: 16rpx;
-    min-height: 246rpx;
-    padding: 18rpx;
-  }
-
-  .heritage-building-card__media,
-  .heritage-building-card.is-compact .heritage-building-card__media {
-    height: 150rpx;
-  }
-
-  .heritage-building-card__title {
-    font-size: 34rpx;
-    line-height: 1.2;
-  }
-
-  .heritage-building-card__tags {
-    gap: 6rpx;
-    margin-top: 8rpx;
-  }
-
-  .heritage-building-card__meta,
-  .heritage-building-card__year,
-  .heritage-building-card__desc {
-    font-size: 21rpx;
-    line-height: 1.38;
-  }
-
-  .heritage-building-card__meta {
-    margin-top: 7rpx;
-  }
-
-  .heritage-building-card__desc {
-    margin-top: 6rpx;
-  }
+.heritage-building-card__year-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6rpx;
 }
-/* #endif */
+
+.heritage-building-card__year-wrap :deep(.heritage-icon) {
+  opacity: 0.72;
+}
+
+.heritage-building-card__year {
+  color: $heritage-text-muted;
+}
+
+.heritage-building-card__level {
+  flex: 0 0 auto;
+  padding: 2rpx 12rpx;
+  border-radius: $heritage-radius-pill;
+  background: $heritage-teal-soft;
+  color: $heritage-teal;
+  font-size: 24rpx;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.heritage-building-card__desc {
+  margin-top: 8rpx;
+  color: $heritage-text-muted;
+  @include heritage-ellipsis(2);
+}
 </style>

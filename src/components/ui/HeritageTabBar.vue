@@ -20,28 +20,21 @@ defineProps<{
 <style scoped lang="scss">
 .heritage-tabbar {
   position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  left: $heritage-space-2;
+  right: $heritage-space-2;
+  bottom: calc(16rpx + env(safe-area-inset-bottom));
   z-index: 40;
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  height: calc(118rpx + env(safe-area-inset-bottom));
-  padding-bottom: env(safe-area-inset-bottom);
-  border-top: 1rpx solid rgba(93, 64, 43, 0.12);
-  background: #fff8ef;
-  box-shadow: 0 -8rpx 22rpx rgba(72, 38, 24, 0.08);
-  overflow: visible;
-}
-
-.heritage-tabbar::before {
-  content: "";
-  position: absolute;
-  left: 22rpx;
-  right: 22rpx;
-  top: 8rpx;
-  height: 1rpx;
-  background: linear-gradient(90deg, rgba(189, 51, 37, 0), rgba(189, 51, 37, 0.28), rgba(189, 51, 37, 0));
+  height: 114rpx;
+  border: 1rpx solid rgba(132, 83, 54, 0.16);
+  border-radius: 57rpx;
+  background: rgba($heritage-surface, 0.96);
+  box-shadow: $heritage-shadow-raised;
+  overflow: hidden;
+  /* #ifdef H5 */
+  backdrop-filter: blur(16px);
+  /* #endif */
 }
 
 .heritage-tabbar__item {
@@ -49,11 +42,11 @@ defineProps<{
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-start;
-  gap: 5rpx;
+  justify-content: center;
+  gap: 4rpx;
   min-width: 0;
-  padding-top: 18rpx;
-  color: #5b4535;
+  padding: 6rpx 0 4rpx;
+  color: $heritage-text-body;
   user-select: none;
   transition: color 180ms ease, opacity 120ms ease;
 }
@@ -66,13 +59,13 @@ defineProps<{
   content: "";
   position: absolute;
   left: 50%;
-  top: 9rpx;
-  width: 76rpx;
-  height: 76rpx;
-  border-radius: 50%;
-  background: rgba(189, 51, 37, 0);
+  top: 10rpx;
+  width: 68rpx;
+  height: 54rpx;
+  border-radius: 27rpx;
+  background: rgba($heritage-red, 0);
   opacity: 0;
-  transform: translateX(-50%) translateY(0);
+  transform: translateX(-50%) scale(0.92);
   transition: opacity 180ms ease, background 180ms ease, box-shadow 180ms ease, transform 180ms ease;
 }
 
@@ -81,10 +74,10 @@ defineProps<{
 }
 
 .heritage-tabbar__item.is-active::before {
-  background: linear-gradient(180deg, #cf3c2f 0%, #9f2119 100%);
-  box-shadow: 0 8rpx 18rpx rgba(114, 29, 19, 0.28), inset 0 0 0 4rpx rgba(255, 248, 239, 0.24);
+  background: linear-gradient(180deg, $heritage-red-light 0%, $heritage-red-dark 100%);
+  box-shadow: 0 6rpx 14rpx rgba(150, 36, 24, 0.24), inset 0 0 0 2rpx rgba(255, 248, 239, 0.26);
   opacity: 1;
-  transform: translateX(-50%) translateY(-18rpx);
+  transform: translateX(-50%) scale(1);
 }
 
 .heritage-tabbar__icon-wrap {
@@ -94,19 +87,26 @@ defineProps<{
   align-items: center;
   justify-content: center;
   width: 64rpx;
-  height: 50rpx;
+  height: 48rpx;
   transition: transform 180ms ease;
 }
 
 .heritage-tabbar__icon {
   position: relative;
   z-index: 1;
-  width: 50rpx;
-  height: 40rpx;
+  /* #ifdef H5 */
+  mix-blend-mode: multiply;
+  /* #endif */
+  width: 44rpx;
+  height: 36rpx;
+}
+
+.heritage-tabbar__item.is-active .heritage-tabbar__icon {
+  mix-blend-mode: normal;
 }
 
 .heritage-tabbar__item.is-active .heritage-tabbar__icon-wrap {
-  transform: translateY(-16rpx);
+  transform: translateY(-1rpx);
 }
 
 .heritage-tabbar__label {
@@ -114,13 +114,12 @@ defineProps<{
   z-index: 1;
   color: inherit;
   font-family: $heritage-font-ui;
-  font-size: 25rpx;
+  font-size: 24rpx;
   line-height: 1.15;
-  transition: transform 180ms ease, color 180ms ease;
+  transition: color 180ms ease;
 }
 
 .heritage-tabbar__item.is-active .heritage-tabbar__label {
   font-weight: 800;
-  transform: translateY(-6rpx);
 }
 </style>

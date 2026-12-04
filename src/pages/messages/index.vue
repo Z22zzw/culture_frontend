@@ -2,6 +2,7 @@
 import { onShareAppMessage, onShareTimeline } from "@dcloudio/uni-app";
 import { APP_SHARE_TITLE, SHARE_COVER_IMAGE } from "@/utils/share";
 import { onMounted, ref } from "vue";
+import HeritageButton from "@/components/ui/HeritageButton.vue";
 import HeritageShell from "@/components/ui/HeritageShell.vue";
 import HeritageState from "@/components/ui/HeritageState.vue";
 import { cultureApi } from "@/api/culture";
@@ -12,12 +13,21 @@ import { formatDateTime } from "@/utils/format";
 
 const list = ref<MessageItem[]>([]);
 const loading = ref(false);
+const loadError = ref("");
 
-onMounted(async () => {
+const load = async () => {
   loading.value = true;
-  list.value = (await cultureApi.getMessages()).list;
-  loading.value = false;
-});
+  loadError.value = "";
+  try {
+    list.value = (await cultureApi.getMessages()).list;
+  } catch (error) {
+    loadError.value = error instanceof Error ? error.message : "网络开小差了";
+  } finally {
+    loading.value = false;
+  }
+};
+
+onMounted(load);
 
 const markRead = (item: MessageItem) => {
   markMockMessageRead(item.id);
@@ -60,9 +70,10 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   <HeritageShell title="消息中心" show-back no-tab-bar compact>
     <view class="message-toolbar">
       <text>未读 {{ list.filter((item) => !item.isRead).length }}</text>
-      <button class="read-all" hover-class="is-pressed" :hover-stay-time="60" @tap="markAllRead">全部已读</button>
+      <HeritageButton variant="secondary" size="sm" :disabled="!list.some((item) => !item.isRead)" @click="markAllRead">全部已读</HeritageButton>
     </view>
     <HeritageState v-if="loading" type="loading" title="正在读取消息" description="系统消息和本地消息正在合并。" />
+    <HeritageState v-else-if="loadError" type="error" title="消息加载失败" :description="loadError" action-text="重试" @action="load" />
     <HeritageState v-else-if="!list.length" type="empty" title="暂无消息" description="发布、回复或反馈后会在这里看到通知。" />
 
     <view v-else class="message-list">
@@ -81,48 +92,32 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin: 0 4rpx 18rpx;
-  color: #5d160c;
+  margin: 0 4rpx $heritage-space-1;
+  color: $heritage-ink;
   font-size: 28rpx;
-  font-weight: 800;
-}
-
-.read-all {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  width: 156rpx;
-  height: 54rpx;
-  margin: 0;
-  background: transparent;
-  @include heritage-pressable(0.96, 0.85);
-  border: 1rpx solid rgba(189, 51, 37, 0.32);
-  border-radius: 999rpx;
-  color: #bd3325;
-  font-size: 24rpx;
   font-weight: 800;
 }
 
 .message-list {
   display: grid;
-  gap: 18rpx;
+  gap: $heritage-space-2;
 }
 
 .message {
   position: relative;
-  padding: 28rpx;
+  padding: $heritage-space-2 $heritage-space-3 $heritage-space-2 $heritage-space-2;
+  border-radius: $heritage-radius-card;
   @include heritage-pressable(0.99, 0.94);
 }
 
 .dot {
   position: absolute;
-  top: 30rpx;
-  right: 30rpx;
+  top: 32rpx;
+  right: 28rpx;
   width: 16rpx;
   height: 16rpx;
   border-radius: 50%;
-  background: #bd3325;
+  background: $heritage-red;
 }
 
 .title,
@@ -132,21 +127,21 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 }
 
 .title {
-  color: #5d160c;
+  color: $heritage-ink;
   font-size: 30rpx;
   font-weight: 800;
 }
 
 .content {
   margin-top: 12rpx;
-  color: #5b5048;
+  color: $heritage-text-muted;
   font-size: 26rpx;
   line-height: 1.5;
 }
 
 .time {
   margin-top: 14rpx;
-  color: #766a60;
-  font-size: 22rpx;
+  color: $heritage-text-muted;
+  font-size: 24rpx;
 }
 </style>

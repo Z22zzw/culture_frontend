@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
 import { onLoad, onShareAppMessage, onShareTimeline } from "@dcloudio/uni-app";
+import HeritageButton from "@/components/ui/HeritageButton.vue";
 import HeritageSegmented from "@/components/ui/HeritageSegmented.vue";
+import HeritagePreviewModal from "@/components/ui/HeritagePreviewModal.vue";
+import HeritageIcon from "@/components/ui/HeritageIcon.vue";
 import HeritageShell from "@/components/ui/HeritageShell.vue";
 import HeritageState from "@/components/ui/HeritageState.vue";
 import { cultureApi } from "@/api/culture";
@@ -20,11 +23,11 @@ const resources = ref<BuildingResource[]>([]);
 const resourceRequests = ref<ResourceAccessRequest[]>([]);
 const favorited = ref(false);
 const loading = ref(false);
+const loadError = ref("");
 const activeImageIndex = ref(0);
 const playingVideoID = ref<number>();
 const activeVideoSize = ref({ width: 0, height: 0 });
 const previewImageIndex = ref(-1);
-const previewImageScale = ref(1);
 
 const tabs = [
   { key: "display", label: "数字展示" },
@@ -48,7 +51,6 @@ const loadTab = async () => {
   playingVideoID.value = undefined;
   activeVideoSize.value = { width: 0, height: 0 };
   previewImageIndex.value = -1;
-  previewImageScale.value = 1;
   if (activeTab.value === "archive") {
     const [historyData, resourceData] = await Promise.all([cultureApi.getBuildingHistory(id.value), cultureApi.getBuildingResources(id.value)]);
     history.value = historyData;
@@ -63,13 +65,14 @@ const loadTab = async () => {
 
 const load = async () => {
   loading.value = true;
+  loadError.value = "";
   try {
     detail.value = await cultureApi.getBuildingDetail(id.value);
     favorited.value = Boolean(detail.value.isFavorited);
     await loadTab();
   } catch (error) {
     richText.value = "建筑资料暂时无法加载，请稍后重试。";
-    uni.showToast({ title: error instanceof Error ? error.message : "建筑资料加载失败", icon: "none" });
+    loadError.value = error instanceof Error ? error.message : "建筑资料加载失败";
   } finally {
     loading.value = false;
   }
@@ -108,15 +111,6 @@ const previewImage = (url: string) => {
     current: url,
     urls: galleryImages.value,
   });
-};
-
-const closeImagePreview = () => {
-  previewImageIndex.value = -1;
-  previewImageScale.value = 1;
-};
-
-const togglePreviewImageScale = () => {
-  previewImageScale.value = previewImageScale.value === 1 ? 2 : 1;
 };
 
 const videoPlayerStyle = computed(() => {
@@ -221,6 +215,7 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
 <template>
   <HeritageShell title="建筑详情" active-tab="building" show-back fixed-back compact :overlay-active="previewImageIndex >= 0" :background-variant="activeTab === 'restoration' ? 'sun' : 'plain'">
     <HeritageState v-if="loading" type="loading" title="正在读取建筑详情" description="正在加载建筑资料、图片和数字档案。" />
+    <HeritageState v-else-if="loadError" type="error" title="建筑资料加载失败" :description="loadError" action-text="重试" @action="load" />
 
     <template v-else>
     <swiper class="media-swiper" :style="carouselStyle" circular indicator-dots indicator-color="rgba(255, 248, 239, 0.55)" indicator-active-color="#fff8ef" :current="activeImageIndex" @change="handleImageChange">
@@ -244,7 +239,7 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
           <button v-else class="carousel-video__cover" @tap="openVideo(mediaItem.item)">
             <image :src="mediaItem.item.thumbnail || mediaItem.item.url" mode="aspectFill" class="carousel-video__image" />
             <view class="carousel-video__shade" />
-            <view class="carousel-video__play">▶</view>
+            <view class="carousel-video__play"><HeritageIcon name="play" :size="44" /></view>
           </button>
           <button v-if="playingVideoID === mediaItem.item.id" class="carousel-video__fullscreen" @tap="requestVideoFullscreen">全屏播放</button>
         </view>
@@ -254,7 +249,7 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
       <view class="media-strip__track">
         <button v-for="(mediaItem, index) in carouselMedia" :key="`strip-${index}`" :class="['media-strip__item', activeImageIndex === index && 'is-active']" @tap.stop="setActiveImage(index)">
           <image :src="mediaItem.kind === 'image' ? mediaItem.url : (mediaItem.item.thumbnail || mediaItem.item.url)" mode="aspectFill" class="media-strip__image" />
-          <text v-if="mediaItem.kind === 'video'" class="media-strip__play">▶</text>
+          <view v-if="mediaItem.kind === 'video'" class="media-strip__play"><HeritageIcon name="play" :size="28" /></view>
         </button>
       </view>
     </scroll-view>
@@ -268,26 +263,46 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
             <text v-if="detail?.eraTag" class="heritage-tag">{{ detail.eraTag }}</text>
           </view>
         </view>
-        <text :class="['favorite', favorited && 'is-on']" @tap="toggleFavorite">{{ favorited ? '♥' : '♡' }}</text>
       </view>
       <text v-if="regionAddress" class="summary-meta">{{ regionAddress }}</text>
       <text class="summary-meta">{{ detail?.address || '建筑地址加载中' }}</text>
       <text v-if="detail?.year && detail.year > 0" class="summary-meta">建于{{ detail.year }}年</text>
       <text v-if="detail?.description" class="summary-desc">{{ detail.description }}</text>
+      <view :class="['summary-actions', detail?.panorama?.available && 'is-split']">
+        <HeritageButton :variant="detail?.panorama?.available ? 'secondary' : 'primary'" @click="toggleFavorite">{{ favorited ? '已收藏' : '收藏建筑' }}</HeritageButton>
+        <HeritageButton v-if="detail?.panorama?.available" @click="openPage(`/pages/panorama/index?id=${id}`)">查看 3D 全景</HeritageButton>
+      </view>
     </view>
 
     <HeritageSegmented class="detail-tabs" :items="tabs" :active="activeTab" @change="switchTab" />
 
     <view v-if="activeTab === 'display'" class="content-card heritage-card">
-      <text class="section-title">建筑记录摘要</text>
+      <view class="section-head-line">
+        <text class="section-title">建筑记录摘要</text>
+        <text class="section-pill">{{ galleryImages.length }} 张图集</text>
+      </view>
       <text class="body">{{ richText }}</text>
+      <view v-if="galleryImages.length > 1" class="display-gallery">
+        <image
+          v-for="(img, idx) in galleryImages.slice(0, 2)"
+          :key="`disp-${idx}`"
+          :src="img"
+          mode="aspectFill"
+          class="display-gallery__img"
+          @tap="previewImage(img)"
+        />
+      </view>
     </view>
 
     <view v-if="activeTab === 'archive'" class="content-card heritage-card">
-      <text class="section-title">数字档案资源</text>
+      <view class="section-head-line">
+        <text class="section-title">数字档案资源</text>
+        <text class="section-pill">{{ resources.length }} 项资源</text>
+      </view>
       <text class="body">{{ richText }}</text>
       <view class="resource-list">
         <view v-for="resource in resources" :key="resource.id" :class="['resource-card', resource.permission === 'locked' && 'is-locked']">
+          <view class="resource-badge">{{ resource.format || resourceKindLabel(resource.kind) }}</view>
           <view class="resource-main">
             <view class="resource-head">
               <text class="resource-name">{{ resource.name }}</text>
@@ -298,44 +313,45 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
             <text class="resource-desc">{{ resource.description }}</text>
             <view class="resource-meta">
               <text>{{ resourceKindLabel(resource.kind) }}</text>
-              <text>{{ resource.format }}</text>
               <text>{{ resource.size }}</text>
               <text>{{ resource.updatedAt }}</text>
             </view>
-            <button class="resource-action" @tap.stop="handleResourceAction(resource)">
-              {{ resource.permission === 'preview' ? '在线预览' : hasRequestedResource(resource.id) ? '查看申请状态' : '申请授权' }}
-            </button>
+            <view class="resource-action">
+              <HeritageButton :variant="resource.permission === 'preview' ? 'primary' : 'secondary'" size="md" @click="handleResourceAction(resource)">
+                {{ resource.permission === 'preview' ? '在线预览' : hasRequestedResource(resource.id) ? '查看申请状态' : '申请授权' }}
+              </HeritageButton>
+            </view>
           </view>
         </view>
       </view>
 
-      <text class="section-title timeline-heading">历史权属与修缮时间线</text>
-      <view v-for="item in history" :key="item.id" class="timeline-item">
-        <text class="timeline-date">{{ item.recordDate.slice(0, 4) }}</text>
-        <text class="timeline-title">{{ item.title }}</text>
-        <text class="body">{{ item.content }}</text>
+      <view class="section-head-line timeline-heading">
+        <text class="section-title">历史权属与修缮时间线</text>
+        <text class="section-pill">{{ history.length }} 条记录</text>
+      </view>
+      <view class="timeline-list">
+        <view v-for="item in history" :key="item.id" class="timeline-item">
+          <view class="timeline-top">
+            <text class="timeline-date">{{ item.recordDate.slice(0, 4) }}</text>
+            <text :class="['timeline-kind', item.recordType === 'restoration' && 'is-restore']">
+              {{ item.recordType === 'restoration' ? '修缮记录' : '历史沿革' }}
+            </text>
+          </view>
+          <text class="timeline-title">{{ item.title }}</text>
+          <text class="body">{{ item.content }}</text>
+        </view>
       </view>
       <view class="archive-file">CAD / BIM 资料当前支持在线预览，下载服务暂未开放。</view>
     </view>
 
     <view v-if="activeTab === 'restoration'" class="content-card heritage-card">
-      <text class="section-title">修复观察</text>
+      <view class="section-head-line">
+        <text class="section-title">数智修复观察</text>
+      </view>
       <text class="body">{{ richText }}</text>
     </view>
 
-    <button v-if="detail?.panorama?.available" class="heritage-primary-button panorama" @tap="openPage(`/pages/panorama/index?id=${id}`)">查看 3D 全景</button>
-    <view v-if="previewImageIndex >= 0" class="image-preview-modal">
-      <view class="image-preview-modal__backdrop" @tap="closeImagePreview" @click="closeImagePreview" />
-      <view class="image-preview-modal__content" @tap.stop @click.stop>
-        <movable-area class="image-preview-modal__zoom-area">
-          <movable-view class="image-preview-modal__zoom-view" direction="all" scale :scale-min="1" :scale-max="4" :scale-value="previewImageScale">
-            <image :src="galleryImages[previewImageIndex]" mode="aspectFit" class="image-preview-modal__image" @dbltap.stop="togglePreviewImageScale" @dblclick.stop="togglePreviewImageScale" />
-          </movable-view>
-        </movable-area>
-      </view>
-      <view class="image-preview-modal__close" role="button" aria-label="关闭图片预览" @tap.stop="closeImagePreview" @click.stop="closeImagePreview">×</view>
-      <text class="image-preview-modal__count">{{ previewImageIndex + 1 }} / {{ galleryImages.length }}</text>
-    </view>
+    <HeritagePreviewModal v-model:index="previewImageIndex" :images="galleryImages" />
     </template>
   </HeritageShell>
 </template>
@@ -344,86 +360,23 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
 .media-swiper {
   height: 430rpx;
   overflow: hidden;
-  border-radius: 10rpx;
-  background: #69170d;
+  border-radius: $heritage-radius-card;
+  background: $heritage-media-placeholder;
 }
 
 .media-image {
   width: 100%;
   height: 100%;
-  background: #69170d;
+  background: $heritage-media-placeholder;
 }
 
-.image-preview-modal {
-  position: fixed;
-  z-index: 1000;
-  inset: 0;
-  display: grid;
-  place-items: center;
-}
 
-.image-preview-modal__backdrop {
-  position: absolute;
-  z-index: 0;
-  inset: 0;
-  background: rgba(12, 15, 18, .62);
-  backdrop-filter: blur(12rpx);
-}
 
-.image-preview-modal__content {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  width: 88vw;
-  height: 78vh;
-  overflow: hidden;
-}
 
-.image-preview-modal__zoom-area,
-.image-preview-modal__zoom-view,
-.image-preview-modal__image {
-  width: 100%;
-  height: 100%;
-}
 
-.image-preview-modal__zoom-area,
-.image-preview-modal__zoom-view {
-  background: transparent;
-}
 
-.image-preview-modal__image {
-  transition: transform .22s ease;
-}
 
-.image-preview-modal__close {
-  position: fixed;
-  z-index: 3;
-  top: calc(env(safe-area-inset-top) + 22rpx);
-  right: 24rpx;
-  display: grid;
-  place-items: center;
-  width: 62rpx;
-  height: 62rpx;
-  margin: 0;
-  padding: 0;
-  border: 1rpx solid rgba(255, 255, 255, .55);
-  border-radius: 50%;
-  color: #fff;
-  background: rgba(0, 0, 0, .34);
-  font-size: 48rpx;
-  line-height: 1;
-}
 
-.image-preview-modal__count {
-  position: absolute;
-  right: 0;
-  bottom: calc(env(safe-area-inset-bottom) + 30rpx);
-  left: 0;
-  color: rgba(255, 255, 255, .82);
-  font-size: 25rpx;
-  text-align: center;
-}
 
 .media-strip {
   width: 100%;
@@ -447,19 +400,19 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
   overflow: hidden;
   padding: 0;
   border: 0;
-  border-radius: 6rpx;
-  background: #69170d;
+  border-radius: 10rpx;
+  background: $heritage-media-placeholder;
 }
 
 .media-strip__image {
   width: 178rpx;
   height: 104rpx;
-  border-radius: 6rpx;
-  background: #69170d;
+  border-radius: 10rpx;
+  background: $heritage-media-placeholder;
 }
 
 .media-strip__item.is-active {
-  box-shadow: inset 0 0 0 5rpx #bd3325, 0 6rpx 14rpx rgba(114, 29, 19, 0.2);
+  box-shadow: inset 0 0 0 5rpx $heritage-red, 0 6rpx 14rpx rgba(114, 29, 19, 0.2);
 }
 
 .media-strip__play {
@@ -471,9 +424,9 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
   height: 34rpx;
   margin: auto;
   border-radius: 50%;
-  color: #fff;
-  background: rgba(0, 0, 0, .62);
-  font-size: 16rpx;
+  color: $heritage-white;
+  background: rgba($heritage-black, .62);
+  font-size: 24rpx;
 }
 
 .carousel-video {
@@ -481,7 +434,7 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
   inset: 0;
   width: 100%;
   height: 100%;
-  background: #000;
+  background: $heritage-black;
 }
 
 .carousel-video__cover,
@@ -497,10 +450,10 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
 .carousel-video__cover {
   padding: 0;
   border: 0;
-  background: #000;
+  background: $heritage-black;
 }
 
-.carousel-video__shade { background: rgba(0, 0, 0, .28); }
+.carousel-video__shade { background: rgba($heritage-black, .28); }
 
 .carousel-video__play {
   position: absolute;
@@ -511,10 +464,10 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
   width: 94rpx;
   height: 94rpx;
   transform: translate(-50%, -50%);
-  border: 2rpx solid rgba(255, 255, 255, .9);
+  border: 2rpx solid rgba($heritage-white, .9);
   border-radius: 50%;
-  color: #fff;
-  background: rgba(0, 0, 0, .48);
+  color: $heritage-white;
+  background: rgba($heritage-black, .48);
   font-size: 40rpx;
 }
 
@@ -524,18 +477,33 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
   bottom: 18rpx;
   z-index: 2;
   margin: 0;
-  padding: 8rpx 15rpx;
-  border: 1rpx solid rgba(255, 255, 255, .65);
-  border-radius: 7rpx;
-  color: #fff;
-  background: rgba(0, 0, 0, .48);
-  font-size: 22rpx;
+  min-height: 72rpx;
+  padding: 0 24rpx;
+  display: inline-flex;
+  align-items: center;
+  border: 1rpx solid rgba($heritage-white, .65);
+  border-radius: $heritage-radius-control;
+  color: $heritage-white;
+  background: rgba($heritage-black, .48);
+  font-size: 24rpx;
 }
 
 .summary,
 .content-card {
-  margin-top: 18rpx;
-  padding: 24rpx;
+  margin-top: $heritage-space-2;
+  padding: $heritage-space-2;
+  border-radius: $heritage-radius-card;
+}
+
+.summary-actions {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: $heritage-space-1;
+  margin-top: $heritage-space-2;
+}
+
+.summary-actions.is-split {
+  grid-template-columns: 1fr 1.5fr;
 }
 
 .title-row {
@@ -545,20 +513,11 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
 }
 
 .name {
-  color: #5d160c;
+  color: $heritage-ink;
   font-family: $heritage-font-display;
   font-size: 42rpx;
   font-weight: 800;
   line-height: 1.1;
-}
-
-.favorite {
-  color: #4a231a;
-  font-size: 48rpx;
-}
-
-.favorite.is-on {
-  color: #c73827;
 }
 
 .tag-row {
@@ -573,7 +532,7 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
 .body,
 .archive-file {
   display: block;
-  color: #4d4037;
+  color: $heritage-text;
   font-size: 26rpx;
   line-height: 1.58;
 }
@@ -587,25 +546,112 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
 }
 
 .detail-tabs {
-  margin-top: 18rpx;
+  margin-top: $heritage-space-2;
+}
+
+.section-head-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $heritage-space-1;
 }
 
 .section-title {
   display: block;
-  color: #5d160c;
+  color: $heritage-ink;
   font-family: $heritage-font-display;
   font-size: 32rpx;
   font-weight: 800;
+}
+
+.section-pill {
+  flex: 0 0 auto;
+  padding: 4rpx 14rpx;
+  border: 1rpx solid rgba(132, 83, 54, 0.18);
+  border-radius: $heritage-radius-pill;
+  background: rgba(255, 248, 236, 0.8);
+  color: $heritage-text-muted;
+  font-size: 24rpx;
+  font-weight: 700;
+}
+
+.section-pill.is-teal {
+  border-color: rgba($heritage-teal, 0.24);
+  background: $heritage-teal-soft;
+  color: $heritage-teal;
+}
+
+.section-pill.is-gold {
+  border-color: $heritage-gold-border;
+  background: $heritage-gold-soft;
+  color: $heritage-brown;
+}
+
+.display-gallery {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: $heritage-space-1;
+  margin-top: $heritage-space-2;
+}
+
+.display-gallery__img {
+  width: 100%;
+  height: 188rpx;
+  border-radius: $heritage-radius-control;
+  background: $heritage-media-placeholder;
 }
 
 .body {
   margin-top: 16rpx;
 }
 
+.timeline-list {
+  margin-top: $heritage-space-2;
+  padding-left: 12rpx;
+}
+
 .timeline-item {
   position: relative;
-  padding: 18rpx 0 18rpx 34rpx;
-  border-left: 2rpx solid #bd3325;
+  padding: 6rpx 0 26rpx 36rpx;
+  border-left: 2rpx solid rgba($heritage-red, 0.26);
+}
+
+.timeline-item:last-child {
+  padding-bottom: 6rpx;
+  border-left-color: transparent;
+}
+
+.timeline-item::before {
+  content: "";
+  position: absolute;
+  left: -11rpx;
+  top: 10rpx;
+  width: 20rpx;
+  height: 20rpx;
+  box-sizing: border-box;
+  border: 4rpx solid $heritage-red;
+  border-radius: 50%;
+  background: $heritage-surface;
+}
+
+.timeline-top {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.timeline-kind {
+  padding: 2rpx 12rpx;
+  border-radius: $heritage-radius-pill;
+  background: $heritage-gold-soft;
+  color: $heritage-brown;
+  font-size: 24rpx;
+  font-weight: 700;
+}
+
+.timeline-kind.is-restore {
+  background: $heritage-teal-soft;
+  color: $heritage-teal;
 }
 
 .resource-list {
@@ -615,20 +661,44 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
 }
 
 .resource-card {
-  display: grid;
-  gap: 0;
-  padding: 18rpx;
-  border: 1rpx solid rgba(115, 54, 35, 0.13);
-  border-radius: 10rpx;
-  background: rgba(255, 250, 241, 0.76);
-  box-shadow: 0 10rpx 24rpx rgba(91, 38, 21, 0.08);
+  display: flex;
+  align-items: flex-start;
+  gap: $heritage-space-1;
+  padding: 20rpx;
+  border: 1rpx solid rgba(115, 54, 35, 0.14);
+  border-radius: $heritage-radius-control;
+  background: rgba($heritage-surface, 0.9);
+  box-shadow: $heritage-shadow-rest;
 }
 
 .resource-card.is-locked {
-  background: rgba(245, 234, 219, 0.76);
+  border-color: $heritage-gold-border;
+  background: rgba(250, 242, 228, 0.82);
+}
+
+.resource-badge {
+  flex: 0 0 auto;
+  width: 78rpx;
+  height: 78rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1rpx solid rgba($heritage-teal, 0.22);
+  border-radius: $heritage-radius-control;
+  background: $heritage-teal-soft;
+  color: $heritage-teal;
+  font-size: 24rpx;
+  font-weight: 800;
+}
+
+.resource-card.is-locked .resource-badge {
+  border-color: $heritage-gold-border;
+  background: $heritage-gold-soft;
+  color: $heritage-brown;
 }
 
 .resource-main {
+  flex: 1;
   min-width: 0;
 }
 
@@ -642,7 +712,7 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
 .resource-name {
   flex: 1;
   min-width: 0;
-  color: #5d160c;
+  color: $heritage-ink;
   font-family: $heritage-font-display;
   font-size: 28rpx;
   font-weight: 800;
@@ -651,27 +721,28 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
 
 .resource-status {
   flex: none;
-  padding: 5rpx 10rpx;
+  padding: 4rpx 14rpx;
   border-radius: 999rpx;
-  font-size: 20rpx;
+  font-size: 24rpx;
   font-weight: 800;
-  line-height: 1.2;
+  line-height: 1.3;
 }
 
 .resource-status.can-preview {
-  background: rgba(189, 51, 37, 0.12);
-  color: #bd3325;
+  background: $heritage-teal-soft;
+  color: $heritage-teal;
 }
 
 .resource-status.is-auth {
-  background: rgba(93, 75, 55, 0.12);
-  color: #5d4b37;
+  border: 1rpx solid $heritage-gold-border;
+  background: $heritage-gold-soft;
+  color: $heritage-brown;
 }
 
 .resource-desc {
   display: block;
   margin-top: 10rpx;
-  color: #5b5048;
+  color: $heritage-text-muted;
   font-size: 24rpx;
   line-height: 1.45;
 }
@@ -684,37 +755,20 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
 }
 
 .resource-meta text {
-  padding: 4rpx 10rpx;
+  padding: 4rpx 12rpx;
   border-radius: 999rpx;
   background: rgba(110, 70, 45, 0.08);
-  color: #6a4a38;
-  font-size: 20rpx;
+  color: $heritage-text-body;
+  font-size: 24rpx;
   font-weight: 700;
 }
 
 .resource-action {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: auto;
-  height: 48rpx;
-  margin: 14rpx 0 0;
-  padding: 0 20rpx;
-  border: 0;
-  border-radius: 999rpx;
-  background: linear-gradient(180deg, #c43b2a 0%, #981f18 100%);
-  color: #fff8ea;
-  font-size: 22rpx;
-  font-weight: 800;
-  line-height: 48rpx;
-}
-
-.resource-action::after {
-  border: 0;
+  margin-top: $heritage-space-1;
 }
 
 .timeline-heading {
-  margin-top: 28rpx;
+  margin-top: 32rpx;
 }
 
 .timeline-date,
@@ -723,26 +777,35 @@ onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHA
 }
 
 .timeline-date {
-  color: #bd3325;
-  font-size: 24rpx;
+  color: $heritage-red;
+  font-size: 26rpx;
   font-weight: 800;
 }
 
 .timeline-title {
-  color: #5d160c;
+  margin-top: 6rpx;
+  color: $heritage-ink;
   font-family: $heritage-font-display;
   font-size: 28rpx;
   font-weight: 800;
 }
 
 .archive-file {
-  margin-top: 18rpx;
+  margin-top: 20rpx;
   padding: 18rpx 20rpx;
-  border-radius: 8rpx;
-  background: rgba(189, 51, 37, 0.08);
+  border: 1rpx solid $heritage-gold-border;
+  border-radius: $heritage-radius-control;
+  background: $heritage-gold-soft;
+  color: $heritage-brown;
 }
 
-.panorama {
-  margin-top: 22rpx;
-}
+
+
+
+
+
+
+
+
+
 </style>

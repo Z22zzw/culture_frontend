@@ -4,6 +4,8 @@ import { APP_SHARE_TITLE, SHARE_COVER_IMAGE } from "@/utils/share";
 import { computed, ref } from "vue";
 import { onBackPress } from "@dcloudio/uni-app";
 import HeritageAvatar from "@/components/ui/HeritageAvatar.vue";
+import HeritageButton from "@/components/ui/HeritageButton.vue";
+import HeritageIcon from "@/components/ui/HeritageIcon.vue";
 import HeritageShell from "@/components/ui/HeritageShell.vue";
 import { useAppStore } from "@/stores/app";
 import { openPage } from "@/utils/navigation";
@@ -51,6 +53,16 @@ const confirmDiscardIfNeeded = (onConfirm: () => void) => {
     success: (res) => {
       if (res.confirm) onConfirm();
     },
+  });
+};
+
+const confirmLogout = () => {
+  uni.showModal({
+    title: "退出登录",
+    content: "退出后将无法查看收藏、订单和消息，确定退出吗？",
+    confirmText: "退出",
+    confirmColor: "#8f2b20",
+    success: (res) => { if (res.confirm) logout(); },
   });
 };
 
@@ -221,32 +233,29 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
     <view class="form-card heritage-card">
       <view class="form-row">
-        <text class="row-icon">♙</text>
+        <HeritageIcon name="profile" :size="40" />
         <text class="row-label">昵称</text>
         <input v-model="nickname" class="nickname-input" />
-        <button class="clear" @tap="nickname = ''">×</button>
+        <view v-if="nickname" class="clear" role="button" aria-label="清空昵称" hover-class="is-pressed" :hover-stay-time="60" @tap="nickname = ''"><HeritageIcon name="close" :size="30" /></view>
       </view>
       <button class="form-row phone-row" :open-type="isMiniProgram ? 'getPhoneNumber' : undefined" :disabled="authorizingPhone" @tap="handlePhoneAuth" @getphonenumber="handlePhoneNumber">
-        <text class="row-icon">▯</text>
+        <HeritageIcon name="phone" :size="40" />
         <text class="row-label">手机号</text>
         <text class="row-value">{{ phoneAuthorized ? phone : '未授权' }}</text>
         <text :class="['heritage-tag', phoneAuthorized && 'auth-tag']">{{ phoneTagText }}</text>
-        <text v-if="isMiniProgram" class="arrow">›</text>
+        <HeritageIcon v-if="isMiniProgram" name="chevron" :size="28" />
       </button>
       <view class="form-row">
-        <text class="row-icon">⛨</text>
-        <text class="row-label">账号状态</text>
-        <text class="row-value">正常</text>
-      </view>
-      <view class="form-row">
-        <text class="row-icon">⚑</text>
+        <HeritageIcon name="key" :size="40" />
         <text class="row-label">登录方式</text>
         <text class="row-value">{{ appStore.isLoggedIn ? '微信账号' : '未登录' }}</text>
       </view>
     </view>
 
-    <button class="save heritage-primary-button" @tap="save">保存资料</button>
-    <button class="logout" hover-class="is-pressed" :hover-stay-time="60" @tap="logout">⏻ 退出登录</button>
+    <view class="actions">
+      <HeritageButton block @click="save">保存资料</HeritageButton>
+      <HeritageButton variant="danger" block @click="confirmLogout">退出登录</HeritageButton>
+    </view>
 
     <view v-if="hasUnsavedChanges" class="unsaved-tip heritage-card">资料已修改，离开前请保存或确认不保存退出</view>
     <view class="tip-card heritage-card">个人信息仅用于账号识别与服务通知</view>
@@ -274,9 +283,9 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   height: 76rpx;
   padding: 0;
   border-radius: 50%;
-  background: #fff8ef;
-  color: #bd3325;
-  font-size: 22rpx;
+  background: $heritage-cream;
+  color: $heritage-red;
+  font-size: 24rpx;
   font-weight: 800;
   line-height: 76rpx;
 }
@@ -288,9 +297,9 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 .change-avatar {
   display: block;
   margin-top: 26rpx;
-  color: #5d160c;
+  color: $heritage-ink;
   font-family: $heritage-font-display;
-  font-size: 34rpx;
+  font-size: 32rpx;
   font-weight: 800;
 }
 
@@ -303,22 +312,16 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   display: flex;
   align-items: center;
   min-height: 118rpx;
-  border-bottom: 1rpx solid rgba(95, 54, 38, 0.16);
+  border-bottom: 1rpx solid rgba($heritage-line-base, 0.16);
 }
 
 .form-row:last-child {
   border-bottom: 0;
 }
 
-.row-icon {
-  width: 54rpx;
-  color: #b9863f;
-  font-size: 32rpx;
-}
-
 .row-label {
   width: 150rpx;
-  color: #5d160c;
+  color: $heritage-ink;
   font-family: $heritage-font-display;
   font-size: 30rpx;
   font-weight: 800;
@@ -326,75 +329,69 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
 .nickname-input {
   flex: 1;
-  height: 64rpx;
+  height: 72rpx;
   padding: 0 18rpx;
-  border: 1rpx solid rgba(95, 54, 38, 0.22);
+  border: 1rpx solid rgba($heritage-line-base, 0.22);
   border-radius: 8rpx;
-  color: #4a231a;
+  color: $heritage-text;
   font-family: $heritage-font-ui;
   font-size: 28rpx;
 }
 
 .clear {
-  width: 44rpx;
-  color: #766a60;
-  font-size: 32rpx;
+  flex: 0 0 auto;
+  width: 72rpx;
+  height: 72rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: background-color 120ms ease;
+}
+
+.clear.is-pressed {
+  background-color: rgba($heritage-red, 0.08);
 }
 
 .row-value {
   flex: 1;
-  color: #4c433c;
+  color: $heritage-text-body;
   font-family: $heritage-font-ui;
   font-size: 28rpx;
 }
 
 .auth-tag {
-  border-color: rgba(189, 51, 37, 0.22);
-  background: rgba(189, 51, 37, 0.1);
-  color: #bd3325;
+  border-color: rgba($heritage-red, 0.22);
+  background: rgba($heritage-red, 0.1);
+  color: $heritage-red;
 }
 
 .arrow {
-  color: #766a60;
+  color: $heritage-text-muted;
   font-size: 42rpx;
 }
 
-.logout,
-.save {
-  width: 524rpx;
-  margin: 34rpx auto 0;
-}
-
-.logout {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  height: 74rpx;
-  border: 1rpx solid #bd3325;
-  border-radius: 8rpx;
-  color: #bd3325;
-  background: rgba(255, 250, 242, 0.58);
-  font-size: 28rpx;
-  font-weight: 800;
-  @include heritage-pressable(0.985, 0.88);
+.actions {
+  display: grid;
+  gap: $heritage-space-1;
+  margin-top: $heritage-space-3;
 }
 
 .tip-card {
   margin-top: 30rpx;
   padding: 34rpx;
-  color: #5d160c;
-  font-size: 27rpx;
+  color: $heritage-ink;
+  font-size: 26rpx;
   font-weight: 800;
 }
 
 .unsaved-tip {
   margin-top: 24rpx;
   padding: 20rpx 24rpx;
-  border-color: rgba(189, 51, 37, 0.26);
-  background: rgba(189, 51, 37, 0.08);
-  color: #bd3325;
-  font-size: 25rpx;
+  border-color: rgba($heritage-red, 0.26);
+  background: rgba($heritage-red, 0.08);
+  color: $heritage-red;
+  font-size: 24rpx;
   font-weight: 800;
 }
 </style>

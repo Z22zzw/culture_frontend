@@ -5,6 +5,7 @@ import HomeFeatureGrid from "@/components/home/HomeFeatureGrid.vue";
 import HomeHeroBanner from "@/components/home/HomeHeroBanner.vue";
 import HeritageBuildingCard from "@/components/ui/HeritageBuildingCard.vue";
 import HeritageProductCard from "@/components/ui/HeritageProductCard.vue";
+import HeritageState from "@/components/ui/HeritageState.vue";
 import HeritageShell from "@/components/ui/HeritageShell.vue";
 import { cultureApi } from "@/api/culture";
 import { homePayload } from "@/data/mock";
@@ -16,6 +17,7 @@ import { APP_SHARE_TITLE, SHARE_COVER_IMAGE } from "@/utils/share";
 
 const payload = ref<HomePayload>(homePayload);
 const criticalReady = ref(false);
+const loadError = ref("");
 const criticalImageKey = ref("");
 let preloadToken = 0;
 
@@ -38,15 +40,21 @@ const ensureCoreEntries = (data: HomePayload): HomePayload => {
 
 const loadHome = async () => {
   const token = ++preloadToken;
-  const data = ensureCoreEntries(await cultureApi.getHome());
-  const criticalImages = homeCriticalImages(data);
-  const nextKey = criticalImages.join("|");
-  if (criticalImageKey.value !== nextKey) criticalReady.value = false;
-  payload.value = data;
-  await preloadImages(criticalImages);
-  if (token === preloadToken) {
-    criticalImageKey.value = nextKey;
-    criticalReady.value = true;
+  loadError.value = "";
+  try {
+    const data = ensureCoreEntries(await cultureApi.getHome());
+    const criticalImages = homeCriticalImages(data);
+    const nextKey = criticalImages.join("|");
+    if (criticalImageKey.value !== nextKey) criticalReady.value = false;
+    payload.value = data;
+    await preloadImages(criticalImages);
+    if (token === preloadToken) {
+      criticalImageKey.value = nextKey;
+      criticalReady.value = true;
+    }
+  } catch (error) {
+    // 已有内容时保持展示，仅首屏没有内容时才显示错误态
+    if (!criticalReady.value) loadError.value = error instanceof Error ? error.message : "网络开小差了";
   }
 };
 
@@ -58,7 +66,9 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
 <template>
   <HeritageShell title="文保和优秀历史建筑" subtitle="守护文脉 传承城市记忆" active-tab="home" background-variant="home" home-background defer-background :background-ready="criticalReady">
-    <view v-if="!criticalReady" class="home-page home-page--loading">
+    <HeritageState v-if="loadError && !criticalReady" type="error" title="首页加载失败" :description="loadError" action-text="重试" @action="loadHome" />
+
+    <view v-else-if="!criticalReady" class="home-page home-page--loading">
       <view class="critical-placeholder">
         <view class="critical-placeholder__banner" />
         <view class="critical-placeholder__grid heritage-card">
@@ -168,7 +178,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 }
 
 .section-title {
-  color: #5d160c;
+  color: $heritage-ink;
   font-family: $heritage-font-display;
   font-size: 32rpx;
   font-weight: 800;
@@ -176,9 +186,9 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
 .section-subtitle {
   margin-top: 2rpx;
-  color: #7c695f;
+  color: $heritage-text-muted;
   font-family: $heritage-font-ui;
-  font-size: 22rpx;
+  font-size: 24rpx;
 }
 
 .recommend-list {

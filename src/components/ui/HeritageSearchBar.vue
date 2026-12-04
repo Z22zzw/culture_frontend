@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import HeritageIcon from "@/components/ui/HeritageIcon.vue";
 withDefaults(
   defineProps<{
     modelValue: string;
@@ -26,7 +27,7 @@ const updateValue = (event: InputEvent) => {
 <template>
   <view class="heritage-search">
     <view class="heritage-search__field">
-      <text class="heritage-search__icon">⌕</text>
+      <HeritageIcon name="search" :size="36" />
       <input
         :value="modelValue"
         class="heritage-search__input"
@@ -37,7 +38,7 @@ const updateValue = (event: InputEvent) => {
         @confirm="emit('search')"
       />
     </view>
-    <button v-if="buttonText" class="heritage-search__button" hover-class="is-pressed" :hover-stay-time="60" @tap="emit('action')">{{ buttonText }}</button>
+    <view v-if="buttonText" class="heritage-search__button" role="button" hover-class="is-pressed" :hover-stay-time="60" @tap="emit('action')">{{ buttonText }}</view>
   </view>
 </template>
 
@@ -50,7 +51,7 @@ const updateValue = (event: InputEvent) => {
 
 .heritage-search__field {
   flex: 1;
-  height: 74rpx;
+  height: 80rpx;
   display: flex;
   align-items: center;
   gap: 12rpx;
@@ -64,13 +65,13 @@ const updateValue = (event: InputEvent) => {
 
 /* #ifdef H5 */
 .heritage-search__field:focus-within {
-  border-color: rgba(189, 51, 37, 0.36);
-  box-shadow: 0 8rpx 20rpx rgba(72, 42, 26, 0.07), 0 0 0 4rpx rgba(189, 51, 37, 0.08);
+  border-color: rgba($heritage-red, 0.36);
+  box-shadow: 0 8rpx 20rpx rgba(72, 42, 26, 0.07), 0 0 0 4rpx rgba($heritage-red, 0.08);
 }
 /* #endif */
 
 .heritage-search__icon {
-  color: #382a22;
+  color: $heritage-text;
   font-size: 36rpx;
   line-height: 1;
 }
@@ -78,28 +79,28 @@ const updateValue = (event: InputEvent) => {
 .heritage-search__input {
   flex: 1;
   min-width: 0;
-  color: #4a231a;
+  color: $heritage-text;
   font-family: $heritage-font-ui;
   font-size: 26rpx;
 }
 
 .heritage-search__button {
-  width: 188rpx;
-  height: 74rpx;
+  min-width: 160rpx;
+  height: 80rpx;
   display: flex;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
   margin: 0;
-  padding: 4rpx 0 0;
-  border-radius: 999rpx;
-  background: #b9552b;
-  color: #fff8ef;
+  padding: 0 $heritage-space-2;
+  border-radius: $heritage-radius-pill;
+  background: linear-gradient(180deg, $heritage-red-light 0%, $heritage-red-dark 100%);
+  color: $heritage-cream;
   font-family: $heritage-font-ui;
   font-size: 28rpx;
   font-weight: 700;
   line-height: 1;
-  box-shadow: 0 8rpx 18rpx rgba(131, 54, 27, 0.12);
+  box-shadow: $heritage-shadow-primary;
   @include heritage-pressable(0.97, 0.9);
 }
 </style>

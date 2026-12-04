@@ -4,8 +4,11 @@ import { APP_SHARE_TITLE, SHARE_COVER_IMAGE } from "@/utils/share";
 import { computed, reactive, ref } from "vue";
 import { onLoad, onReachBottom, onShow } from "@dcloudio/uni-app";
 import HeritageBuildingCard from "@/components/ui/HeritageBuildingCard.vue";
+import HeritageChip from "@/components/ui/HeritageChip.vue";
+import HeritageButton from "@/components/ui/HeritageButton.vue";
 import HeritageSearchBar from "@/components/ui/HeritageSearchBar.vue";
 import HeritageSegmented from "@/components/ui/HeritageSegmented.vue";
+import HeritageIcon from "@/components/ui/HeritageIcon.vue";
 import HeritageShell from "@/components/ui/HeritageShell.vue";
 import HeritageState from "@/components/ui/HeritageState.vue";
 import { cultureApi } from "@/api/culture";
@@ -26,7 +29,8 @@ const list = ref<BuildingSummary[]>([]);
 const total = ref(0);
 const page = ref(1);
 const hasMore = ref(false);
-const filterOpen = ref(true);
+const filterOpen = ref(false);
+const activeSummary = computed(() => [typeOptions.find((i) => i.value === filters.types && i.value)?.label, filters.eraTag, regionCodes.value.some(Boolean) ? regionLabel.value : ""].filter(Boolean).join(" · "));
 const sort = ref<"default" | "yearDesc" | "hot">("default");
 const loading = ref(false);
 const loadingMore = ref(false);
@@ -173,6 +177,11 @@ const setRegion = (event: { detail: { value: number[] } }) => {
   [filters.province, filters.city, filters.district] = selected.map((item) => item.code ? item.name : "");
 };
 
+const applyAndFold = async () => {
+  filterOpen.value = false;
+  await load();
+};
+
 const reset = async () => {
   filters.keyword = "";
   filters.types = "";
@@ -209,50 +218,47 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
       placeholder="搜索建筑名称"
       button-text="筛选"
       @search="load"
-      @action="filterOpen ? load() : (filterOpen = true)"
+      @action="filterOpen = !filterOpen"
     />
 
     <view class="section-context heritage-card">
-      <view class="section-context__head">
-        <text class="section-context__label">当前功能</text>
-        <text class="section-context__title">{{ buildingSectionLabels[activeSection] }}</text>
-      </view>
+      <HeritageSegmented :items="sectionOptions" :active="activeSection" @change="setSection" />
       <text class="section-context__desc">{{ sectionDescription }}</text>
-      <HeritageSegmented class="section-context__tabs" :items="sectionOptions" :active="activeSection" @change="setSection" />
+    </view>
+
+    <view v-if="!filterOpen" class="filter-summary" hover-class="is-pressed" :hover-stay-time="60" @tap="filterOpen = true">
+      <text class="filter-summary__text">{{ activeSummary ? `已选：${activeSummary}` : "全部地区 · 全部类型 · 全部年代" }}</text>
+      <text class="filter-summary__action">展开筛选</text>
     </view>
 
     <view v-if="filterOpen" class="filter-panel heritage-card">
       <view class="filter-line region-filter-line">
         <text class="filter-label">所在地区</text>
         <picker mode="multiSelector" :range="regionRange" :value="regionIndexes" @columnchange="setRegionColumn" @change="setRegion">
-          <view :class="['region-picker', regionCodes.some(Boolean) && 'is-selected']">{{ regionLabel }} <text class="region-picker__arrow">›</text></view>
+          <view :class="['region-picker', regionCodes.some(Boolean) && 'is-selected']">{{ regionLabel }} <HeritageIcon class="region-picker__arrow" name="chevron" :size="28" /></view>
         </picker>
       </view>
       <view class="filter-line">
         <text class="filter-label">类型</text>
         <view class="filter-chips">
-          <text v-for="item in typeOptions" :key="item.value" :class="['filter-chip', filters.types === item.value && 'is-active']" @tap="setFilter('types', item.value)">
-            {{ item.label }}
-          </text>
+          <HeritageChip v-for="item in typeOptions" :key="item.value" :active="filters.types === item.value" @click="setFilter('types', item.value)">{{ item.label }}</HeritageChip>
         </view>
       </view>
       <view class="filter-line">
         <text class="filter-label">年代</text>
         <view class="filter-chips">
-          <text v-for="item in eraOptions" :key="item.value" :class="['filter-chip', filters.eraTag === item.value && 'is-active']" @tap="setFilter('eraTag', item.value)">
-            {{ item.label }}
-          </text>
+          <HeritageChip v-for="item in eraOptions" :key="item.value" :active="filters.eraTag === item.value" @click="setFilter('eraTag', item.value)">{{ item.label }}</HeritageChip>
         </view>
       </view>
       <view class="filter-actions">
-        <button class="heritage-secondary-button" @tap="reset">重置</button>
-        <button class="heritage-primary-button" @tap="load">确定</button>
+        <HeritageButton variant="secondary" @click="reset">重置</HeritageButton>
+        <HeritageButton @click="applyAndFold">确定</HeritageButton>
       </view>
     </view>
 
     <view class="list-head">
       <text>共 <text class="count">{{ total }}</text> 处历史建筑</text>
-      <button class="sort-button" @tap="cycleSort">{{ sortLabel() }} ↕</button>
+      <HeritageButton variant="secondary" size="sm" @click="cycleSort"><HeritageIcon name="sort" :size="28" /> {{ sortLabel() }}</HeritageButton>
     </view>
 
     <HeritageState v-if="loading" type="loading" title="正在整理建筑资料" description="稍等片刻，正在读取建筑清单。" />
@@ -269,62 +275,72 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
 <style scoped lang="scss">
 .section-context {
-  margin-top: 20rpx;
-  padding: 22rpx 22rpx 24rpx;
-}
-
-.section-context__head {
-  display: flex;
-  align-items: baseline;
-  gap: 14rpx;
-}
-
-.section-context__label {
-  color: #7c695f;
-  font-size: 24rpx;
-  font-weight: 700;
-}
-
-.section-context__title {
-  color: #5d160c;
-  font-family: $heritage-font-display;
-  font-size: 34rpx;
-  font-weight: 800;
+  margin-top: $heritage-space-2;
+  padding: $heritage-space-1 $heritage-space-2 $heritage-space-2;
+  border-radius: $heritage-radius-card;
 }
 
 .section-context__desc {
   display: block;
-  margin-top: 8rpx;
-  color: #5b5048;
+  margin-top: 14rpx;
+  color: $heritage-text-muted;
   font-size: 24rpx;
-  line-height: 1.42;
+  line-height: 1.5;
 }
 
-.section-context__tabs {
-  margin-top: 18rpx;
+.filter-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $heritage-space-1;
+  min-height: 80rpx;
+  margin-top: $heritage-space-1;
+  padding: 0 $heritage-space-2;
+  border: 1rpx solid rgba($heritage-red, 0.24);
+  border-radius: $heritage-radius-control;
+  background: rgba(255, 248, 236, 0.7);
+  @include heritage-pressable(0.99, 0.92);
+}
+
+.filter-summary__text {
+  flex: 1;
+  min-width: 0;
+  color: $heritage-ink;
+  font-size: 26rpx;
+  font-weight: 700;
+  @include heritage-ellipsis(1);
+}
+
+.filter-summary__action {
+  flex: 0 0 auto;
+  color: $heritage-red;
+  font-size: 26rpx;
+  font-weight: 800;
 }
 
 .filter-panel {
-  margin-top: 20rpx;
-  padding: 26rpx 24rpx 28rpx;
-  border-color: rgba(76, 45, 31, 0.28);
-  background: rgba(255, 249, 239, 0.78);
-  box-shadow: 0 12rpx 26rpx rgba(72, 38, 24, 0.1);
+  margin-top: $heritage-space-2;
+  padding: $heritage-space-1 $heritage-space-2 $heritage-space-2;
+  border-radius: $heritage-radius-card;
+  background: rgba(255, 249, 239, 0.82);
+  box-shadow: $heritage-shadow-raised;
 }
 
 .filter-line {
   display: grid;
   grid-template-columns: 120rpx minmax(0, 1fr);
   align-items: center;
-  column-gap: 14rpx;
-  min-height: 74rpx;
+  column-gap: $heritage-space-1;
+  min-height: 104rpx;
+  padding: 8rpx 0;
+  border-bottom: 1rpx dashed $heritage-line;
 }
 
 .filter-chips {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 14rpx;
+  gap: 16rpx;
 }
 
 .region-filter-line picker {
@@ -333,138 +349,76 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
 .filter-label {
   min-width: 120rpx;
-  color: #5d160c;
+  color: $heritage-ink;
   font-family: $heritage-font-display;
   font-size: 30rpx;
   font-weight: 700;
-}
-
-.region-filter-line {
-  align-items: center;
 }
 
 .region-picker {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  box-sizing: border-box;
   min-width: 380rpx;
-  padding: 12rpx 18rpx;
-  border: 1rpx solid rgba(95, 54, 38, 0.18);
-  border-radius: 12rpx;
-  color: #806d61;
+  min-height: 72rpx;
+  padding: 0 $heritage-space-1;
+  border: 1rpx solid rgba($heritage-line-base, 0.2);
+  border-radius: $heritage-radius-control;
+  color: $heritage-text-muted;
   background: rgba(255, 248, 236, 0.62);
-  font-size: 25rpx;
+  font-size: 26rpx;
 }
 
 .region-picker.is-selected {
-  border-color: rgba(189, 51, 37, 0.5);
-  color: #5d160c;
+  border-color: rgba($heritage-red, 0.5);
+  color: $heritage-ink;
 }
 
 .region-picker__arrow {
   margin-left: 28rpx;
-  color: #bd3325;
+  color: $heritage-red;
   font-size: 36rpx;
   line-height: 1;
 }
 
-.filter-chip {
-  min-width: 112rpx;
-  height: 46rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0 18rpx;
-  border: 1rpx solid rgba(95, 54, 38, 0.18);
-  border-radius: 999rpx;
-  color: #4a231a;
-  background: rgba(255, 248, 236, 0.62);
-  font-family: $heritage-font-display;
-  font-size: 24rpx;
-  font-weight: 600;
-}
 
-.filter-chip.is-active {
-  border-color: #bd3325;
-  background: #c83228;
-  color: #fff8ef;
+
+.filter-line:last-of-type {
+  border-bottom: 0;
 }
 
 .filter-actions {
   display: grid;
-  grid-template-columns: 0.9fr 1.1fr;
-  gap: 34rpx;
-  margin-top: 34rpx;
-  padding: 0 16rpx;
-}
-
-.filter-actions .heritage-primary-button,
-.filter-actions .heritage-secondary-button {
-  width: 100%;
-  height: 68rpx;
-  border-radius: 999rpx;
-  font-family: $heritage-font-display;
-  font-size: 30rpx;
-  font-weight: 700;
-  line-height: 1;
-  padding-top: 5rpx;
-}
-
-.filter-actions .heritage-secondary-button {
-  border: 2rpx solid rgba(119, 78, 54, 0.26);
-  background: rgba(255, 250, 242, 0.38);
-  color: #6b1d13;
-  box-shadow: none;
-}
-
-.filter-actions .heritage-primary-button {
-  background: #bd3325;
-  color: #fff8ef;
-  box-shadow: 0 8rpx 18rpx rgba(114, 29, 19, 0.16);
+  grid-template-columns: 1fr 1.4fr;
+  gap: $heritage-space-2;
+  margin-top: $heritage-space-2;
 }
 
 .list-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 18rpx;
-  margin: 24rpx 10rpx 16rpx;
-  color: #4a231a;
+  gap: $heritage-space-1;
+  margin: $heritage-space-2 8rpx $heritage-space-1;
+  color: $heritage-text;
   font-size: 26rpx;
   font-weight: 700;
 }
 
-.sort-button {
-  width: auto;
-  height: 48rpx;
-  margin: 0;
-  padding: 0 18rpx;
-  border: 1rpx solid rgba(189, 51, 37, 0.24);
-  border-radius: 999rpx;
-  background: rgba(255, 248, 236, 0.66);
-  color: #bd3325;
-  font-size: 23rpx;
-  font-weight: 800;
-  line-height: 48rpx;
-}
-
-.sort-button::after {
-  border: 0;
-}
-
 .count {
-  color: #bd3325;
+  color: $heritage-red;
   font-size: 32rpx;
 }
 
 .building-list {
   display: grid;
-  gap: 18rpx;
+  gap: $heritage-space-2;
 }
 
 .load-more {
-  padding: 24rpx 0 12rpx;
-  color: #8a796d;
+  padding: $heritage-space-2 0 12rpx;
+  color: $heritage-text-muted;
   font-size: 24rpx;
   text-align: center;
 }

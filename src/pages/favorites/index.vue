@@ -6,6 +6,7 @@ import { onShow } from "@dcloudio/uni-app";
 import HeritageBuildingCard from "@/components/ui/HeritageBuildingCard.vue";
 import HeritagePostCard from "@/components/ui/HeritagePostCard.vue";
 import HeritageProductCard from "@/components/ui/HeritageProductCard.vue";
+import HeritageButton from "@/components/ui/HeritageButton.vue";
 import HeritageSegmented from "@/components/ui/HeritageSegmented.vue";
 import HeritageShell from "@/components/ui/HeritageShell.vue";
 import HeritageState from "@/components/ui/HeritageState.vue";
@@ -25,7 +26,12 @@ const favoriteBuildings = ref<BuildingSummary[]>([]);
 const favoriteProducts = ref<ProductSummary[]>([]);
 const favoritePosts = ref<PostSummary[]>([]);
 
+const loading = ref(false);
+const loadError = ref("");
+
 const loadFavorites = async () => {
+  loading.value = true;
+  loadError.value = "";
   try {
     const [buildingRefs, productRefs, postRefs] = await Promise.all([
       cultureApi.getFavorites("building"), cultureApi.getFavorites("product"), cultureApi.getFavorites("post"),
@@ -35,13 +41,28 @@ const loadFavorites = async () => {
     favoritePosts.value = (await Promise.all(postRefs.list.map((item) => cultureApi.getPostDetail(Number(item.targetId)).catch(() => null)))).filter(Boolean).map((item) => ({ ...item!, isFavorited: true }));
   } catch (error) {
     favoriteBuildings.value = []; favoriteProducts.value = []; favoritePosts.value = [];
-    uni.showToast({ title: error instanceof Error ? error.message : "收藏加载失败", icon: "none" });
+    loadError.value = error instanceof Error ? error.message : "收藏加载失败";
+  } finally {
+    loading.value = false;
   }
 };
 
 onShow(loadFavorites);
 
-const removeFavorite = async (type: FavoriteTab, id: number) => {
+const removeFavorite = (type: FavoriteTab, id: number) => {
+  uni.showModal({
+    title: "取消收藏",
+    content: "取消后可以在原页面重新收藏，确定取消吗？",
+    confirmText: "取消收藏",
+    cancelText: "保留",
+    confirmColor: "#8f2b20",
+    success: (res) => {
+      if (res.confirm) void doRemoveFavorite(type, id);
+    },
+  });
+};
+
+const doRemoveFavorite = async (type: FavoriteTab, id: number) => {
   try { await cultureApi.removeFavorite(type, id); await loadFavorites(); uni.showToast({ title: "已取消收藏", icon: "none" }); } catch (error) { uni.showToast({ title: error instanceof Error ? error.message : "操作失败", icon: "none" }); }
 };
 onShareAppMessage(() => ({ title: APP_SHARE_TITLE, path: "/pages/home/index", imageUrl: SHARE_COVER_IMAGE }));
@@ -52,35 +73,34 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   <HeritageShell title="我的收藏" active-tab="mine" show-back compact background-variant="plain">
     <HeritageSegmented :items="tabs" :active="active" @change="active = $event as FavoriteTab" />
 
-    <view class="toolbar">
-      <text>☆ 最近收藏</text>
-      <text class="list-icon">☷</text>
+    <HeritageState v-if="loading" type="loading" title="正在读取收藏" description="请稍候" />
+    <HeritageState v-else-if="loadError" type="error" title="收藏加载失败" :description="loadError" action-text="重试" @action="loadFavorites" />
+
+    <view v-if="!loading && !loadError" class="toolbar">
+      <text>共 <text class="toolbar__count">{{ active === 'building' ? favoriteBuildings.length : active === 'product' ? favoriteProducts.length : favoritePosts.length }}</text> 条收藏</text>
     </view>
 
-    <view v-if="active === 'building'" class="favorite-list">
+    <view v-if="!loading && !loadError && active === 'building'" class="favorite-list">
       <view v-for="item in favoriteBuildings" :key="item.id" class="favorite-item">
         <HeritageBuildingCard :item="item" compact />
-        <button class="remove" @tap.stop="removeFavorite('building', item.id)">取消收藏</button>
+        <view class="favorite-item__bar"><HeritageButton variant="text" size="sm" @click="removeFavorite('building', item.id)">取消收藏</HeritageButton></view>
       </view>
-      <text class="total">共 {{ favoriteBuildings.length }} 条收藏</text>
       <HeritageState v-if="!favoriteBuildings.length" type="empty" title="暂无建筑收藏" description="在建筑详情页点亮收藏后会出现在这里。" />
     </view>
 
     <view v-if="active === 'product'" class="product-list">
       <view v-for="item in favoriteProducts" :key="item.id" class="favorite-item">
         <HeritageProductCard :item="item" />
-        <button class="remove" @tap.stop="removeFavorite('product', item.id)">取消收藏</button>
+        <view class="favorite-item__bar"><HeritageButton variant="text" size="sm" @click="removeFavorite('product', item.id)">取消收藏</HeritageButton></view>
       </view>
-      <text class="total">共 {{ favoriteProducts.length }} 条收藏</text>
       <HeritageState v-if="!favoriteProducts.length" type="empty" title="暂无商品收藏" description="收藏文创商品或导览服务后会出现在这里。" />
     </view>
 
     <view v-if="active === 'post'" class="favorite-list">
       <view v-for="item in favoritePosts" :key="item.id" class="favorite-item">
         <HeritagePostCard :item="item" compact />
-        <button class="remove" @tap.stop="removeFavorite('post', item.id)">取消收藏</button>
+        <view class="favorite-item__bar"><HeritageButton variant="text" size="sm" @click="removeFavorite('post', item.id)">取消收藏</HeritageButton></view>
       </view>
-      <text class="total">共 {{ favoritePosts.length }} 条收藏</text>
       <HeritageState v-if="!favoritePosts.length" type="empty" title="暂无留言收藏" description="收藏社区内容后会出现在这里。" />
     </view>
   </HeritageShell>
@@ -91,20 +111,21 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin: 24rpx 10rpx 14rpx;
-  color: #7c695f;
+  margin: $heritage-space-2 8rpx $heritage-space-1;
+  color: $heritage-text-muted;
   font-size: 26rpx;
 }
 
-.list-icon {
-  color: #4a231a;
-  font-size: 42rpx;
+.toolbar__count {
+  color: $heritage-red;
+  font-size: 32rpx;
+  font-weight: 800;
 }
 
 .favorite-list,
 .product-list {
   display: grid;
-  gap: 18rpx;
+  gap: $heritage-space-2;
 }
 
 .favorite-item {
@@ -113,26 +134,8 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   gap: 12rpx;
 }
 
-.remove {
-  align-self: flex-end;
-  height: 46rpx;
-  padding: 0 26rpx;
-  border-radius: 999rpx;
-  background: rgba(189, 51, 37, 0.1);
-  color: #bd3325;
-  font-size: 22rpx;
-  font-weight: 800;
-  line-height: 46rpx;
-}
-
-.remove::after {
-  border: 0;
-}
-
-.total {
-  margin: 12rpx 0 0;
-  color: #4a231a;
-  text-align: center;
-  font-size: 26rpx;
+.favorite-item__bar {
+  display: flex;
+  justify-content: flex-end;
 }
 </style>

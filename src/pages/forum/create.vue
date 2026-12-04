@@ -3,6 +3,8 @@ import { displayProtectionLevel } from "@/data/mock";
 import { onShareAppMessage, onShareTimeline } from "@dcloudio/uni-app";
 import { APP_SHARE_TITLE, SHARE_COVER_IMAGE } from "@/utils/share";
 import { onMounted, onUnmounted, ref } from "vue";
+import HeritageButton from "@/components/ui/HeritageButton.vue";
+import HeritageIcon from "@/components/ui/HeritageIcon.vue";
 import HeritageShell from "@/components/ui/HeritageShell.vue";
 import { cultureApi } from "@/api/culture";
 import type { BuildingSummary } from "@/types/domain";
@@ -94,15 +96,14 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
     <view class="publish-panel heritage-card">
       <view class="field title-field">
-        <text class="field-icon">✎</text>
+        <HeritageIcon name="edit" :size="36" />
         <input v-model="title" class="title-input" placeholder="添加标题" maxlength="30" />
         <text class="count">{{ title.length }}/30</text>
       </view>
 
-      <view class="building-link" @tap="openPage('/pages/building/list')">
-        <text>关联建筑：</text>
-        <text class="accent">{{ buildings.find((item) => item.id === selectedBuildingId)?.name || '选择建筑（发布必选）' }}</text>
-        <text class="arrow">›</text>
+      <view class="building-link">
+        <text>关联建筑</text>
+        <text :class="['accent', !selectedBuildingId && 'is-empty']">{{ buildings.find((item) => item.id === selectedBuildingId)?.name || '请在下方选择一座建筑（必选）' }}</text>
       </view>
       <scroll-view class="building-selector" scroll-x :show-scrollbar="false">
         <view class="building-track">
@@ -134,16 +135,20 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
       <view class="media-grid">
         <view v-for="(item, index) in mediaItems" :key="`${item.preview}-${index}`" class="media-box">
           <image :src="item.preview" mode="aspectFill" class="media-preview" />
-          <text @tap.stop="removeMedia(index)">×</text>
+          <view class="media-remove" role="button" aria-label="删除图片" hover-class="is-pressed" :hover-stay-time="60" @tap.stop="removeMedia(index)"><HeritageIcon name="close" :size="28" /></view>
         </view>
-        <view class="media-add" @tap="addMedia"><text class="plus">＋</text><text>添加图片</text></view>
+        <view v-if="mediaItems.length < 9" class="media-add" role="button" hover-class="is-pressed" :hover-stay-time="60" @tap="addMedia"><HeritageIcon name="image" :size="48" /><text>添加图片</text></view>
       </view>
 
-      <view class="publish-rule">◷ 每次发布间隔60秒；内容提交后进入审核，审核通过后公开展示</view>
-      <button :class="[remaining() > 0 ? 'heritage-ghost-button' : 'heritage-primary-button', 'bottom-submit']" :disabled="submitting" @tap="submit">
-        {{ submitting ? '正在提交…' : remaining() > 0 ? `${remaining()}S 后可再次发布` : '发布' }}
-      </button>
+      <view class="publish-rule">每次发布间隔 60 秒；内容提交后进入审核，审核通过后公开展示。</view>
     </view>
+
+    <view class="submit-bar">
+      <HeritageButton block :loading="submitting" :disabled="remaining() > 0" @click="submit">
+        {{ submitting ? '正在提交…' : remaining() > 0 ? `${remaining()} 秒后可再次发布` : '发布帖子' }}
+      </HeritageButton>
+    </view>
+    <view class="submit-spacer" />
   </HeritageShell>
 </template>
 
@@ -155,55 +160,58 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 .field,
 .building-link,
 .textarea-wrap {
-  border: 1rpx solid rgba(95, 54, 38, 0.22);
+  border: 1rpx solid rgba($heritage-line-base, 0.22);
   border-radius: 10rpx;
   background: rgba(255, 250, 242, 0.4);
 }
 
 .title-field,
 .building-link {
-  height: 82rpx;
+  min-height: 88rpx;
   display: flex;
   align-items: center;
+  box-sizing: border-box;
   padding: 0 24rpx;
 }
 
 .field-icon {
-  color: #766a60;
-  font-size: 34rpx;
+  color: $heritage-text-muted;
+  font-size: 32rpx;
 }
 
 .title-input {
   flex: 1;
   margin-left: 16rpx;
-  color: #4a231a;
+  color: $heritage-text;
   font-family: $heritage-font-ui;
-  font-size: 31rpx;
+  font-size: 30rpx;
 }
 
 .count,
 .textarea-count,
 .media-hint {
-  color: #766a60;
+  color: $heritage-text-muted;
   font-size: 24rpx;
 }
 
 .building-link {
-  margin-top: 24rpx;
-  color: #5d160c;
+  gap: 16rpx;
+  margin-top: $heritage-space-2;
+  color: $heritage-ink;
   font-family: $heritage-font-display;
   font-size: 30rpx;
   font-weight: 700;
 }
 
 .accent {
-  color: #bd3325;
+  color: $heritage-red;
 }
 
-.arrow {
-  margin-left: auto;
-  color: #4f463d;
-  font-size: 44rpx;
+.accent.is-empty {
+  color: $heritage-text-muted;
+  font-family: $heritage-font-ui;
+  font-size: 26rpx;
+  font-weight: 500;
 }
 
 .building-selector {
@@ -225,21 +233,21 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   grid-template-columns: 96rpx 1fr;
   gap: 14rpx;
   padding: 12rpx;
-  border: 1rpx solid rgba(95, 54, 38, 0.18);
-  border-radius: 10rpx;
+  border: 1rpx solid rgba($heritage-line-base, 0.18);
+  border-radius: $heritage-radius-control;
   background: rgba(255, 250, 242, 0.62);
 }
 
 .building-chip.is-active {
-  border-color: #bd3325;
-  background: rgba(189, 51, 37, 0.08);
+  border-color: $heritage-red;
+  background: rgba($heritage-red, 0.08);
 }
 
 .building-chip__image {
   width: 96rpx;
   height: 78rpx;
   border-radius: 6rpx;
-  background: #69170d;
+  background: $heritage-media-placeholder;
 }
 
 .building-chip__name,
@@ -248,17 +256,17 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 }
 
 .building-chip__name {
-  color: #5d160c;
+  color: $heritage-ink;
   font-family: $heritage-font-display;
-  font-size: 25rpx;
+  font-size: 24rpx;
   font-weight: 800;
   line-height: 1.2;
 }
 
 .building-chip__meta {
   margin-top: 8rpx;
-  color: #7c695f;
-  font-size: 21rpx;
+  color: $heritage-text-muted;
+  font-size: 24rpx;
 }
 
 .textarea-wrap {
@@ -274,13 +282,13 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   right: 34rpx;
   top: 58rpx;
   height: 2rpx;
-  background: #8a3125;
+  background: $heritage-red-brown;
 }
 
 .textarea {
   width: 100%;
   height: 100%;
-  color: #4a231a;
+  color: $heritage-text;
   font-family: $heritage-font-ui;
   font-size: 26rpx;
   line-height: 1.6;
@@ -300,7 +308,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 }
 
 .media-title {
-  color: #5d160c;
+  color: $heritage-ink;
   font-family: $heritage-font-display;
   font-size: 30rpx;
   font-weight: 800;
@@ -319,13 +327,13 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 8rpx;
+  border-radius: $heritage-radius-control;
 }
 
 .media-box {
   position: relative;
-  background: #69170d;
-  color: #4a231a;
+  background: $heritage-media-placeholder;
+  color: $heritage-text;
   font-size: 32rpx;
   overflow: hidden;
 }
@@ -335,43 +343,58 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   height: 100%;
 }
 
-.media-box text {
+.media-remove {
   position: absolute;
-  right: 14rpx;
-  top: 14rpx;
-  width: 34rpx;
-  height: 34rpx;
-  border-radius: 50%;
-  background: #fff8ef;
-  text-align: center;
-  line-height: 32rpx;
+  top: 0;
+  right: 0;
+  width: 80rpx;
+  height: 80rpx;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  box-sizing: border-box;
+  padding: 10rpx;
+}
+
+.media-remove ::after {
+  display: none;
 }
 
 .media-add {
   flex-direction: column;
   gap: 10rpx;
-  border: 1rpx solid rgba(95, 54, 38, 0.22);
-  color: #766a60;
-  font-size: 22rpx;
-}
-
-.plus {
-  font-size: 64rpx;
-  line-height: 1;
+  border: 1rpx dashed rgba($heritage-line-base, 0.32);
+  color: $heritage-text-muted;
+  font-size: 24rpx;
 }
 
 .publish-rule {
-  margin-top: 34rpx;
-  padding: 18rpx 22rpx;
-  border: 1rpx solid rgba(95, 54, 38, 0.18);
-  border-radius: 10rpx;
-  color: #5d160c;
-  font-size: 25rpx;
-  font-weight: 700;
+  margin-top: $heritage-space-3;
+  padding: $heritage-space-1 $heritage-space-2;
+  border-radius: $heritage-radius-control;
+  background: rgba($heritage-red, 0.07);
+  color: $heritage-text;
+  font-size: 24rpx;
+  line-height: 1.6;
 }
 
-.bottom-submit {
-  width: 430rpx;
-  margin: 38rpx auto 0;
+.submit-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  padding: $heritage-space-1 $heritage-space-3 calc(#{$heritage-space-1} + env(safe-area-inset-bottom));
+  border-top: 1rpx solid $heritage-line;
+  background: rgba(255, 250, 242, 0.96);
+  box-shadow: 0 -8rpx 24rpx rgba(72, 38, 24, 0.08);
+}
+
+.submit-spacer {
+  height: calc(136rpx + env(safe-area-inset-bottom));
+}
+
+.media-remove {
+  @include heritage-pressable(0.985, 0.88);
 }
 </style>

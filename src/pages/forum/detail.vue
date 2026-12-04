@@ -2,6 +2,9 @@
 import { computed, onMounted, ref } from "vue";
 import { onLoad, onShareAppMessage, onShareTimeline } from "@dcloudio/uni-app";
 import HeritageAvatar from "@/components/ui/HeritageAvatar.vue";
+import HeritageButton from "@/components/ui/HeritageButton.vue";
+import HeritageIcon from "@/components/ui/HeritageIcon.vue";
+import HeritageState from "@/components/ui/HeritageState.vue";
 import HeritageShell from "@/components/ui/HeritageShell.vue";
 import { cultureApi } from "@/api/culture";
 import type { PostSummary, Reply } from "@/types/domain";
@@ -49,12 +52,23 @@ const shareQuery = () => `id=${id.value}`;
 onShareAppMessage(() => ({ title: shareTitle(), path: `/pages/forum/detail?${shareQuery()}`, imageUrl: SHARE_COVER_IMAGE }));
 onShareTimeline(() => ({ title: shareTitle(), query: shareQuery(), imageUrl: SHARE_COVER_IMAGE }));
 
-onMounted(async () => {
-  post.value = await cultureApi.getPostDetail(id.value);
-  liked.value = Boolean(post.value.isLiked);
-  favorited.value = Boolean(post.value.isFavorited);
-  replies.value = sortReplies((await cultureApi.getReplies(id.value)).list);
-});
+const loading = ref(false);
+const loadError = ref("");
+const load = async () => {
+  loading.value = true;
+  loadError.value = "";
+  try {
+    post.value = await cultureApi.getPostDetail(id.value);
+    liked.value = Boolean(post.value.isLiked);
+    favorited.value = Boolean(post.value.isFavorited);
+    replies.value = sortReplies((await cultureApi.getReplies(id.value)).list);
+  } catch (error) {
+    loadError.value = error instanceof Error ? error.message : "网络开小差了";
+  } finally {
+    loading.value = false;
+  }
+};
+onMounted(load);
 
 const toggleLike = async () => {
   if (!appStore.ensureLogin()) return;
@@ -135,6 +149,9 @@ const sendComment = async () => {
 
 <template>
   <HeritageShell title="帖子详情" show-back no-tab-bar compact background-variant="plain">
+    <HeritageState v-if="loading" type="loading" title="正在读取帖子" description="请稍候" />
+    <HeritageState v-else-if="loadError" type="error" title="帖子加载失败" :description="loadError" action-text="重试" @action="load" />
+    <template v-else>
     <view class="post-detail heritage-card">
       <view class="author">
         <HeritageAvatar :src="post?.user.avatar" :name="post?.user.nickname || '用户'" />
@@ -142,7 +159,6 @@ const sendComment = async () => {
           <text class="name">{{ post?.user.nickname }}</text>
           <text class="time">{{ formatDateTime(post?.createdAt) }}</text>
         </view>
-        <text class="heritage-tag topic">探访分享</text>
       </view>
       <text class="title">{{ post?.title }}</text>
       <text class="content">{{ post?.content }}</text>
@@ -151,13 +167,20 @@ const sendComment = async () => {
           <image v-for="(url, index) in post.mediaUrls" :key="`${url}-${index}`" :src="url" mode="aspectFill" class="post-image" />
         </view>
       </scroll-view>
-      <view v-if="post?.building?.id" class="location" @tap="openPage(`/pages/building/detail?id=${post.building.id}`)">⌖ {{ post.building.name }} ›</view>
-      <view v-else class="location is-muted">⌖ 社区主题分享</view>
+      <view v-if="post?.building?.id" class="location" role="button" hover-class="is-pressed" :hover-stay-time="60" @tap="openPage(`/pages/building/detail?id=${post.building.id}`)">
+        <HeritageIcon name="pin" :size="32" /><text class="location__name">{{ post.building.name }}</text><HeritageIcon name="chevron" :size="28" />
+      </view>
+      <view v-else class="location is-muted"><HeritageIcon name="pin" :size="32" /><text class="location__name">社区主题分享</text></view>
       <view class="actions">
-        <text :class="liked && 'is-on'" @tap.stop="toggleLike">{{ liked ? '♥' : '♡' }} {{ (post?.likeCount || 0) + (liked ? 1 : 0) }}</text>
-        <text :class="favorited && 'is-on'" @tap.stop="toggleFavorite">{{ favorited ? '★' : '☆' }} 收藏</text>
-        <text>☵ {{ post?.replyCount || replies.length }}</text>
-        <text @tap.stop="startReplyToPost">↩ 楼主</text>
+        <view :class="['action', liked && 'is-on']" role="button" hover-class="is-pressed" :hover-stay-time="60" @tap.stop="toggleLike">
+          <HeritageIcon :name="liked ? 'heart-fill' : 'heart'" :size="40" /><text>{{ (post?.likeCount || 0) + (liked ? 1 : 0) }}</text>
+        </view>
+        <view :class="['action', favorited && 'is-on']" role="button" hover-class="is-pressed" :hover-stay-time="60" @tap.stop="toggleFavorite">
+          <HeritageIcon :name="favorited ? 'star-fill' : 'star'" :size="40" /><text>{{ favorited ? '已收藏' : '收藏' }}</text>
+        </view>
+        <view class="action" role="button" hover-class="is-pressed" :hover-stay-time="60" @tap.stop="startReplyToPost">
+          <HeritageIcon name="message" :size="40" /><text>{{ post?.replyCount || replies.length }} 评论</text>
+        </view>
       </view>
     </view>
 
@@ -166,7 +189,7 @@ const sendComment = async () => {
       <picker mode="selector" :range="replySortOptions" range-key="label" :value="replySortIndex" @change="changeReplySort">
         <view class="reply-sort">
           <text>{{ replySortLabel }}</text>
-          <text class="reply-sort__arrow">⌄</text>
+          <HeritageIcon class="reply-sort__arrow" name="chevron-down" :size="28" />
         </view>
       </picker>
     </view>
@@ -179,34 +202,32 @@ const sendComment = async () => {
             <text class="name">{{ reply.user.nickname }}</text>
             <text class="time">{{ formatDateTime(reply.createdAt) }}</text>
           </view>
-          <text class="more">•••</text>
         </view>
         <text class="content">{{ displayReplyContent(reply) }}</text>
         <view class="reply-actions">
-          <text @tap.stop="startReply(reply)">回复</text>
+          <HeritageButton variant="text" size="sm" @click="startReply(reply)">回复</HeritageButton>
         </view>
         <view v-for="child in reply.previewChildren || []" :key="child.id" class="child">
           <HeritageAvatar :src="child.user.avatar" :name="child.user.nickname" size="mini" />
           <view class="child-main">
             <text class="name child-name">{{ child.user.nickname }}</text>
             <text class="content child-content">{{ displayChildContent(child, reply) }}</text>
-            <text class="child-reply" @tap.stop="startReply(child, reply)">回复</text>
+            <HeritageButton class="child-reply" variant="text" size="sm" @click="startReply(child, reply)">回复</HeritageButton>
           </view>
         </view>
-        <view v-if="reply.childrenCount > (reply.previewChildren?.length || 0)" class="reply-more">
-          查看更多回复（{{ reply.childrenCount - (reply.previewChildren?.length || 0) }}）
-        </view>
+        <text v-if="reply.childrenCount > (reply.previewChildren?.length || 0)" class="reply-more">另有 {{ reply.childrenCount - (reply.previewChildren?.length || 0) }} 条回复</text>
       </view>
     </view>
 
     <view class="comment-bar">
       <view v-if="replyTarget" class="reply-target">
         <text>正在回复 @{{ replyTargetLabel }}</text>
-        <text class="reply-target__cancel" @tap="clearReplyTarget">取消</text>
+        <view class="reply-target__cancel" role="button" hover-class="is-pressed" :hover-stay-time="60" @tap="clearReplyTarget">取消</view>
       </view>
       <input v-model="comment" class="comment-input" :placeholder="commentPlaceholder" confirm-type="send" @confirm="sendComment" />
-      <button class="send-btn" @tap="sendComment">{{ replyTarget ? '回复' : '发送' }}</button>
+      <HeritageButton class="send-btn" size="md" @click="sendComment">{{ replyTarget ? '回复' : '发送' }}</HeritageButton>
     </view>
+    </template>
   </HeritageShell>
 </template>
 
@@ -230,7 +251,7 @@ const sendComment = async () => {
 }
 
 .name {
-  color: #5d160c;
+  color: $heritage-ink;
   font-family: $heritage-font-display;
   font-size: 28rpx;
   font-weight: 800;
@@ -238,19 +259,15 @@ const sendComment = async () => {
 
 .time {
   margin-top: 2rpx;
-  color: #827268;
-  font-size: 23rpx;
+  color: $heritage-text-soft;
+  font-size: 24rpx;
 }
 
 .topic,
-.more {
-  margin-left: auto;
-}
-
 .title {
   margin-top: 22rpx;
   text-wrap: pretty;
-  color: #5d160c;
+  color: $heritage-ink;
   font-family: $heritage-font-display;
   font-size: 36rpx;
   font-weight: 800;
@@ -258,7 +275,7 @@ const sendComment = async () => {
 
 .content {
   margin-top: 16rpx;
-  color: #43352e;
+  color: $heritage-text-body;
   font-family: $heritage-font-ui;
   font-size: 26rpx;
   line-height: 1.58;
@@ -280,33 +297,64 @@ const sendComment = async () => {
 .post-image {
   width: 214rpx;
   height: 152rpx;
-  border-radius: 6rpx;
-  background: #69170d;
+  border-radius: $heritage-radius-control;
+  background: $heritage-media-placeholder;
 }
 
 .location {
-  margin-top: 16rpx;
-  padding-bottom: 18rpx;
-  border-bottom: 1rpx solid rgba(189, 51, 37, 0.45);
-  color: #76695f;
-  font-size: 24rpx;
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  min-height: 80rpx;
+  margin-top: $heritage-space-1;
+  border-bottom: 1rpx dashed $heritage-line;
+  color: $heritage-text-muted;
+  font-size: 26rpx;
+}
+
+.location.is-pressed {
+  background-color: rgba($heritage-red, 0.06);
+}
+
+.location__name {
+  flex: 1;
+  min-width: 0;
+  @include heritage-ellipsis(1);
 }
 
 .location.is-muted {
-  color: #766a60;
+  color: $heritage-text-muted;
 }
 
 .actions {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  padding-top: 18rpx;
-  color: #4c433c;
-  text-align: center;
-  font-size: 25rpx;
+  grid-template-columns: repeat(3, 1fr);
+  padding-top: 8rpx;
+}
+
+.action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10rpx;
+  min-height: $heritage-tap-min;
+  border-radius: $heritage-radius-control;
+  color: $heritage-text;
+  font-size: 26rpx;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.action.is-on {
+  color: $heritage-red;
+  font-weight: 800;
+}
+
+.action.is-pressed {
+  background-color: rgba($heritage-red, 0.07);
 }
 
 .actions .is-on {
-  color: #bd3325;
+  color: $heritage-red;
   font-weight: 800;
 }
 
@@ -315,7 +363,7 @@ const sendComment = async () => {
   align-items: center;
   justify-content: space-between;
   margin: 30rpx 2rpx 18rpx;
-  color: #5d160c;
+  color: $heritage-ink;
   font-family: $heritage-font-display;
   font-size: 26rpx;
   font-weight: 800;
@@ -325,17 +373,17 @@ const sendComment = async () => {
   display: flex;
   align-items: center;
   gap: 8rpx;
-  height: 52rpx;
-  padding: 0 18rpx;
+  min-height: 72rpx;
+  padding: 0 $heritage-space-2;
   border: 1rpx solid rgba(126, 79, 52, 0.18);
   border-radius: 999rpx;
   background: rgba(255, 250, 242, 0.76);
-  color: #5d160c;
+  color: $heritage-ink;
   font-size: 24rpx;
 }
 
 .reply-sort__arrow {
-  color: #bd3325;
+  color: $heritage-red;
   font-size: 28rpx;
   line-height: 1;
 }
@@ -349,10 +397,7 @@ const sendComment = async () => {
 .reply-actions {
   display: flex;
   justify-content: flex-end;
-  margin-top: 14rpx;
-  color: #bd3325;
-  font-size: 24rpx;
-  font-weight: 800;
+  margin-top: 8rpx;
 }
 
 .child {
@@ -376,22 +421,15 @@ const sendComment = async () => {
   font-size: 24rpx;
 }
 
-.child-reply {
-  display: inline-block;
-  margin-top: 8rpx;
-  color: #bd3325;
-  font-size: 23rpx;
-  font-weight: 800;
-}
 
 .reply-more {
-  margin-top: 22rpx;
-  padding-top: 18rpx;
-  border-top: 1rpx solid rgba(189, 51, 37, 0.42);
-  color: #5d160c;
+  display: block;
+  margin-top: $heritage-space-1;
+  padding-top: $heritage-space-1;
+  border-top: 1rpx dashed $heritage-line;
+  color: $heritage-text-muted;
+  font-size: 24rpx;
   text-align: center;
-  font-size: 26rpx;
-  font-weight: 800;
 }
 
 .comment-bar {
@@ -401,10 +439,11 @@ const sendComment = async () => {
   bottom: calc(22rpx + env(safe-area-inset-bottom));
   z-index: 30;
   display: grid;
-  grid-template-columns: 1fr 136rpx;
+  grid-template-columns: 1fr auto;
+  align-items: center;
   gap: 12rpx;
   padding: 14rpx;
-  border-radius: 10rpx;
+  border-radius: $heritage-radius-card;
   background: rgba(255, 250, 242, 0.96);
   box-shadow: 0 8rpx 18rpx rgba(73, 42, 27, 0.08);
 }
@@ -414,47 +453,28 @@ const sendComment = async () => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 42rpx;
-  padding: 0 8rpx 6rpx;
-  color: #5d160c;
-  font-size: 23rpx;
+  min-height: 72rpx;
+  padding: 0 8rpx;
+  color: $heritage-ink;
+  font-size: 24rpx;
   font-weight: 800;
 }
 
 .reply-target__cancel {
-  color: #bd3325;
-}
-
-.comment-input,
-.send-btn {
-  height: 64rpx;
-  border-radius: 999rpx;
+  display: flex;
+  align-items: center;
+  min-height: 72rpx;
+  padding: 0 16rpx;
+  color: $heritage-red;
 }
 
 .comment-input {
+  height: 72rpx;
+  border-radius: $heritage-radius-pill;
   padding: 0 26rpx;
-  background: #efe5db;
-  color: #4a231a;
+  background: $heritage-paper-line;
+  color: $heritage-text;
   font-family: $heritage-font-ui;
   font-size: 26rpx;
-}
-
-.send-btn::after {
-  border: 0;
-}
-
-.send-btn {
-  width: 100%;
-  margin: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  padding: 5rpx 0 0;
-  background: #bd3325;
-  color: #fff8ef;
-  font-size: 27rpx;
-  font-weight: 700;
-  line-height: 1;
 }
 </style>

@@ -3,6 +3,8 @@ import { onShareAppMessage, onShareTimeline } from "@dcloudio/uni-app";
 import { APP_SHARE_TITLE, SHARE_COVER_IMAGE } from "@/utils/share";
 import { computed, ref } from "vue";
 import { onShow } from "@dcloudio/uni-app";
+import HeritageButton from "@/components/ui/HeritageButton.vue";
+import HeritageIcon from "@/components/ui/HeritageIcon.vue";
 import HeritageShell from "@/components/ui/HeritageShell.vue";
 import HeritageState from "@/components/ui/HeritageState.vue";
 import { orders } from "@/data/mock";
@@ -19,6 +21,8 @@ const loadAudit = () => {
 };
 
 onShow(loadAudit);
+
+const enabledCount = computed(() => items.value.filter((item) => item.enabled).length);
 
 const items = computed(() => [
   { title: "协议版本治理", enabled: Boolean(appStore.agreement), desc: appStore.agreement?.version || "V1.0" },
@@ -43,9 +47,12 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 </script>
 
 <template>
-  <HeritageShell title="服务与安全" show-back no-tab-bar compact>
+  <HeritageShell title="数字监管" show-back no-tab-bar compact>
     <view class="info-card heritage-card">
-      <text class="kicker">合规能力</text>
+      <view class="info-top">
+        <text class="kicker">合规能力</text>
+        <text :class="['live-badge', enabledCount === 0 && 'is-off']">{{ enabledCount }}/{{ items.length }} 项已开启</text>
+      </view>
       <text class="title">守住上线边界</text>
       <text class="body">我们通过隐私保护、内容审核和服务规范，保障你的使用安全。资源预览、下载和商城服务会根据实际开放情况逐步提供。</text>
 
@@ -58,14 +65,14 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
       <view class="item-list">
         <view v-for="item in items" :key="item.title" class="item">
-          <text :class="['item-icon', item.enabled && 'is-on']">{{ item.enabled ? '✓' : '!' }}</text>
+          <text :class="['item-icon', item.enabled && 'is-on']"><HeritageIcon :name="item.enabled ? 'check' : 'alert'" :size="28" /></text>
           <view>
             <text class="item-title">{{ item.title }}</text>
             <text class="item-desc">{{ item.desc }}</text>
           </view>
         </view>
       </view>
-      <button class="heritage-primary-button refresh" @tap="refresh">刷新服务状态</button>
+      <HeritageButton class="refresh" block @click="refresh">刷新服务状态</HeritageButton>
     </view>
 
     <view class="audit-card heritage-card">
@@ -116,22 +123,39 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   display: block;
 }
 
+.info-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $heritage-space-1;
+}
+
 .kicker {
-  color: #bd3325;
+  color: $heritage-teal;
+  font-size: 24rpx;
+  font-weight: 800;
+}
+
+.live-badge {
+  padding: 4rpx 16rpx;
+  border: 1rpx solid rgba($heritage-teal, 0.24);
+  border-radius: $heritage-radius-pill;
+  background: $heritage-teal-soft;
+  color: $heritage-teal;
   font-size: 24rpx;
   font-weight: 800;
 }
 
 .title {
   margin-top: 10rpx;
-  color: #5d160c;
+  color: $heritage-ink;
   font-size: 40rpx;
   font-weight: 800;
 }
 
 .body {
   margin-top: 20rpx;
-  color: #51453d;
+  color: $heritage-text-body;
   font-size: 28rpx;
   line-height: 1.65;
 }
@@ -145,13 +169,14 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
 .metric {
   padding: 18rpx 8rpx;
-  border-radius: 8rpx;
-  background: rgba(189, 51, 37, 0.08);
+  border: 1rpx solid rgba($heritage-teal, 0.14);
+  border-radius: $heritage-radius-control;
+  background: rgba(212, 232, 228, 0.35);
   text-align: center;
 }
 
 .metric-value {
-  color: #bd3325;
+  color: $heritage-teal;
   font-size: 42rpx;
   font-weight: 800;
   line-height: 1;
@@ -159,8 +184,8 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
 .metric-label {
   margin-top: 8rpx;
-  color: #5d160c;
-  font-size: 22rpx;
+  color: $heritage-ink;
+  font-size: 24rpx;
   font-weight: 800;
 }
 
@@ -174,37 +199,37 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   display: flex;
   align-items: center;
   gap: 14rpx;
-  color: #5d160c;
-  font-size: 27rpx;
+  color: $heritage-ink;
+  font-size: 26rpx;
   font-weight: 800;
 }
 
 .item-icon {
   flex: none;
-  width: 38rpx;
-  height: 38rpx;
+  width: 40rpx;
+  height: 40rpx;
   border-radius: 50%;
-  background: rgba(189, 51, 37, 0.14);
-  color: #bd3325;
+  background: $heritage-gold-soft;
+  color: $heritage-brown;
   text-align: center;
-  line-height: 38rpx;
-  font-size: 22rpx;
+  line-height: 40rpx;
+  font-size: 24rpx;
 }
 
 .item-icon.is-on {
-  background: #bd3325;
-  color: #fff8ef;
+  background: $heritage-teal;
+  color: $heritage-cream;
 }
 
 .item-title {
-  color: #5d160c;
-  font-size: 27rpx;
+  color: $heritage-ink;
+  font-size: 26rpx;
 }
 
 .item-desc {
   margin-top: 4rpx;
-  color: #77675d;
-  font-size: 22rpx;
+  color: $heritage-text-muted;
+  font-size: 24rpx;
   font-weight: 600;
 }
 
@@ -221,13 +246,13 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 }
 
 .audit-title {
-  color: #5d160c;
+  color: $heritage-ink;
   font-size: 32rpx;
   font-weight: 800;
 }
 
 .audit-count {
-  color: #7d6a5e;
+  color: $heritage-text-muted;
   font-size: 24rpx;
 }
 
@@ -251,10 +276,10 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   width: 62rpx;
   height: 62rpx;
   border-radius: 50%;
-  background: #fff8ef;
-  color: #bd3325;
+  background: $heritage-cream;
+  color: $heritage-red;
   text-align: center;
-  font-size: 22rpx;
+  font-size: 24rpx;
   font-weight: 800;
   line-height: 62rpx;
 }
@@ -266,42 +291,48 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 .audit-name {
   flex: 1;
   min-width: 0;
-  color: #5d160c;
-  font-size: 27rpx;
+  color: $heritage-ink;
+  font-size: 26rpx;
   font-weight: 800;
   line-height: 1.3;
 }
 
 .audit-status {
   flex: none;
-  padding: 4rpx 12rpx;
+  padding: 4rpx 14rpx;
   border-radius: 999rpx;
-  background: rgba(60, 117, 68, 0.12);
-  color: #3c7544;
-  font-size: 21rpx;
+  background: $heritage-teal-soft;
+  color: $heritage-teal;
+  font-size: 24rpx;
   font-weight: 800;
 }
 
 .audit-status.is-pending {
-  background: rgba(189, 51, 37, 0.12);
-  color: #bd3325;
+  background: $heritage-gold-soft;
+  color: $heritage-brown;
 }
 
 .audit-status.is-muted {
   background: rgba(95, 84, 78, 0.12);
-  color: #6f625c;
+  color: $heritage-text-muted;
 }
 
 .audit-desc {
   margin-top: 8rpx;
-  color: #51453d;
+  color: $heritage-text-body;
   font-size: 24rpx;
   line-height: 1.45;
 }
 
 .audit-time {
   margin-top: 10rpx;
-  color: #766a60;
-  font-size: 21rpx;
+  color: $heritage-text-muted;
+  font-size: 24rpx;
+}
+
+.live-badge.is-off {
+  border-color: $heritage-gold-border;
+  background: $heritage-gold-soft;
+  color: $heritage-brown;
 }
 </style>

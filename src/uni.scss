@@ -131,3 +131,69 @@ $heritage-text-soft: #7d6a5e;
     right: -$x;
   }
 }
+
+/* ------------------------------------------------------------------
+ * 组件规则（间距 / 圆角 / 点击区 / 阴影）
+ * 新增页面与组件一律取这里的值，不再临时写数字。
+ * ------------------------------------------------------------------ */
+
+/* 间距：4 档 */
+$heritage-space-1: 16rpx; // 紧凑：行内元素之间
+$heritage-space-2: 24rpx; // 常规：卡片内边距、卡片之间
+$heritage-space-3: 32rpx; // 宽松：页面左右边距、区块之间
+$heritage-space-4: 48rpx; // 分区：大区块之间
+
+/* 圆角：按层级区分，不再所有元素同一个圆角 */
+$heritage-radius-card: 24rpx;
+$heritage-radius-control: 16rpx;
+$heritage-radius-pill: 999rpx;
+
+/* 点击区：不小于 88rpx（约 44pt）；按钮三档 */
+$heritage-tap-min: 88rpx;
+$heritage-button-lg: 88rpx;
+$heritage-button-md: 72rpx;
+$heritage-button-sm: 60rpx;
+$heritage-cell-height: 112rpx;
+
+/* 阴影：暖棕色，三个层级 */
+$heritage-shadow-rest: 0 8rpx 22rpx rgba(78, 45, 28, 0.07);
+$heritage-shadow-raised: 0 12rpx 32rpx rgba(72, 38, 24, 0.16);
+$heritage-shadow-primary: 0 10rpx 24rpx rgba(150, 36, 24, 0.28);
+
+$heritage-line-base: #5f3626; // 线条/描边的基色（配合 rgba() 使用）
+$heritage-line: rgba($heritage-line-base, 0.14);
+$heritage-bronze: #a85f2e;
+
+/* 语义辅助色：打破单一红棕调，用于档案 / 可预览 / 已完成 / 合规 / 暖金点缀 */
+$heritage-teal: #2f6f68;
+$heritage-teal-soft: #d4e8e4;
+$heritage-gold: #c49a5c;
+$heritage-gold-soft: #fdf6e8;
+$heritage-gold-border: rgba(196, 154, 92, 0.36);
+
+/* 表面与媒体占位底色（替换深红占位底） */
+$heritage-surface: #fffbf5;
+$heritage-surface-soft: rgba(255, 251, 245, 0.86);
+$heritage-border: #e6dfd4;
+$heritage-media-placeholder: #e8ddd0;
+/* 字号阶梯：辅助 24 / 次要 26 / 正文 28 / 小标题 30-32 / 标题 36-40+ */
+$heritage-fs-xs: 24rpx;
+$heritage-fs-sm: 26rpx;
+$heritage-fs-md: 28rpx;
+$heritage-fs-lg: 32rpx;
+$heritage-fs-xl: 40rpx;
+
+/* 补充色阶：主红的明暗两端、深红、棕金与正文次级色 */
+$heritage-red-light: #cf3c2f;
+$heritage-red-dark: #a82419;
+$heritage-red-deep: #6a1d13;
+$heritage-brown: #7a5c32;
+$heritage-text-body: #51453d;
+$heritage-red-brown: #8f2b20;
+$heritage-dark: #2b2a27; // 暗色媒体底（全景/视频）
+$heritage-dark-warm: #2b211d;
+$heritage-white: #fff;
+$heritage-black: #000;
+$heritage-paper: #fff8e8; // 浅米纸面
+$heritage-paper-line: #ead9c5; // 纸面分割/占位
+

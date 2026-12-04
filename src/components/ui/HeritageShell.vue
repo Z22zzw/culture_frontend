@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import HeritageIcon from "@/components/ui/HeritageIcon.vue";
 import { computed, getCurrentInstance, onMounted, ref } from "vue";
 import HeritageTabBar from "@/components/ui/HeritageTabBar.vue";
 import { goBackOrHome, type MainTabKey } from "@/utils/navigation";
@@ -133,7 +134,7 @@ onMounted(readNavMetrics);
     <view class="heritage-shell__tone" />
     <view class="heritage-shell__hero">
       <button v-if="showBack" :class="['heritage-shell__back', fixedBack && 'is-fixed']" hover-class="is-pressed" :hover-stay-time="60" @tap.stop="handleBack">
-        <text class="heritage-shell__back-icon">‹</text>
+        <HeritageIcon class="heritage-shell__back-icon" name="back" :size="32" />
         <text class="heritage-shell__back-text">返回</text>
       </button>
       <view class="heritage-shell__heading">
@@ -156,8 +157,8 @@ onMounted(readNavMetrics);
   position: relative;
   min-height: 100vh;
   overflow-x: hidden;
-  background-color: #ead9c5;
-  color: #4a231a;
+  background-color: $heritage-paper-line;
+  color: $heritage-text;
   font-family: $heritage-font-ui;
 }
 
@@ -185,8 +186,21 @@ onMounted(readNavMetrics);
   pointer-events: none;
 }
 
+/* 底部渐隐，盖住背景图与页面底色之间可能出现的接缝 */
+.heritage-shell::after {
+  content: "";
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 0;
+  height: 320rpx;
+  background: linear-gradient(180deg, rgba(234, 217, 197, 0), $heritage-paper-line 85%);
+  pointer-events: none;
+}
+
 .heritage-shell.is-home-bg {
-  background-color: #ead9c5;
+  background-color: $heritage-paper-line;
 }
 
 .heritage-shell.is-home-bg .heritage-shell__hero {
@@ -213,7 +227,7 @@ onMounted(readNavMetrics);
 
 .heritage-shell__title {
   display: block;
-  color: #5d160c;
+  color: $heritage-ink;
   font-family: $heritage-font-display;
   font-size: 64rpx;
   font-weight: 700;
@@ -229,7 +243,7 @@ onMounted(readNavMetrics);
 .heritage-shell__subtitle {
   display: block;
   margin-top: 16rpx;
-  color: #4f2a1e;
+  color: $heritage-text;
   font-family: $heritage-font-ui;
   font-size: 26rpx;
   font-weight: 600;
@@ -245,32 +259,24 @@ onMounted(readNavMetrics);
   gap: 4rpx;
   min-width: 110rpx;
   height: var(--shell-back-height, 32px);
-  min-height: 54rpx;
+  min-height: 72rpx;
   padding: 0 18rpx 0 12rpx;
   border: 1rpx solid rgba(122, 65, 44, 0.22);
   border-radius: 999rpx;
   background: rgba(255, 248, 239, 0.78);
-  color: #6a1d13;
+  color: $heritage-red-deep;
   box-shadow: 0 8rpx 18rpx rgba(79, 43, 29, 0.1);
   backdrop-filter: blur(8rpx);
   box-sizing: border-box;
   pointer-events: auto;
   touch-action: manipulation;
   @include heritage-pressable(0.96, 0.85);
-  @include heritage-hit-slop(10rpx, 8rpx);
+  @include heritage-hit-slop(16rpx, 12rpx);
 }
 
 .heritage-shell__back.is-fixed {
   position: fixed;
   top: var(--shell-back-top, 44px);
-}
-
-.heritage-shell__back-icon {
-  position: relative;
-  top: -1rpx;
-  font-size: 44rpx;
-  font-weight: 800;
-  line-height: 1;
 }
 
 .heritage-shell__back-text {
@@ -287,7 +293,7 @@ onMounted(readNavMetrics);
 }
 
 .heritage-shell__content.has-tabbar {
-  padding-bottom: calc(152rpx + env(safe-area-inset-bottom));
+  padding-bottom: calc(176rpx + env(safe-area-inset-bottom));
 }
 
 .heritage-shell.has-overlay .heritage-shell__hero {

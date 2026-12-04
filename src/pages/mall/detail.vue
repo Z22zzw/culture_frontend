@@ -3,6 +3,10 @@ import { onShareAppMessage, onShareTimeline } from "@dcloudio/uni-app";
 import { APP_SHARE_TITLE, SHARE_COVER_IMAGE } from "@/utils/share";
 import { computed, onMounted, ref } from "vue";
 import { onLoad } from "@dcloudio/uni-app";
+import HeritageChip from "@/components/ui/HeritageChip.vue";
+import HeritageButton from "@/components/ui/HeritageButton.vue";
+import HeritageIcon from "@/components/ui/HeritageIcon.vue";
+import HeritagePreviewModal from "@/components/ui/HeritagePreviewModal.vue";
 import HeritageShell from "@/components/ui/HeritageShell.vue";
 import HeritageState from "@/components/ui/HeritageState.vue";
 import { cultureApi } from "@/api/culture";
@@ -17,9 +21,9 @@ const selectedSku = ref<number>();
 const selectedSlot = ref<number>();
 const favorited = ref(false);
 const loading = ref(false);
+const loadError = ref("");
 const activeImageIndex = ref(0);
 const previewImageIndex = ref(-1);
-const previewImageScale = ref(1);
 const galleryImages = computed(() => product.value?.images || []);
 const imageMetrics = ref<Record<number, { width: number; height: number }>>({});
 const viewport = (() => {
@@ -61,14 +65,22 @@ onLoad((query) => {
   id.value = Number(query?.id || 1);
 });
 
-onMounted(async () => {
+const load = async () => {
   loading.value = true;
-  product.value = await cultureApi.getProductDetail(id.value);
-  favorited.value = Boolean(product.value.isFavorited);
-  activeImageIndex.value = 0;
-  selectedSku.value = product.value.skus?.[0]?.id;
-  loading.value = false;
-});
+  loadError.value = "";
+  try {
+    product.value = await cultureApi.getProductDetail(id.value);
+    favorited.value = Boolean(product.value.isFavorited);
+    activeImageIndex.value = 0;
+    selectedSku.value = product.value.skus?.[0]?.id;
+  } catch (error) {
+    loadError.value = error instanceof Error ? error.message : "网络开小差了";
+  } finally {
+    loading.value = false;
+  }
+};
+
+onMounted(load);
 
 const toggleFavorite = () => {
   favorited.value = !favorited.value;
@@ -92,21 +104,6 @@ const handleImageLoad = (index: number, event: any) => {
 
 const previewImage = (index: number) => {
   previewImageIndex.value = index;
-  previewImageScale.value = 1;
-};
-
-const closeImagePreview = () => {
-  previewImageIndex.value = -1;
-  previewImageScale.value = 1;
-};
-
-const togglePreviewImageScale = () => {
-  previewImageScale.value = previewImageScale.value === 1 ? 2 : 1;
-};
-
-const handlePreviewChange = (event: { detail?: { current?: number } }) => {
-  previewImageIndex.value = event.detail?.current || 0;
-  previewImageScale.value = 1;
 };
 
 const submit = () => {
@@ -123,11 +120,12 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 <template>
   <HeritageShell title="商品详情" show-back no-tab-bar compact :overlay-active="previewImageIndex >= 0">
     <HeritageState v-if="loading" type="loading" title="正在读取商品详情" description="正在加载商品图片、规格和服务时段。" />
+    <HeritageState v-else-if="loadError" type="error" title="商品加载失败" :description="loadError" action-text="重试" @action="load" />
 
     <template v-else>
     <swiper class="media-swiper" :style="galleryFrameStyle" circular indicator-dots indicator-color="rgba(255, 248, 239, 0.55)" indicator-active-color="#fff8ef" :current="activeImageIndex" @change="handleImageChange">
       <swiper-item v-for="(image, index) in product?.images" :key="`${image}-${index}`">
-        <view class="media-frame" @tap="previewImage(index)">
+        <view class="media-frame" role="button" aria-label="查看大图" hover-class="is-pressed" :hover-stay-time="60" @tap="previewImage(index)">
           <image :src="image" class="media-frame__blur" mode="aspectFill" aria-hidden="true" />
           <image :src="image" class="media" mode="aspectFit" @load="handleImageLoad(index, $event)" />
         </view>
@@ -148,7 +146,6 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
     <view class="detail heritage-card">
       <view class="title-row">
         <text class="title">{{ product?.name }}</text>
-        <button :class="['favorite', favorited && 'is-on']" @tap="toggleFavorite">{{ favorited ? '♥' : '♡' }}</button>
       </view>
       <view class="price-row">
         <text class="price">{{ product && product.price > 0 ? `¥${product.price}` : "商品展示" }}</text>
@@ -156,38 +153,25 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
       </view>
       <text class="desc">{{ product?.description }}</text>
       <view v-if="product?.skus?.length" class="sku-list">
-        <text v-for="sku in product.skus" :key="sku.id" :class="['sku', selectedSku === sku.id && 'is-active']" @tap="selectedSku = sku.id">
-          {{ sku.skuName }} · 库存 {{ sku.stock }}
-        </text>
+        <HeritageChip v-for="sku in product.skus" :key="sku.id" :active="selectedSku === sku.id" @click="selectedSku = sku.id">{{ sku.skuName }} · 库存 {{ sku.stock }}</HeritageChip>
       </view>
       <view v-if="slots.length" class="slot-list">
-        <view v-for="slot in slots" :key="slot.id" :class="['slot', selectedSlot === slot.id && 'is-active']" @tap="selectedSlot = slot.id">
+        <view v-for="slot in slots" :key="slot.id" :class="['slot', selectedSlot === slot.id && 'is-active']" role="button" hover-class="is-pressed" :hover-stay-time="60" @tap="selectedSlot = slot.id">
           <text>{{ slot.slotStart }}</text>
           <text>剩余 {{ slot.remaining }}/{{ slot.capacity }}</text>
         </view>
       </view>
     </view>
     <view class="bottom-bar">
-      <button class="heritage-primary-button" @tap="submit">{{ product?.type === 'virtual' ? '登记数字商品' : '登记商品提醒' }}</button>
+      <view class="favorite-btn" role="button" :aria-label="favorited ? '取消收藏' : '收藏'" hover-class="is-pressed" :hover-stay-time="60" @tap="toggleFavorite">
+        <HeritageIcon :name="favorited ? 'heart-fill' : 'heart'" :size="44" />
+        <text class="favorite-btn__label">{{ favorited ? '已收藏' : '收藏' }}</text>
+      </view>
+      <HeritageButton class="bottom-bar__main" @click="submit">{{ product?.type === 'virtual' ? '登记数字商品' : '登记商品提醒' }}</HeritageButton>
     </view>
     <view class="bottom-spacer" />
     </template>
-    <view v-if="previewImageIndex >= 0" class="image-preview-modal" @tap="closeImagePreview" @click="closeImagePreview">
-      <view class="image-preview-modal__backdrop" />
-      <view class="image-preview-modal__content">
-        <swiper class="image-preview-modal__swiper" :current="previewImageIndex" :duration="240" :disable-touch="previewImageScale > 1" @change="handlePreviewChange">
-          <swiper-item v-for="(image, index) in galleryImages" :key="`preview-${image}-${index}`">
-            <movable-area class="image-preview-modal__zoom-area">
-              <movable-view class="image-preview-modal__zoom-view" direction="all" scale :scale-min="1" :scale-max="4" :scale-value="previewImageScale">
-                <image :src="image" mode="aspectFit" class="image-preview-modal__image" :style="previewImageStyle" @tap.stop @click.stop @dbltap.stop="togglePreviewImageScale" @dblclick.stop="togglePreviewImageScale" />
-              </movable-view>
-            </movable-area>
-          </swiper-item>
-        </swiper>
-      </view>
-      <view class="image-preview-modal__close" role="button" aria-label="关闭图片预览" @tap.stop="closeImagePreview" @click.stop="closeImagePreview">×</view>
-      <text class="image-preview-modal__count">{{ previewImageIndex + 1 }} / {{ galleryImages.length }}</text>
-    </view>
+    <HeritagePreviewModal v-model:index="previewImageIndex" :images="galleryImages" :image-style="previewImageStyle" />
   </HeritageShell>
 </template>
 
@@ -198,7 +182,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   min-height: 220px;
   overflow: hidden;
   border-radius: 10rpx;
-  background: #f3e7d2;
+  background: $heritage-paper-line;
 }
 
 .media-frame {
@@ -206,7 +190,7 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: #f3e7d2;
+  background: $heritage-paper-line;
 }
 
 .media-frame__blur {
@@ -224,71 +208,13 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   height: 100%;
 }
 
-.image-preview-modal {
-  position: fixed;
-  z-index: 1000;
-  inset: 0;
-}
 
-.image-preview-modal__backdrop {
-  position: absolute;
-  inset: 0;
-  background: rgba(5, 10, 8, 0.78);
-  backdrop-filter: blur(8px);
-}
 
-.image-preview-modal__content {
-  position: absolute;
-  inset: 90rpx 0 120rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
 
-.image-preview-modal__swiper,
-.image-preview-modal__swiper swiper-item {
-  width: 100%;
-  height: 100%;
-}
 
-.image-preview-modal__zoom-area,
-.image-preview-modal__zoom-view {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
 
-.image-preview-modal__image {
-  flex: none;
-  max-width: 100%;
-  max-height: 100%;
-}
 
-.image-preview-modal__close {
-  position: absolute;
-  top: calc(env(safe-area-inset-top) + 112rpx);
-  right: 30rpx;
-  width: 64rpx;
-  height: 64rpx;
-  border: 1rpx solid rgba(255, 255, 255, 0.55);
-  border-radius: 50%;
-  color: #fff;
-  font-size: 48rpx;
-  line-height: 58rpx;
-  text-align: center;
-}
 
-.image-preview-modal__count {
-  position: absolute;
-  bottom: 52rpx;
-  left: 0;
-  width: 100%;
-  color: rgba(255, 255, 255, 0.85);
-  font-size: 24rpx;
-  text-align: center;
-}
 
 .thumb-scroll {
   width: 100%;
@@ -304,13 +230,13 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
 .thumb {
   width: 160rpx;
-  height: 96rpx;
-  border-radius: 6rpx;
-  background: #69170d;
+  height: 104rpx;
+  border-radius: $heritage-radius-control;
+  background: $heritage-media-placeholder;
 }
 
 .thumb.is-active {
-  box-shadow: inset 0 0 0 5rpx #bd3325, 0 6rpx 14rpx rgba(114, 29, 19, 0.2);
+  box-shadow: inset 0 0 0 5rpx $heritage-red, 0 6rpx 14rpx rgba(114, 29, 19, 0.2);
 }
 
 .detail {
@@ -333,20 +259,9 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 
 .title {
   flex: 1;
-  color: #5d160c;
+  color: $heritage-ink;
   font-size: 38rpx;
   font-weight: 800;
-}
-
-.favorite {
-  width: 58rpx;
-  color: #4a231a;
-  font-size: 46rpx;
-  line-height: 1;
-}
-
-.favorite.is-on {
-  color: #bd3325;
 }
 
 .price-row {
@@ -357,15 +272,15 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
 }
 
 .price {
-  color: #bd3325;
+  color: $heritage-red;
   font-size: 42rpx;
   font-weight: 800;
 }
 
 .desc {
   margin-top: 18rpx;
-  color: #50443c;
-  font-size: 27rpx;
+  color: $heritage-text-body;
+  font-size: 26rpx;
   line-height: 1.65;
 }
 
@@ -377,33 +292,27 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   margin-top: 22rpx;
 }
 
-.sku {
-  min-height: 42rpx;
-  padding: 4rpx 18rpx;
-  border: 1rpx solid rgba(126, 79, 52, 0.2);
-  border-radius: 999rpx;
-  color: #5d3a2b;
-  font-size: 22rpx;
-  line-height: 42rpx;
-}
 
 .sku.is-active,
 .slot.is-active {
-  border-color: #bd3325;
-  background: rgba(189, 51, 37, 0.1);
-  color: #bd3325;
+  border-color: $heritage-red;
+  background: rgba($heritage-red, 0.1);
+  color: $heritage-red;
 }
 
 .slot {
   width: 100%;
   display: flex;
   justify-content: space-between;
-  padding: 18rpx 20rpx;
+  min-height: 88rpx;
+  align-items: center;
+  box-sizing: border-box;
+  padding: 0 $heritage-space-2;
   border: 1rpx solid transparent;
-  border-radius: 8rpx;
-  background: rgba(189, 51, 37, 0.08);
-  color: #5b5048;
-  font-size: 24rpx;
+  border-radius: $heritage-radius-control;
+  background: rgba($heritage-red, 0.08);
+  color: $heritage-text;
+  font-size: 26rpx;
 }
 
 .bottom-bar {
@@ -411,12 +320,51 @@ onShareTimeline(() => ({ title: APP_SHARE_TITLE, query: "", imageUrl: SHARE_COVE
   left: 0;
   right: 0;
   bottom: 0;
-  padding: 20rpx 32rpx calc(20rpx + env(safe-area-inset-bottom));
-  border-top: 1rpx solid rgba(95, 54, 38, 0.16);
+  display: flex;
+  align-items: center;
+  gap: $heritage-space-2;
+  padding: $heritage-space-1 $heritage-space-3 calc(#{$heritage-space-1} + env(safe-area-inset-bottom));
+  border-top: 1rpx solid rgba($heritage-line-base, 0.16);
   background: rgba(255, 250, 242, 0.96);
+  box-shadow: 0 -8rpx 24rpx rgba(72, 38, 24, 0.08);
+}
+
+.bottom-bar__main {
+  flex: 1;
+}
+
+.favorite-btn {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2rpx;
+  min-width: 96rpx;
+  min-height: $heritage-tap-min;
+  border-radius: $heritage-radius-control;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.favorite-btn.is-pressed {
+  background-color: rgba($heritage-red, 0.07);
+}
+
+.favorite-btn__label {
+  color: $heritage-text-muted;
+  font-size: 24rpx;
+  line-height: 1;
 }
 
 .bottom-spacer {
-  height: calc(132rpx + env(safe-area-inset-bottom));
+  height: calc(144rpx + env(safe-area-inset-bottom));
+}
+
+.media-frame {
+  @include heritage-pressable(0.985, 0.88);
+}
+
+.slot {
+  @include heritage-pressable(0.985, 0.88);
 }
 </style>

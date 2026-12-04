@@ -34,6 +34,8 @@ const targetOf = (banner: HomeBanner) => {
   return "";
 };
 
+const ctaOf = (banner: HomeBanner) => (String(banner.linkType || "").toLowerCase() === "product" ? "查看商品详情" : "进入建筑详情");
+
 const openBanner = (banner: HomeBanner) => {
   const target = targetOf(banner);
   if (target) {
@@ -58,7 +60,7 @@ const handleChange = (event: { detail?: { current?: number } }) => {
           <view class="home-hero-banner__copy">
             <text class="home-hero-banner__kicker">文化遗产数字展示</text>
             <text class="home-hero-banner__title">{{ banner.title }}</text>
-            <text class="home-hero-banner__cta">进入建筑详情</text>
+            <text v-if="targetOf(banner)" class="home-hero-banner__cta">{{ ctaOf(banner) }}</text>
           </view>
         </view>
       </swiper-item>
@@ -74,9 +76,10 @@ const handleChange = (event: { detail?: { current?: number } }) => {
   position: relative;
   height: 340rpx;
   overflow: hidden;
-  border-radius: 10rpx;
-  background: #efe3d3;
-  box-shadow: 0 12rpx 28rpx rgba(72, 38, 24, 0.12);
+  border: 1rpx solid rgba(132, 83, 54, 0.14);
+  border-radius: $heritage-radius-card;
+  background: $heritage-media-placeholder;
+  box-shadow: $heritage-shadow-raised;
 }
 
 .home-hero-banner__swiper,
@@ -99,7 +102,9 @@ const handleChange = (event: { detail?: { current?: number } }) => {
 }
 
 .home-hero-banner__shade {
-  background: linear-gradient(90deg, rgba(59, 24, 14, 0.58), rgba(59, 24, 14, 0.08) 62%, rgba(59, 24, 14, 0));
+  background:
+    linear-gradient(180deg, rgba(43, 30, 22, 0.04) 28%, rgba(43, 24, 16, 0.72) 100%),
+    linear-gradient(90deg, rgba(43, 24, 16, 0.56), rgba(43, 24, 16, 0.08) 62%, rgba(43, 24, 16, 0));
 }
 
 .home-hero-banner__copy {
@@ -107,7 +112,7 @@ const handleChange = (event: { detail?: { current?: number } }) => {
   left: 32rpx;
   right: 32rpx;
   bottom: 30rpx;
-  color: #fff8ef;
+  color: $heritage-cream;
 }
 
 .home-hero-banner__kicker,
@@ -118,7 +123,7 @@ const handleChange = (event: { detail?: { current?: number } }) => {
 
 .home-hero-banner__kicker {
   font-family: $heritage-font-ui;
-  font-size: 22rpx;
+  font-size: 24rpx;
   font-weight: 700;
   opacity: 0.86;
 }
@@ -138,7 +143,7 @@ const handleChange = (event: { detail?: { current?: number } }) => {
   height: 50rpx;
   margin-top: 18rpx;
   border-radius: 999rpx;
-  background: #bd3325;
+  background: $heritage-red;
   text-align: center;
   font-family: $heritage-font-ui;
   font-size: 24rpx;
@@ -166,7 +171,7 @@ const handleChange = (event: { detail?: { current?: number } }) => {
 
 .home-hero-banner__dot.is-active {
   width: 30rpx;
-  background: #fff8ef;
+  background: $heritage-cream;
 }
 
 /* #ifdef H5 */
